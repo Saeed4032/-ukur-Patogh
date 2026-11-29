@@ -3451,7 +3451,9 @@
       else if (p === "versus" || p === "tournament") renderVersus();
       else if (p === "history") renderHistory();
       else if (p === "analytics") renderAnalytics();
-      else if (p === "settings") {
+      else if (p === "narde") {
+        if (window.Narde && window.Narde.onShow) window.Narde.onShow();
+      } else if (p === "settings") {
         renderPlayers();
       } else if (p === "profile") {
         if (window.__renderProfile) window.__renderProfile();
