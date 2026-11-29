@@ -2,7 +2,7 @@
    - صفحه و کدهای برنامه (html/js/css): اول شبکه (با timeout)، اگه نشد از کش.
      این‌طوری نسخه‌ی جدید با اولین رفرش دیده می‌شه.
    - فونت، آیکون و supabase.js: اول کش، پشت‌صحنه تازه می‌شن. */
-var VERSION = 'v213';
+var VERSION = 'v214';
 var CACHE = 'patogh-' + VERSION;
 var CORE = [
   './',
@@ -32,6 +32,7 @@ var CORE = [
   './img/logo-crane.jpg',
   './img/fs-club-bg.jpg',
   './img/versus-board.jpg',
+  './img/versus-plaque.jpg',
   './img/register/win-ring.png',
   './img/register/win-bow.png',
   './img/register/tab-bg.jpg',
