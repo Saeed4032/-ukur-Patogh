@@ -19,7 +19,7 @@
 <link rel="preload" href="fonts/IranNastaliq.woff2" as="font" type="font/woff2" crossorigin>
 <script>
 (function () {
-  var V = "v227";
+  var V = "v228";
   try {
     if (localStorage.getItem("patoghNuke") === V) return;
     localStorage.setItem("patoghNuke", V);
@@ -51,7 +51,7 @@
   }).then(reload, reload);
 })();
 </script>
-<link rel="stylesheet" href="css/style.css?v=227">
+<link rel="stylesheet" href="css/style.css?v=228">
 <link rel="stylesheet" href="css/login.css">
 <style id="rankPodiumFix"></style>
 </head>
@@ -262,23 +262,27 @@
 
 <section id="narde" class="page" role="tabpanel" aria-labelledby="tab-narde" tabindex="0">
   <div class="narde-app" id="nardeApp">
-    <div class="narde-toolbar">
+    <aside class="narde-rail is-a">
+      <button type="button" class="narde-close" id="nardeClose">بستن</button>
+      <div class="narde-seat p1" id="nardeSeat1">کامپیوتر</div>
       <div class="narde-modes" role="group" aria-label="حالت بازی">
-        <button type="button" class="narde-mode is-on" data-mode="cpu">با کامپیوتر</button>
+        <button type="button" class="narde-mode is-on" data-mode="cpu">کامپیوتر</button>
         <button type="button" class="narde-mode" data-mode="hotseat">دونفره</button>
       </div>
       <button type="button" class="narde-new" id="nardeNew">بازی جدید</button>
-      <button type="button" class="narde-close" id="nardeClose">بستن</button>
+    </aside>
+    <div class="narde-table">
+      <div class="narde-frame">
+        <div class="narde-felt" id="nardeFelt" dir="ltr"></div>
+        <div class="narde-dice" id="nardeDice" aria-live="polite"></div>
+      </div>
     </div>
-    <div class="narde-seat p1" id="nardeSeat1">کامپیوتر</div>
-    <div class="narde-felt" id="nardeFelt" dir="ltr"></div>
-    <div class="narde-seat p0" id="nardeSeat0">تو</div>
-    <div class="narde-controls">
-      <button type="button" class="narde-undo" id="nardeUndo">برگشت</button>
+    <aside class="narde-rail is-b">
+      <div class="narde-seat p0" id="nardeSeat0">تو</div>
+      <p class="narde-msg" id="nardeMsg"></p>
       <button type="button" class="narde-roll" id="nardeRoll">تاس شروع</button>
-      <div class="narde-dice" id="nardeDice" aria-live="polite"></div>
-    </div>
-    <p class="narde-msg" id="nardeMsg"></p>
+      <button type="button" class="narde-undo" id="nardeUndo">برگشت</button>
+    </aside>
     <div class="narde-win hidden" id="nardeWin"></div>
   </div>
 </section>
@@ -387,8 +391,8 @@
 <div id="modalBg" class="modalbg"></div>
 <div id="toast" class="toast" role="status" aria-live="polite" aria-atomic="true"></div>
 <script src="js/config.js"></script>
-<script src="js/app.js?v=227"></script>
-<script src="js/narde.js?v=227"></script>
+<script src="js/app.js?v=228"></script>
+<script src="js/narde.js?v=228"></script>
 <div id="offlineBar" style="display:none;position:fixed;bottom:0;left:0;right:0;background:#7a5f1a;color:#fff;padding:8px 12px;z-index:99999;text-align:center;font-size:13px;cursor:pointer">🔌 حالت محلی — سرور در دسترس نیست. برای تلاش مجدد اینجا را لمس کن</div>
 <script src="js/local-mode.js"></script>
 <!-- بارگذاری از CDN رسمی، همراه با fallback از CDNهای جایگزین -->

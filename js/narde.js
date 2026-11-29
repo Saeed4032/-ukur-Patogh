@@ -570,6 +570,18 @@
     }
     return h + "</svg>";
   }
+  function triSvg(top) {
+    var ns = "http://www.w3.org/2000/svg";
+    var s = document.createElementNS(ns, "svg");
+    var p = document.createElementNS(ns, "polygon");
+    s.setAttribute("class", "narde-tri");
+    s.setAttribute("viewBox", "0 0 10 40");
+    s.setAttribute("preserveAspectRatio", "none");
+    s.setAttribute("aria-hidden", "true");
+    p.setAttribute("points", top ? "5,40 0,0 10,0" : "5,0 0,40 10,40");
+    s.appendChild(p);
+    return s;
+  }
   function buildBoard() {
     var felt = document.getElementById("nardeFelt");
     var topL = [13, 14, 15, 16, 17, 18];
@@ -587,6 +599,7 @@
         b.className = "narde-pt " + (pts[i] % 2 ? "odd" : "even");
         b.setAttribute("data-pt", String(pts[i]));
         b.setAttribute("aria-label", "خانه " + fa(pts[i]));
+        b.appendChild(triSvg(extra.indexOf("top") >= 0));
         d.appendChild(b);
       }
       return d;
@@ -627,11 +640,10 @@
     var i;
     var m;
     var more;
-    el.innerHTML = "";
     for (i = 0; i < show; i++) {
       m = document.createElement("span");
       m.className = "narde-man p" + owner;
-      m.style[side] = 3 + i * 17 + "%";
+      m.style[side] = 2 + i * 15.5 + "%";
       el.appendChild(m);
     }
     if (n > 5) {
@@ -677,8 +689,10 @@
       el.classList.toggle("is-from", sel < 0 && !!froms[pt]);
       el.classList.toggle("is-sel", sel === pt);
       el.classList.toggle("is-to", !!tos[pt]);
+      [].forEach.call(el.querySelectorAll(".narde-man, .narde-more"), function (x) {
+        x.parentNode.removeChild(x);
+      });
       if (node) fillPoint(el, node.o, node.n, side);
-      else el.innerHTML = "";
     });
     node = felt.querySelector(".narde-bar");
     node.classList.toggle("is-from", sel < 0 && !!froms[0]);
