@@ -4765,135 +4765,84 @@ body:has(#versus.page.active) .tabs {
   overflow: hidden;
   padding: 0;
   background:
-    linear-gradient(180deg, rgba(12, 8, 4, 0.28), rgba(12, 8, 4, 0.12) 40%, rgba(12, 8, 4, 0.35)),
-    url("../img/versus-plaque.jpg") center / cover no-repeat;
+    radial-gradient(ellipse 90% 70% at 50% 0%, rgba(196, 148, 42, 0.16), transparent 58%),
+    #07070c;
 }
 .versus-ink {
   flex: 1 1 auto;
   min-height: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  justify-content: stretch;
-  gap: 0;
+  position: relative;
+  overflow: hidden;
   margin: 0;
-  padding: 8px 6px 0;
+  padding: 0;
   text-align: center;
-  color: #e8d5a0;
+  color: var(--primary);
 }
-.versus-duel-row {
-  flex: 1 1 auto;
-  min-height: 0;
-  display: flex;
-  flex-direction: row;
-  align-items: stretch;
-  justify-content: center;
+.versus-balloons {
+  position: absolute;
+  inset: 0;
 }
-.versus-duel-col {
-  flex: 1 1 0;
-  min-width: 0;
+.versus-balloon {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: var(--s);
+  height: var(--s);
+  margin-left: calc(var(--s) / -2);
+  margin-top: calc(var(--s) / -2);
+  border-radius: 50%;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 6px;
-  margin: 0;
-  padding: 10px 8px 8px;
-  background: none;
-  border: 0;
-  box-shadow: none;
+  background: radial-gradient(circle at 32% 28%, #fff6d4 0%, #e2b84a 46%, #9a7218 100%);
+  box-shadow:
+    inset 0 -10px 16px rgba(70, 42, 0, 0.28),
+    0 10px 20px rgba(0, 0, 0, 0.38);
+  animation: versusBalloon var(--d) ease-in-out var(--delay) infinite;
+  will-change: transform;
 }
-.versus-duel-name {
-  font-family: "Parastoo", sans-serif;
-  font-weight: 700;
-  font-size: 1.5rem;
-  line-height: 1.2;
-  color: #f3ead6;
-  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.55);
-  max-width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+.versus-balloon-b {
+  background: radial-gradient(circle at 32% 28%, #ffffff 0%, #efe0b4 44%, #c4a056 100%);
 }
-.versus-duel-col.is-lead .versus-duel-name {
-  color: #f6e7a8;
+.versus-balloon.is-better {
+  box-shadow:
+    inset 0 -10px 16px rgba(70, 42, 0, 0.2),
+    0 0 22px rgba(240, 215, 140, 0.55),
+    0 10px 20px rgba(0, 0, 0, 0.32);
 }
-.versus-duel-wins {
-  color: #f0d78c;
+.versus-balloon b {
+  font-size: calc(var(--s) * 0.3);
+  line-height: 1;
   font-weight: 800;
-  font-size: clamp(3.4rem, 16vw, 5.4rem);
-  line-height: 0.9;
-  text-shadow:
-    0 1px 0 #8a6a1a,
-    0 2px 0 #4a340c,
-    0 0 22px rgba(240, 215, 140, 0.45);
+  color: #2a1c06;
 }
-.versus-duel-col.is-lead .versus-duel-wins {
-  color: #ffe9a4;
-  text-shadow:
-    0 1px 0 #a07a22,
-    0 3px 0 #5a4010,
-    0 0 28px rgba(255, 220, 120, 0.7);
-}
-.versus-duel-chips {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 10px 14px;
+.versus-balloon span {
   margin-top: 2px;
-}
-.versus-duel-chips span {
-  border: 0;
-  background: none;
-  padding: 0;
-  font-size: 0.82rem;
-  color: #d7c48a;
-  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.55);
-}
-.versus-duel-mid {
-  position: relative;
-  flex: 0 0 18px;
-  width: 18px;
-  margin: 18px 0;
-  background: none;
-}
-.versus-duel-mid::before {
-  content: "";
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: 10px;
-  height: 10px;
-  border-radius: 1px;
-  transform: translate(-50%, -50%) rotate(45deg);
-  background: linear-gradient(145deg, #ffe7a8, #c4942a);
-  box-shadow: 0 0 16px rgba(212, 175, 55, 0.65);
-}
-.versus-duel-bar {
-  flex: 0 0 auto;
-  height: 5px;
-  margin: 4px 22px 16px;
-  border-radius: 99px;
-  overflow: hidden;
-  background: rgba(0, 0, 0, 0.35);
-  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.4);
-}
-.versus-duel-bar-fill {
-  display: block;
-  height: 100%;
-  border-radius: 99px;
-  background: linear-gradient(90deg, #c4942a, #f0d78c);
+  font-size: calc(var(--s) * 0.15);
+  font-weight: 700;
+  color: #5c4412;
 }
 .versus-ink-name {
-  color: #f3ead6;
+  color: var(--text);
   font-weight: 700;
   font-size: 0.9rem;
   margin: auto;
-  text-shadow: 0 1px 6px #000;
+  position: relative;
+  z-index: 1;
 }
 .versus-ink b {
-  color: #f0d78c;
+  color: var(--accent);
   font-weight: 700;
+}
+@keyframes versusBalloon {
+  0%,
+  100% {
+    transform: translate(0, 0);
+  }
+  50% {
+    transform: translate(5px, -16px);
+  }
 }
 .versus-pool {
   position: absolute;
