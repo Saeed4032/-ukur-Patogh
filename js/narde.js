@@ -763,6 +763,9 @@
     document.getElementById("nardeRoll").addEventListener("click", doRoll);
     document.getElementById("nardeUndo").addEventListener("click", undo);
     document.getElementById("nardeNew").addEventListener("click", newGame);
+    document.getElementById("nardeClose").addEventListener("click", function () {
+      if (typeof gotoPage === "function") gotoPage("register");
+    });
     app.addEventListener("click", function (ev) {
       var b = ev.target.closest(".narde-mode");
       if (!b) return;
@@ -773,10 +776,59 @@
       newGame();
     });
   }
+  var playOn = false;
+  function onOrient() {
+    var portrait = window.innerHeight > window.innerWidth;
+    document.documentElement.classList.toggle("narde-need-rotate", portrait);
+  }
+  function lockLandscape() {
+    try {
+      if (screen.orientation && screen.orientation.lock) {
+        return screen.orientation.lock("landscape");
+      }
+    } catch (e) {}
+    return null;
+  }
+  N.enterPlay = function () {
+    document.documentElement.classList.add("narde-on");
+    onOrient();
+    if (!playOn) {
+      playOn = true;
+      window.addEventListener("resize", onOrient);
+      window.addEventListener("orientationchange", onOrient);
+    }
+    var el = document.getElementById("narde");
+    function afterFs() {
+      var p = lockLandscape();
+      if (p && p.then) p.catch(function () {}).then(onOrient);
+      else onOrient();
+      draw();
+    }
+    if (el && el.requestFullscreen && !document.fullscreenElement) {
+      var fs = el.requestFullscreen();
+      if (fs && fs.then) fs.then(afterFs).catch(afterFs);
+      else afterFs();
+    } else afterFs();
+  };
+  N.leavePlay = function () {
+    document.documentElement.classList.remove("narde-on", "narde-need-rotate");
+    if (playOn) {
+      playOn = false;
+      window.removeEventListener("resize", onOrient);
+      window.removeEventListener("orientationchange", onOrient);
+    }
+    try {
+      if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock();
+    } catch (e) {}
+    if (document.fullscreenElement && document.exitFullscreen) {
+      document.exitFullscreen().catch(function () {});
+    }
+  };
   N.onShow = function () {
     bind();
     if (!g) newGame();
     else draw();
+    N.enterPlay();
   };
   N.newGame = newGame;
   N.draw = draw;

@@ -5139,20 +5139,18 @@ body:has(#versus.page.active) .tabs {
 /* —— تب تخته (بازی داخل پاتوق) —— */
 #narde.page.active {
   position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: calc(var(--nav-h) + var(--safe-b));
-  z-index: 80;
+  inset: 0;
+  z-index: 200;
   display: flex;
   flex-direction: column;
   margin: 0;
-  padding: var(--safe-t) 8px 8px;
+  padding: 0;
   border-radius: 0;
   border: 0;
   background: #100c0a;
   box-shadow: none;
   animation: none;
+  overflow: hidden;
 }
 html.narde-on,
 html.narde-on body {
@@ -5162,6 +5160,21 @@ html.narde-on body {
 html.narde-on body {
   padding: 0;
 }
+html.narde-on .bottom-nav,
+html.narde-on .gearbtn,
+html.narde-on #profileBtn,
+html.narde-on #top {
+  display: none !important;
+}
+html.narde-need-rotate #narde .narde-app {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 100dvh;
+  height: 100dvw;
+  transform: translate(-50%, -50%) rotate(90deg);
+  transform-origin: center center;
+}
 #narde .narde-app {
   position: relative;
   display: flex;
@@ -5170,6 +5183,19 @@ html.narde-on body {
   flex: 1;
   min-height: 0;
   height: 100%;
+  padding: 6px 10px 8px;
+  box-sizing: border-box;
+}
+#narde .narde-close {
+  font-family: "Parastoo", sans-serif;
+  font-weight: 700;
+  font-size: 0.8rem;
+  color: #1a1208;
+  background: linear-gradient(180deg, #f0d78c, var(--primary));
+  border: 0;
+  border-radius: 12px;
+  padding: 7px 12px;
+  cursor: pointer;
 }
 #narde .narde-toolbar {
   display: flex;

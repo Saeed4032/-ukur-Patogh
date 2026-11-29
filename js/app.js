@@ -3812,7 +3812,13 @@
           x.classList.toggle("active", x.id === p);
         });
         renderPage(p);
-        document.documentElement.classList.toggle("narde-on", p === "narde");
+        if (p === "narde") {
+          document.documentElement.classList.add("narde-on");
+          if (window.Narde && window.Narde.enterPlay) window.Narde.enterPlay();
+        } else {
+          document.documentElement.classList.remove("narde-on", "narde-need-rotate");
+          if (window.Narde && window.Narde.leavePlay) window.Narde.leavePlay();
+        }
         window.scrollTo(0, 0);
         requestScreenWake();
         if (p === "register") tossRegisterDice();
