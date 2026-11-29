@@ -4637,9 +4637,11 @@ html[data-theme="blackgold"] #register .player-pool {
 }
 
 /* ---------- رودررو ---------- */
+html:has(#versus.page.active),
 body:has(#versus.page.active) {
   padding: 0;
   overflow-x: hidden;
+  max-width: 100%;
 }
 body:has(#versus.page.active) .hero,
 body:has(#versus.page.active) .tabs {
@@ -4674,6 +4676,7 @@ body:has(#versus.page.active) .tabs {
   object-fit: contain;
   object-position: center;
   pointer-events: none;
+  box-sizing: border-box;
 }
 .versus-half {
   position: absolute;
