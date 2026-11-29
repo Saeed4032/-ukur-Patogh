@@ -1335,10 +1335,9 @@
       if (!name) return "";
       return '<span class="versus-onboard">' + avatarHTML(name, 180) + "</span>";
     }
-    function versusBalloon(label, text, size, dur, delay, x, y, side, better) {
+    function versusBalloon(label, text, size, dur, delay, better) {
       return (
-        '<div class="versus-balloon versus-balloon-' +
-        side +
+        '<div class="versus-balloon' +
         (better ? " is-better" : "") +
         '" style="--s:' +
         size +
@@ -1346,87 +1345,48 @@
         dur +
         "s;--delay:" +
         delay +
-        "s;--x:" +
-        x +
-        "%;--y:" +
-        y +
-        '%"><b>' +
+        's"><b>' +
         text +
         "</b><span>" +
         label +
         "</span></div>"
       );
     }
-    function versusBalloonPair(label, aVal, bVal, aText, bText, pa, pb) {
-      var max = Math.max(aVal, bVal, 0.0001);
-      var ra = aVal / max;
-      var rb = bVal / max;
-      return (
-        versusBalloon(
-          label,
-          aText,
-          Math.round(54 + ra * 58),
-          (5.4 - ra * 3.1).toFixed(2),
-          pa.delay,
-          pa.x,
-          pa.y,
-          "a",
-          aVal > bVal
-        ) +
-        versusBalloon(
-          label,
-          bText,
-          Math.round(54 + rb * 58),
-          (5.4 - rb * 3.1).toFixed(2),
-          pb.delay,
-          pb.x,
-          pb.y,
-          "b",
-          bVal > aVal
-        )
-      );
+    function versusBalloonSide(s, other, gamesCount, delays) {
+      var items = [
+        { label: "برد", val: s.wins, text: n(s.wins, 0), o: other.wins },
+        { label: "مارس", val: s.mars, text: n(s.mars, 0), o: other.mars },
+        { label: "سیاه", val: s.black, text: n(s.black, 0), o: other.black },
+        {
+          label: "درصد",
+          val: gamesCount ? s.wins / gamesCount : 0,
+          text: percent(s.wins, gamesCount),
+          o: gamesCount ? other.wins / gamesCount : 0,
+        },
+      ];
+      var html =
+        '<div class="versus-balloon-side"><div class="versus-balloon-name">' +
+        esc(s.name) +
+        '</div><div class="versus-balloon-set">';
+      items.forEach(function (it, i) {
+        var max = Math.max(it.val, it.o, 0.0001);
+        var r = it.val / max;
+        html += versusBalloon(
+          it.label,
+          it.text,
+          Math.round(72 + r * 36),
+          (5.2 - r * 2.8).toFixed(2),
+          delays[i],
+          it.val > it.o
+        );
+      });
+      return html + "</div></div>";
     }
     function versusInkHTML(sa, sb, gamesCount) {
-      var aPct = gamesCount ? sa.wins / gamesCount : 0;
-      var bPct = gamesCount ? sb.wins / gamesCount : 0;
       return (
         '<div class="versus-balloons">' +
-        versusBalloonPair(
-          "برد",
-          sa.wins,
-          sb.wins,
-          n(sa.wins, 0),
-          n(sb.wins, 0),
-          { x: 78, y: 24, delay: 0 },
-          { x: 22, y: 26, delay: 0.35 }
-        ) +
-        versusBalloonPair(
-          "مارس",
-          sa.mars,
-          sb.mars,
-          n(sa.mars, 0),
-          n(sb.mars, 0),
-          { x: 60, y: 50, delay: 0.7 },
-          { x: 40, y: 46, delay: 1.05 }
-        ) +
-        versusBalloonPair(
-          "سیاه",
-          sa.black,
-          sb.black,
-          n(sa.black, 0),
-          n(sb.black, 0),
-          { x: 88, y: 58, delay: 0.2 },
-          { x: 12, y: 62, delay: 0.9 }
-        ) +
-        versusBalloonPair(
-          "درصد",
-          aPct,
-          bPct,
-          percent(sa.wins, gamesCount),
-          percent(sb.wins, gamesCount),
-          { x: 70, y: 80, delay: 0.5 },
-          { x: 30, y: 78, delay: 1.25 }
-        ) +
+        versusBalloonSide(sa, sb, gamesCount, [0, 0.45, 0.9, 0.25]) +
+        versusBalloonSide(sb, sa, gamesCount, [0.2, 0.65, 1.1, 0.4]) +
         "</div>"
       );
     }
