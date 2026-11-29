@@ -1335,27 +1335,23 @@
       if (!name) return "";
       return '<span class="versus-onboard">' + avatarHTML(name, 180) + "</span>";
     }
-    function versusInkSide(s, gamesCount) {
+    function versusInkCol(s, gamesCount) {
       return (
-        '<div class="versus-ink-side"><div>مارس <b>' +
+        '<div class="versus-duel-col"><div class="versus-duel-name">' +
+        esc(s.name) +
+        '</div><div class="versus-duel-wins">' +
+        n(s.wins, 0) +
+        '</div><div class="versus-duel-sub">برد رودررو</div><div class="versus-duel-chips"><span>مارس <b>' +
         n(s.mars, 0) +
-        "</b></div><div>سیاه <b>" +
+        "</b></span><span>سیاه <b>" +
         n(s.black, 0) +
-        "</b></div><div><b>" +
+        "</b></span><span><b>" +
         percent(s.wins, gamesCount) +
-        "</b></div></div>"
+        "</b></span></div></div>"
       );
     }
     function versusInkHTML(sa, sb, gamesCount) {
-      return (
-        versusInkSide(sa, gamesCount) +
-        '<div class="versus-ink-score"><span class="versus-ink-big">' +
-        n(sa.wins, 0) +
-        '</span><span class="versus-ink-dash">−</span><span class="versus-ink-big">' +
-        n(sb.wins, 0) +
-        "</span></div>" +
-        versusInkSide(sb, gamesCount)
-      );
+      return versusInkCol(sa, gamesCount) + '<div class="versus-duel-mid" aria-hidden="true"></div>' + versusInkCol(sb, gamesCount);
     }
     function renderVersusPool() {
       var pool = $("versusPool");

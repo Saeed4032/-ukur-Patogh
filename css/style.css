@@ -4763,52 +4763,89 @@ body:has(#versus.page.active) .tabs {
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  padding: 8px 12px 10px;
-  background: #0a0a10;
+  padding: 0;
+  background:
+    radial-gradient(ellipse 70% 80% at 50% 0%, rgba(196, 148, 42, 0.16), transparent 62%),
+    #0a0a10;
 }
 .versus-ink {
+  flex: 1 1 auto;
+  min-height: 0;
   display: flex;
   flex-direction: row;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  flex: 0 0 auto;
+  align-items: stretch;
+  justify-content: center;
+  gap: 0;
   margin: 0;
-  padding: 8px 10px 6px;
+  padding: 12px 8px 14px;
   text-align: center;
   color: var(--primary);
-  font-size: 0.72rem;
 }
-.versus-ink-side {
-  display: grid;
-  gap: 2px;
-  min-width: 4.2rem;
-  text-align: center;
-}
-.versus-ink-score {
+.versus-duel-col {
+  flex: 1 1 0;
+  min-width: 0;
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 10px;
-  flex: 1 1 auto;
+  gap: 8px;
+  padding: 8px 10px;
 }
-.versus-ink-big {
+.versus-duel-name {
+  font-family: "Parastoo", sans-serif;
+  font-weight: 700;
+  font-size: 1.35rem;
+  line-height: 1.25;
+  color: var(--text);
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.versus-duel-wins {
   color: var(--accent);
   font-weight: 800;
-  font-size: 2.4rem;
-  line-height: 1;
+  font-size: clamp(2.8rem, 12vw, 4.2rem);
+  line-height: 0.95;
+  text-shadow: 0 0 24px rgba(212, 175, 55, 0.28);
 }
-.versus-ink-dash {
+.versus-duel-sub {
+  font-size: 0.78rem;
   color: var(--primary);
+  opacity: 0.85;
   font-weight: 700;
-  font-size: 1.7rem;
-  opacity: 0.8;
+}
+.versus-duel-chips {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 4px;
+}
+.versus-duel-chips span {
+  border: 1px solid color-mix(in srgb, var(--primary) 40%, transparent);
+  background: rgba(22, 18, 12, 0.35);
+  border-radius: 999px;
+  padding: 5px 10px;
+  font-size: 0.75rem;
+  color: var(--primary);
+}
+.versus-duel-mid {
+  flex: 0 0 1px;
+  width: 1px;
+  margin: 18px 2px;
+  background: linear-gradient(
+    180deg,
+    transparent,
+    color-mix(in srgb, var(--primary) 55%, transparent),
+    transparent
+  );
 }
 .versus-ink-name {
   color: var(--text);
   font-weight: 700;
   font-size: 0.9rem;
-  margin: 0 auto;
+  margin: auto;
 }
 .versus-ink b {
   color: var(--accent);
