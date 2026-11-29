@@ -3458,6 +3458,8 @@
     }
     function renderAll() {
       renderPage(activePageId());
+      var hist = $("history");
+      if (hist && hist.classList.contains("is-sheet")) renderHistory();
     }
 
     function backup() {
@@ -3780,9 +3782,30 @@
     document.addEventListener("visibilitychange", requestScreenWake);
     function bind() {
       fillRegisterTabDice();
+      function openHistorySheet() {
+        var el = $("history");
+        if (!el) return;
+        el.hidden = false;
+        el.classList.add("is-sheet");
+        el.removeAttribute("hidden");
+        renderHistory();
+        window.scrollTo(0, 0);
+      }
+      function closeHistorySheet() {
+        var el = $("history");
+        if (!el) return;
+        el.classList.remove("is-sheet");
+        el.hidden = true;
+      }
       function gotoPage(p) {
         if (p === "tournament") p = "versus";
+        if (p === "history") {
+          openHistorySheet();
+          return;
+        }
+        closeHistorySheet();
         [].forEach.call(document.querySelectorAll(".page"), function (x) {
+          if (x.id === "history") return;
           x.classList.toggle("active", x.id === p);
         });
         renderPage(p);
@@ -3818,6 +3841,14 @@
         $("settingsGear").classList.add("active");
         gotoPage("settings");
       };
+      if ($("openHistory"))
+        $("openHistory").onclick = function () {
+          openHistorySheet();
+        };
+      if ($("closeHistory"))
+        $("closeHistory").onclick = function () {
+          closeHistorySheet();
+        };
       $("add").onclick = add;
       var poolSearchEl = $("poolSearch");
       if (poolSearchEl)

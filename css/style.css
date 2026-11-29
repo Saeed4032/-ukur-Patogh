@@ -4942,3 +4942,33 @@ body:has(#versus.page.active) .tabs {
 .nav-item.active .versus-nav-icon {
   color: var(--accent);
 }
+
+#register .history-open {
+  width: 100%;
+  margin: 0 0 10px;
+}
+#history.page {
+  display: none;
+}
+#history.page.is-sheet {
+  display: block;
+  position: fixed;
+  inset: 0;
+  z-index: 240;
+  overflow: auto;
+  background: var(--bg);
+  padding: 12px 12px calc(var(--nav-h, 62px) + 24px);
+  margin: 0;
+  border-radius: 0;
+  max-height: none;
+}
+.history-sheet-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+.history-sheet-bar h2 {
+  margin: 0;
+}
