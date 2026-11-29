@@ -1333,7 +1333,7 @@
     }
     function versusSeatHTML(name) {
       if (!name) return "";
-      return '<span class="versus-onboard">' + avatarHTML(name, 34) + "</span>";
+      return '<span class="versus-onboard">' + avatarHTML(name, 180) + "</span>";
     }
     function versusInkCol(s, gamesCount) {
       return (
@@ -1384,11 +1384,17 @@
       var seatB = $("vsSeatB");
       if (seatA) {
         var slotA = seatA.querySelector(".versus-plate-slot");
-        if (slotA) slotA.innerHTML = versusSeatHTML(vsPick.a);
+        if (slotA && slotA.getAttribute("data-name") !== (vsPick.a || "")) {
+          slotA.setAttribute("data-name", vsPick.a || "");
+          slotA.innerHTML = versusSeatHTML(vsPick.a);
+        }
       }
       if (seatB) {
         var slotB = seatB.querySelector(".versus-plate-slot");
-        if (slotB) slotB.innerHTML = versusSeatHTML(vsPick.b);
+        if (slotB && slotB.getAttribute("data-name") !== (vsPick.b || "")) {
+          slotB.setAttribute("data-name", vsPick.b || "");
+          slotB.innerHTML = versusSeatHTML(vsPick.b);
+        }
       }
       renderVersusPool();
       var score = $("versusScore");
