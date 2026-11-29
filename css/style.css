@@ -4656,7 +4656,7 @@ html[data-theme="blackgold"] #register .player-pool {
 }
 .versus-scene {
   position: relative;
-  flex: 6 0 0;
+  flex: 7 0 0;
   min-height: 0;
   overflow: hidden;
   background: #07070c;
@@ -4666,7 +4666,7 @@ html[data-theme="blackgold"] #register .player-pool {
   inset: 0;
   width: 100%;
   height: 100%;
-  object-fit: contain;
+  object-fit: cover;
   object-position: center;
   pointer-events: none;
 }
@@ -4728,7 +4728,7 @@ html[data-theme="blackgold"] #register .player-pool {
   white-space: nowrap;
 }
 .versus-pane {
-  flex: 4 0 0;
+  flex: 3 0 0;
   min-height: 0;
   display: flex;
   flex-direction: column;
