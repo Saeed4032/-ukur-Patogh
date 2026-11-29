@@ -1409,9 +1409,9 @@
       if (!a || !b || a === b) {
         if (score)
           score.innerHTML =
-            '<div class="versus-ink-name">' +
-            (PLAYERS.length < 2 ? "حداقل دو بازیکن لازم است." : "یک بازیکن را از لیست انتخاب کن.") +
-            "</div>";
+            PLAYERS.length < 2
+              ? '<div class="versus-ink-name">حداقل دو بازیکن لازم است.</div>'
+              : "";
         return;
       }
       var list = games.filter(function (g) {
