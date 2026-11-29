@@ -4637,10 +4637,12 @@ html[data-theme="blackgold"] #register .player-pool {
 }
 
 /* ---------- رودررو ---------- */
-@media (max-width: 767px) {
-  body:has(#versus.page.active) .hero {
-    display: none;
-  }
+body:has(#versus.page.active) {
+  padding: 0;
+}
+body:has(#versus.page.active) .hero,
+body:has(#versus.page.active) .tabs {
+  display: none;
 }
 #versus.page.active {
   display: flex;
@@ -4656,8 +4658,10 @@ html[data-theme="blackgold"] #register .player-pool {
 }
 .versus-scene {
   position: relative;
-  flex: 7 0 0;
-  min-height: 0;
+  flex: 0 0 72%;
+  height: 72%;
+  min-height: 72%;
+  max-height: 72%;
   overflow: hidden;
   background: #07070c;
 }
@@ -4728,7 +4732,7 @@ html[data-theme="blackgold"] #register .player-pool {
   white-space: nowrap;
 }
 .versus-pane {
-  flex: 3 0 0;
+  flex: 1 1 0;
   min-height: 0;
   display: flex;
   flex-direction: column;
