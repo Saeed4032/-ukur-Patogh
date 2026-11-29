@@ -2203,40 +2203,41 @@
                   return '<span class="tag">' + esc(tg) + "</span>";
                 })
                 .join("");
+              var w1 = g.winner === g.player1;
               return (
-                '<article class="game"><div class="gamehead"><div class="winner">' +
-                avatarInline(g.winner, 26) +
-                " " +
+                '<article class="game game-cinema"><div class="gc-stage">' +
+                '<div class="gc-p' +
+                (w1 ? " is-win" : "") +
+                '">' +
+                avatarHTML(g.player1, w1 ? 76 : 56) +
+                '<span class="gc-name">' +
+                esc(g.player1) +
+                '</span></div><div class="gc-core"><div class="gc-win">' +
                 esc(g.winner) +
-                ' برنده شد</div><span class="badge ' +
+                '</div><div class="gc-type gc-' +
                 t.cls +
                 '">' +
-                t.full +
-                " · " +
-                n(t.points, 0) +
-                " امتیاز</span></div><p>" +
-                avatarInline(g.player1, 20) +
-                " " +
-                esc(g.player1) +
-                " × " +
-                avatarInline(g.player2, 20) +
-                " " +
+                esc(t.full) +
+                "</div></div>" +
+                '<div class="gc-p' +
+                (w1 ? "" : " is-win") +
+                '">' +
+                avatarHTML(g.player2, w1 ? 56 : 76) +
+                '<span class="gc-name">' +
                 esc(g.player2) +
-                "</p>" +
-                (tags ? "<div>" + tags + "</div>" : "") +
-                '<div class="meta">بازنده: ' +
-                esc(loser(g)) +
-                " | " +
+                "</span></div></div>" +
+                (tags ? '<div class="gc-tags">' + tags + "</div>" : "") +
+                '<div class="gc-meta">' +
                 esc(g.date) +
                 "، " +
                 esc(g.time) +
                 "</div>" +
-                (g.note ? '<p class="muted">یادداشت: ' + esc(g.note) + "</p>" : "") +
+                (g.note ? '<p class="gc-note">' + esc(g.note) + "</p>" : "") +
                 '<div class="game-actions"><button class="btn mini secondary" aria-label="ویرایش بازی" data-edit="' +
                 esc(g.id) +
-                '">✏️ ویرایش</button><button class="btn mini danger-text" aria-label="حذف بازی" data-del="' +
+                '">ویرایش</button><button class="btn mini danger-text" aria-label="حذف بازی" data-del="' +
                 esc(g.id) +
-                '">🗑️ حذف</button></div></article>'
+                '">حذف</button></div></article>'
               );
             })
             .join("")
