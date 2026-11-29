@@ -401,6 +401,7 @@
       a = rollDie();
       b = rollDie();
       g.open = [a, b];
+      spinCubes(a, b);
       if (a === b) {
         draw();
         msg("هر دو " + fa(a) + " — مساوی؛ دوباره تاس بزن.");
@@ -430,6 +431,7 @@
     if (g.phase !== "roll") return;
     a = rollDie();
     b = rollDie();
+    spinCubes(a, b);
     dice = a === b ? [a, a, a, a] : [a, b];
     g.dice0 = dice;
     g.trail = [];
@@ -528,47 +530,63 @@
     sel = -1;
     draw();
   }
-  function pipSvg(n) {
-    var spots = {
-      1: [[50, 50]],
-      2: [
-        [28, 28],
-        [72, 72],
-      ],
-      3: [
-        [28, 28],
-        [50, 50],
-        [72, 72],
-      ],
-      4: [
-        [28, 28],
-        [28, 72],
-        [72, 28],
-        [72, 72],
-      ],
-      5: [
-        [28, 28],
-        [28, 72],
-        [50, 50],
-        [72, 28],
-        [72, 72],
-      ],
-      6: [
-        [28, 28],
-        [28, 50],
-        [28, 72],
-        [72, 28],
-        [72, 50],
-        [72, 72],
-      ],
-    };
-    var s = spots[n] || spots[1];
+  var PIP_CELLS = {
+    1: [5],
+    2: [1, 9],
+    3: [1, 5, 9],
+    4: [1, 3, 7, 9],
+    5: [1, 3, 5, 7, 9],
+    6: [1, 3, 4, 6, 7, 9],
+  };
+  var CUBE_LAND = {
+    1: [0, 0],
+    2: [0, -90],
+    3: [-90, 0],
+    4: [90, 0],
+    5: [0, 90],
+    6: [0, 180],
+  };
+  function fillCube(el) {
+    var f;
+    var n;
     var i;
-    var h = '<svg viewBox="0 0 100 100" aria-hidden="true">';
-    for (i = 0; i < s.length; i++) {
-      h += '<circle cx="' + s[i][0] + '" cy="' + s[i][1] + '" r="10"/>';
+    var face;
+    var cells;
+    el.innerHTML = "";
+    for (f = 1; f <= 6; f++) {
+      face = document.createElement("div");
+      face.className = "narde-face f" + f;
+      cells = PIP_CELLS[f];
+      for (n = 1; n <= 9; n++) {
+        i = document.createElement("span");
+        if (cells.indexOf(n) >= 0) i.className = "narde-pip";
+        face.appendChild(i);
+      }
+      el.appendChild(face);
     }
-    return h + "</svg>";
+  }
+  function ensureCubes() {
+    var a = document.getElementById("nardeCube0");
+    var b = document.getElementById("nardeCube1");
+    if (a && !a.querySelector(".narde-face")) fillCube(a);
+    if (b && !b.querySelector(".narde-face")) fillCube(b);
+  }
+  function spinOne(el, value) {
+    var land = CUBE_LAND[value] || CUBE_LAND[1];
+    var x = 360 * (2 + Math.floor(Math.random() * 3)) + land[0];
+    var y = 360 * (2 + Math.floor(Math.random() * 3)) + land[1];
+    el.style.transition = "none";
+    el.style.transform = "rotateX(" + (land[0] - 360) + "deg) rotateY(" + (land[1] - 360) + "deg)";
+    el.offsetHeight;
+    el.style.transition = "transform 0.9s cubic-bezier(.12,.7,.22,1)";
+    el.style.transform = "rotateX(" + x + "deg) rotateY(" + y + "deg)";
+  }
+  function spinCubes(a, b) {
+    ensureCubes();
+    var c0 = document.getElementById("nardeCube0");
+    var c1 = document.getElementById("nardeCube1");
+    if (c0) spinOne(c0, a);
+    if (c1) spinOne(c1, b);
   }
   function triSvg(top) {
     var ns = "http://www.w3.org/2000/svg";
@@ -673,6 +691,7 @@
     var canRoll;
     if (!document.getElementById("narde")) return;
     if (!boardBuilt) buildBoard();
+    ensureCubes();
     felt = document.getElementById("nardeFelt");
     legal = g && g.phase === "move" ? legalNow() : [];
     froms = {};
@@ -727,17 +746,6 @@
       canRoll = !busy && g && (g.phase === "open" || g.phase === "over" || (g.phase === "roll" && !(mode === "cpu" && g.turn === 1)));
       rollBtn.disabled = !canRoll;
     }
-    diceEl = document.getElementById("nardeDice");
-    if (diceEl) {
-      showDice = [];
-      if (g && g.phase === "open" && (g.open[0] || g.open[1])) showDice = g.open.slice();
-      else if (g && g.phase === "move") showDice = remainingDice();
-      html = "";
-      for (i = 0; i < showDice.length && i < 4; i++) {
-        html += '<span class="narde-die" data-v="' + showDice[i] + '">' + pipSvg(showDice[i]) + "</span>";
-      }
-      diceEl.innerHTML = html;
-    }
     win = document.getElementById("nardeWin");
     if (win) {
       if (g && g.phase === "over" && g.winner >= 0) {
@@ -745,8 +753,11 @@
         win.innerHTML =
           '<div class="narde-win-card"><div class="narde-win-name">' +
           nameOf(g.winner) +
-          '</div><div class="narde-win-type">' +
+          " برنده شد</div><div class=\"narde-win-type\">" +
           WTYPE[g.wtype] +
+          '</div><div class="narde-win-actions">' +
+          '<button type="button" class="narde-win-new" id="nardeWinNew">بازی جدید</button>' +
+          '<button type="button" class="narde-win-out" id="nardeWinOut">بستن</button>' +
           "</div></div>";
       } else {
         win.classList.add("hidden");
@@ -779,6 +790,12 @@
     document.getElementById("nardeNew").addEventListener("click", newGame);
     document.getElementById("nardeClose").addEventListener("click", function () {
       if (typeof gotoPage === "function") gotoPage("register");
+    });
+    document.getElementById("nardeWin").addEventListener("click", function (ev) {
+      var t = ev.target.closest("button");
+      if (!t) return;
+      if (t.id === "nardeWinNew") newGame();
+      if (t.id === "nardeWinOut" && typeof gotoPage === "function") gotoPage("register");
     });
     app.addEventListener("click", function (ev) {
       var b = ev.target.closest(".narde-mode");
