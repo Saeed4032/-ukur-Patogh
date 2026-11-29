@@ -19,7 +19,7 @@
 <link rel="preload" href="fonts/IranNastaliq.woff2" as="font" type="font/woff2" crossorigin>
 <script>
 (function () {
-  var V = "v220";
+  var V = "v221";
   try {
     if (localStorage.getItem("patoghNuke") === V) return;
     localStorage.setItem("patoghNuke", V);
@@ -51,7 +51,7 @@
   }).then(reload, reload);
 })();
 </script>
-<link rel="stylesheet" href="css/style.css?v=220">
+<link rel="stylesheet" href="css/style.css?v=221">
 <link rel="stylesheet" href="css/login.css">
 <style id="rankPodiumFix"></style>
 </head>
@@ -147,7 +147,7 @@
     <div id="vsSlots" class="vs-slots"></div>
     <input id="poolSearch" class="hidden" placeholder="جستجوی بازیکن…" style="margin-bottom:8px">
     <div id="playerPool" class="player-pool"></div>
-    <button type="button" id="openHistory" class="history-open" aria-label="تاریخچه بازی‌ها">تاریخچه</button>
+    <button type="button" id="openHistory" class="history-open" aria-label="سوابق بازی‌ها">سوابق</button>
     <div id="winnerArea" class="card subsection hidden">
       <h2>برنده کی بود؟</h2>
       <div id="winnerArena"></div>
@@ -210,7 +210,7 @@
 </section>
 
 <section id="history" class="page" hidden>
-  <div class="card"><div class="history-sheet-bar"><h2>تاریخچه بازی‌ها</h2>
+  <div class="card"><div class="history-sheet-bar"><h2>سوابق بازی‌ها</h2>
     <button type="button" id="closeHistory" class="btn secondary">بستن</button></div>
     <label class="hsearch">جستجو<input id="search" type="search" placeholder="نام، تاریخ، نوع برد یا یادداشت"></label>
     <details class="filterbox"><summary>فیلترها، مرتب‌سازی و خروجی</summary>
@@ -363,7 +363,7 @@
 <div id="modalBg" class="modalbg"></div>
 <div id="toast" class="toast" role="status" aria-live="polite" aria-atomic="true"></div>
 <script src="js/config.js"></script>
-<script src="js/app.js?v=220"></script>
+<script src="js/app.js?v=221"></script>
 <div id="offlineBar" style="display:none;position:fixed;bottom:0;left:0;right:0;background:#7a5f1a;color:#fff;padding:8px 12px;z-index:99999;text-align:center;font-size:13px;cursor:pointer">🔌 حالت محلی — سرور در دسترس نیست. برای تلاش مجدد اینجا را لمس کن</div>
 <script src="js/local-mode.js"></script>
 <!-- بارگذاری از CDN رسمی، همراه با fallback از CDNهای جایگزین -->
