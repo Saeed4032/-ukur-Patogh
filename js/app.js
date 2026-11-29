@@ -1335,25 +1335,27 @@
       if (!name) return "";
       return '<span class="versus-onboard">' + avatarHTML(name, 180) + "</span>";
     }
-    function versusInkCol(s, gamesCount) {
+    function versusInkSide(s, gamesCount) {
       return (
-        '<div class="versus-ink-col"><div class="versus-ink-name">' +
-        esc(s.name) +
-        "</div><div>برد <b>" +
-        n(s.wins, 0) +
-        "</b></div><div>باخت <b>" +
-        n(s.losses, 0) +
-        "</b></div><div>مارس <b>" +
+        '<div class="versus-ink-side"><div>مارس <b>' +
         n(s.mars, 0) +
         "</b></div><div>سیاه <b>" +
         n(s.black, 0) +
-        "</b></div><div>درصد <b>" +
+        "</b></div><div><b>" +
         percent(s.wins, gamesCount) +
         "</b></div></div>"
       );
     }
     function versusInkHTML(sa, sb, gamesCount) {
-      return versusInkCol(sa, gamesCount) + versusInkCol(sb, gamesCount);
+      return (
+        versusInkSide(sa, gamesCount) +
+        '<div class="versus-ink-score"><span class="versus-ink-big">' +
+        n(sa.wins, 0) +
+        '</span><span class="versus-ink-dash">−</span><span class="versus-ink-big">' +
+        n(sb.wins, 0) +
+        "</span></div>" +
+        versusInkSide(sb, gamesCount)
+      );
     }
     function renderVersusPool() {
       var pool = $("versusPool");
