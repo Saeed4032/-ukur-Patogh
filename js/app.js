@@ -1333,13 +1333,7 @@
     }
     function versusSeatHTML(name) {
       if (!name) return "";
-      return (
-        '<span class="versus-onboard">' +
-        avatarHTML(name, 72) +
-        '<span class="versus-onboard-name">' +
-        esc(name) +
-        "</span></span>"
-      );
+      return '<span class="versus-onboard">' + avatarHTML(name, 34) + "</span>";
     }
     function versusInkCol(s, gamesCount) {
       return (
@@ -1373,11 +1367,11 @@
               (placed ? " placed on" : "") +
               '" data-vs-name="' +
               esc(p) +
-              '">' +
-              avatarHTML(p, 36) +
-              '<span class="pp-name">' +
+              '" aria-label="' +
               esc(p) +
-              "</span></button>"
+              '">' +
+              avatarHTML(p, 34) +
+              "</button>"
             );
           }).join("")
         : '<div class="empty">بازیکنی نیست.</div>';
@@ -3823,6 +3817,20 @@
           else if (!vsPick.a) vsPick.a = name;
           else if (!vsPick.b) vsPick.b = name;
           else return;
+          saveVsPick();
+          renderVersus();
+        });
+      if ($("vsSeatA"))
+        $("vsSeatA").addEventListener("click", function () {
+          if (!vsPick.a) return;
+          vsPick.a = "";
+          saveVsPick();
+          renderVersus();
+        });
+      if ($("vsSeatB"))
+        $("vsSeatB").addEventListener("click", function () {
+          if (!vsPick.b) return;
+          vsPick.b = "";
           saveVsPick();
           renderVersus();
         });
