@@ -19,7 +19,7 @@
 <link rel="preload" href="fonts/IranNastaliq.woff2" as="font" type="font/woff2" crossorigin>
 <script>
 (function () {
-  var V = "v218";
+  var V = "v219";
   try {
     if (localStorage.getItem("patoghNuke") === V) return;
     localStorage.setItem("patoghNuke", V);
@@ -51,7 +51,7 @@
   }).then(reload, reload);
 })();
 </script>
-<link rel="stylesheet" href="css/style.css?v=218">
+<link rel="stylesheet" href="css/style.css?v=219">
 <link rel="stylesheet" href="css/login.css">
 <style id="rankPodiumFix"></style>
 </head>
@@ -147,7 +147,13 @@
     <div id="vsSlots" class="vs-slots"></div>
     <input id="poolSearch" class="hidden" placeholder="جستجوی بازیکن…" style="margin-bottom:8px">
     <div id="playerPool" class="player-pool"></div>
-    <button type="button" id="openHistory" class="history-open">تاریخچه بازی‌ها</button>
+    <button type="button" id="openHistory" class="history-open" aria-label="تاریخچه بازی‌ها">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+        <path d="M8 4h10v16H6V7"/>
+        <path d="M6 7H4V4h4"/>
+        <path d="M10 10h6M10 14h6M10 18h4"/>
+      </svg>
+    </button>
     <div id="winnerArea" class="card subsection hidden">
       <h2>برنده کی بود؟</h2>
       <div id="winnerArena"></div>
@@ -363,7 +369,7 @@
 <div id="modalBg" class="modalbg"></div>
 <div id="toast" class="toast" role="status" aria-live="polite" aria-atomic="true"></div>
 <script src="js/config.js"></script>
-<script src="js/app.js?v=218"></script>
+<script src="js/app.js?v=219"></script>
 <div id="offlineBar" style="display:none;position:fixed;bottom:0;left:0;right:0;background:#7a5f1a;color:#fff;padding:8px 12px;z-index:99999;text-align:center;font-size:13px;cursor:pointer">🔌 حالت محلی — سرور در دسترس نیست. برای تلاش مجدد اینجا را لمس کن</div>
 <script src="js/local-mode.js"></script>
 <!-- بارگذاری از CDN رسمی، همراه با fallback از CDNهای جایگزین -->
