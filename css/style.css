@@ -4765,21 +4765,29 @@ body:has(#versus.page.active) .tabs {
   overflow: hidden;
   padding: 0;
   background:
-    radial-gradient(ellipse 70% 80% at 50% 0%, rgba(196, 148, 42, 0.16), transparent 62%),
+    radial-gradient(ellipse 80% 90% at 50% 30%, rgba(196, 148, 42, 0.2), transparent 64%),
     #0a0a10;
 }
 .versus-ink {
   flex: 1 1 auto;
   min-height: 0;
   display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: stretch;
+  gap: 0;
+  margin: 0;
+  padding: 10px 8px 0;
+  text-align: center;
+  color: var(--primary);
+}
+.versus-duel-row {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
   flex-direction: row;
   align-items: stretch;
   justify-content: center;
-  gap: 0;
-  margin: 0;
-  padding: 12px 8px 14px;
-  text-align: center;
-  color: var(--primary);
 }
 .versus-duel-col {
   flex: 1 1 0;
@@ -4788,14 +4796,26 @@ body:has(#versus.page.active) .tabs {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  padding: 8px 10px;
+  gap: 10px;
+  margin: 2px 5px 8px;
+  padding: 16px 10px 14px;
+  border-radius: 20px;
+  background: rgba(22, 18, 12, 0.38);
+  border: 1px solid color-mix(in srgb, var(--primary) 24%, transparent);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  backdrop-filter: blur(18px) saturate(140%);
+}
+.versus-duel-col.is-lead {
+  border-color: color-mix(in srgb, var(--accent) 60%, transparent);
+  background:
+    radial-gradient(ellipse 90% 80% at 50% 42%, rgba(212, 175, 55, 0.22), rgba(22, 18, 12, 0.28) 70%);
+  box-shadow: 0 8px 28px rgba(212, 175, 55, 0.12);
 }
 .versus-duel-name {
   font-family: "Parastoo", sans-serif;
   font-weight: 700;
-  font-size: 1.35rem;
-  line-height: 1.25;
+  font-size: 1.45rem;
+  line-height: 1.2;
   color: var(--text);
   max-width: 100%;
   overflow: hidden;
@@ -4805,40 +4825,64 @@ body:has(#versus.page.active) .tabs {
 .versus-duel-wins {
   color: var(--accent);
   font-weight: 800;
-  font-size: clamp(2.8rem, 12vw, 4.2rem);
-  line-height: 0.95;
-  text-shadow: 0 0 24px rgba(212, 175, 55, 0.28);
+  font-size: clamp(3rem, 14vw, 4.6rem);
+  line-height: 0.92;
+  text-shadow: 0 0 28px rgba(212, 175, 55, 0.32);
 }
-.versus-duel-sub {
-  font-size: 0.78rem;
-  color: var(--primary);
-  opacity: 0.85;
-  font-weight: 700;
+.versus-duel-col.is-lead .versus-duel-wins {
+  text-shadow:
+    0 0 18px rgba(212, 175, 55, 0.7),
+    0 0 40px rgba(212, 175, 55, 0.28);
 }
 .versus-duel-chips {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
   gap: 6px;
-  margin-top: 4px;
 }
 .versus-duel-chips span {
-  border: 1px solid color-mix(in srgb, var(--primary) 40%, transparent);
-  background: rgba(22, 18, 12, 0.35);
+  border: 1px solid color-mix(in srgb, var(--primary) 42%, transparent);
+  background: rgba(8, 7, 10, 0.35);
   border-radius: 999px;
-  padding: 5px 10px;
-  font-size: 0.75rem;
+  padding: 6px 11px;
+  font-size: 0.78rem;
   color: var(--primary);
 }
 .versus-duel-mid {
-  flex: 0 0 1px;
-  width: 1px;
-  margin: 18px 2px;
+  position: relative;
+  flex: 0 0 12px;
+  width: 12px;
+  margin: 22px 0;
+  background: none;
+}
+.versus-duel-mid::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 9px;
+  height: 9px;
+  border-radius: 1px;
+  transform: translate(-50%, -50%) rotate(45deg);
+  background: var(--accent);
+  box-shadow: 0 0 14px rgba(212, 175, 55, 0.7);
+}
+.versus-duel-bar {
+  flex: 0 0 auto;
+  height: 7px;
+  margin: 0 14px 14px;
+  border-radius: 99px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.08);
+}
+.versus-duel-bar-fill {
+  display: block;
+  height: 100%;
+  border-radius: 99px;
   background: linear-gradient(
-    180deg,
-    transparent,
-    color-mix(in srgb, var(--primary) 55%, transparent),
-    transparent
+    90deg,
+    var(--primary),
+    var(--accent)
   );
 }
 .versus-ink-name {
