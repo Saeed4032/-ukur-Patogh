@@ -4948,15 +4948,17 @@ body:has(#versus.page.active) .tabs {
   align-items: center;
   justify-content: center;
   width: auto;
-  height: 48px;
+  height: auto;
+  min-height: 48px;
   margin: 10px auto 8px;
   padding: 0 22px;
   border: 0;
   border-radius: 999px;
-  font-family: "Parastoo", sans-serif;
-  font-weight: 700;
-  font-size: 1.28rem;
-  line-height: 1;
+  font-family: "IranNastaliq", "Parastoo", sans-serif;
+  font-weight: 400;
+  font-size: 1.85rem;
+  line-height: 1.55;
+  padding: 4px 26px 10px;
   color: #1a1208;
   background:
     linear-gradient(180deg, #fff1c2 0%, #e8c35a 42%, var(--primary) 100%);
