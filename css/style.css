@@ -4639,6 +4639,7 @@ html[data-theme="blackgold"] #register .player-pool {
 /* ---------- رودررو ---------- */
 body:has(#versus.page.active) {
   padding: 0;
+  overflow-x: hidden;
 }
 body:has(#versus.page.active) .hero,
 body:has(#versus.page.active) .tabs {
@@ -4649,6 +4650,7 @@ body:has(#versus.page.active) .tabs {
   flex-direction: column;
   padding: 0;
   overflow: hidden;
+  max-width: 100%;
   height: calc(100dvh - var(--nav-h, 62px) - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
   max-height: calc(100dvh - var(--nav-h, 62px) - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
   background: #07070c;
@@ -4658,19 +4660,18 @@ body:has(#versus.page.active) .tabs {
 }
 .versus-scene {
   position: relative;
-  flex: 0 0 72%;
-  height: 72%;
-  min-height: 72%;
-  max-height: 72%;
+  flex: 0 0 auto;
+  width: 100%;
+  max-width: 100%;
   overflow: hidden;
   background: #07070c;
 }
 .versus-board-img {
-  position: absolute;
-  inset: 0;
+  display: block;
   width: 100%;
-  height: 100%;
-  object-fit: cover;
+  max-width: 100%;
+  height: auto;
+  object-fit: contain;
   object-position: center;
   pointer-events: none;
 }
@@ -4732,7 +4733,7 @@ body:has(#versus.page.active) .tabs {
   white-space: nowrap;
 }
 .versus-pane {
-  flex: 1 1 0;
+  flex: 1 1 auto;
   min-height: 0;
   display: flex;
   flex-direction: column;
