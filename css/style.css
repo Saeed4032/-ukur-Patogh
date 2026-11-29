@@ -5138,17 +5138,38 @@ body:has(#versus.page.active) .tabs {
 
 /* —— تب تخته (بازی داخل پاتوق) —— */
 #narde.page.active {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: calc(var(--nav-h) + var(--safe-b));
+  z-index: 80;
   display: flex;
   flex-direction: column;
-  padding: 6px 8px 10px;
-  margin-bottom: 0;
+  margin: 0;
+  padding: var(--safe-t) 8px 8px;
+  border-radius: 0;
+  border: 0;
+  background: #100c0a;
+  box-shadow: none;
+  animation: none;
+}
+html.narde-on,
+html.narde-on body {
+  height: 100%;
+  overflow: hidden;
+}
+html.narde-on body {
+  padding: 0;
 }
 #narde .narde-app {
   position: relative;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 6px;
+  flex: 1;
   min-height: 0;
+  height: 100%;
 }
 #narde .narde-toolbar {
   display: flex;
@@ -5215,8 +5236,9 @@ body:has(#versus.page.active) .tabs {
   direction: ltr;
   position: relative;
   width: 100%;
-  height: min(56vh, calc(100dvh - 260px));
-  min-height: 280px;
+  flex: 1 1 auto;
+  height: auto;
+  min-height: 0;
   display: grid;
   grid-template-columns: 1fr 28px 1fr 26px;
   grid-template-rows: 1fr 1fr;

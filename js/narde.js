@@ -276,6 +276,7 @@
     return next;
   }
 
+  /* نتیجه فقط روی همین تخته است؛ به ثبت بازی و جدول پاتوق وصل نمی‌شود. */
   N.engine = {
     startBoard: startBoard,
     cloneBoard: cloneBoard,

@@ -3812,6 +3812,7 @@
           x.classList.toggle("active", x.id === p);
         });
         renderPage(p);
+        document.documentElement.classList.toggle("narde-on", p === "narde");
         window.scrollTo(0, 0);
         requestScreenWake();
         if (p === "register") tossRegisterDice();
