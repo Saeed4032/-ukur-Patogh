@@ -5183,7 +5183,7 @@ html.narde-need-rotate #narde .narde-app {
   align-items: center;
   justify-content: center;
   padding: 8px 70px 22px;
-  background: #07070c;
+  background: #1a1612;
 }
 #narde .narde-amb { display: none; }
 #narde .narde-frame {
@@ -5192,24 +5192,25 @@ html.narde-need-rotate #narde .narde-app {
   width: 100%;
   height: 100%;
   max-width: 1100px;
-  border-radius: 24px;
-  padding: 12px 14px 14px;
+  border-radius: 10px;
+  padding: 10px 12px 12px;
   box-sizing: border-box;
-  background: linear-gradient(180deg, #1a1a24, #101018);
-  border: 1px solid rgba(212, 175, 55, 0.32);
+  background:
+    linear-gradient(180deg, #3a2c20 0%, #241810 42%, #1a120c 100%);
+  border: 1px solid #2a1c14;
   box-shadow:
-    inset 0 1px 0 rgba(244, 207, 106, 0.18),
-    0 16px 36px rgba(0, 0, 0, 0.45);
+    inset 0 1px 0 rgba(255, 220, 170, 0.12),
+    0 16px 36px rgba(0, 0, 0, 0.55);
 }
 #narde .narde-well {
   position: relative;
   width: 100%;
   height: 100%;
-  border-radius: 14px;
-  padding: 3px;
+  border-radius: 4px;
+  padding: 0;
   box-sizing: border-box;
-  background: rgba(212, 175, 55, 0.2);
-  box-shadow: inset 0 0 0 1px rgba(212, 175, 55, 0.4);
+  background: transparent;
+  box-shadow: none;
 }
 #narde .narde-frame.is-hit {
   animation: narde-hit 0.2s ease-out;
@@ -5230,13 +5231,28 @@ html.narde-need-rotate #narde .narde-app {
   grid-template-areas:
     "tl bar tr"
     "bl bar br";
-  padding: 3px 2px;
-  border-radius: 10px;
-  background: #0c0c14;
-  box-shadow: inset 0 0 28px rgba(0, 0, 0, 0.45);
+  padding: 8px 8px;
+  border-radius: 2px;
+  background: #161616;
+  box-shadow: inset 0 0 22px rgba(0, 0, 0, 0.35);
   overflow: hidden;
   touch-action: manipulation;
 }
+#narde .narde-felt:before,
+#narde .narde-felt:after {
+  content: "";
+  position: absolute;
+  top: 5px;
+  bottom: 5px;
+  width: calc(50% - 28px);
+  border: 1.5px solid #c4a04a;
+  border-radius: 2px;
+  pointer-events: none;
+  z-index: 5;
+  box-shadow: inset 0 0 0 1px rgba(80, 55, 16, 0.35);
+}
+#narde .narde-felt:before { left: 5px; }
+#narde .narde-felt:after { right: 5px; }
 #narde .narde-quad.tl { grid-area: tl; }
 #narde .narde-quad.tr { grid-area: tr; }
 #narde .narde-quad.bl { grid-area: bl; }
@@ -5265,8 +5281,8 @@ html.narde-need-rotate #narde .narde-app {
   pointer-events: none;
   z-index: 0;
 }
-#narde .narde-pt.odd .narde-tri { fill: #9a3f4e; }
-#narde .narde-pt.even .narde-tri { fill: #f8f0d8; }
+#narde .narde-pt.odd .narde-tri { fill: #6e2a38; }
+#narde .narde-pt.even .narde-tri { fill: #ead9b8; }
 #narde .narde-pt.is-from .narde-tri { filter: brightness(1.22); }
 #narde .narde-pt.is-sel .narde-tri,
 #narde .narde-pt.is-to .narde-tri {
@@ -5304,22 +5320,24 @@ html.narde-need-rotate #narde .narde-app {
 #narde .narde-man.p0,
 #narde .narde-chip.p0 {
   background:
-    radial-gradient(circle at 30% 26%, #ffffff 0%, #f6f1e8 36%, #e2d8c8 62%, #b8ad9a 100%);
+    radial-gradient(circle at 32% 28%, #fffdf6 0%, #f0e6d2 42%, #d4c6ae 72%, #b8a888 100%);
   box-shadow:
-    inset 0 5px 6px rgba(255, 255, 255, 0.95),
-    inset 0 -5px 6px rgba(0, 0, 0, 0.16),
-    0 4px 0 #9a8c78,
-    0 8px 12px rgba(0, 0, 0, 0.38);
+    inset 0 0 0 3px rgba(255, 255, 255, 0.35),
+    inset 0 0 0 5px rgba(90, 70, 40, 0.2),
+    inset 0 3px 4px rgba(255, 255, 255, 0.85),
+    0 3px 0 #8a7a62,
+    0 6px 8px rgba(0, 0, 0, 0.35);
 }
 #narde .narde-man.p1,
 #narde .narde-chip.p1 {
   background:
-    radial-gradient(circle at 30% 26%, #6a6a6a 0%, #2a2a2a 38%, #0a0a0a 70%, #000 100%);
+    radial-gradient(circle at 32% 28%, #4a4a4a 0%, #1a1a1a 48%, #050505 100%);
   box-shadow:
-    inset 0 5px 6px rgba(255, 255, 255, 0.22),
-    inset 0 -5px 7px rgba(0, 0, 0, 0.8),
-    0 4px 0 #000,
-    0 8px 12px rgba(0, 0, 0, 0.5);
+    inset 0 0 0 3px rgba(255, 255, 255, 0.12),
+    inset 0 0 0 5px rgba(0, 0, 0, 0.55),
+    inset 0 3px 4px rgba(255, 255, 255, 0.18),
+    0 3px 0 #000,
+    0 6px 8px rgba(0, 0, 0, 0.45);
 }
 #narde .narde-chip {
   width: 28px;
@@ -5347,14 +5365,14 @@ html.narde-need-rotate #narde .narde-app {
   flex-direction: column;
   justify-content: space-between;
   padding: 8px 3px;
-  margin: 0 1px;
+  margin: 0 2px;
   border: 0;
-  border-radius: 5px;
+  border-radius: 2px;
   background:
-    linear-gradient(90deg, #7a5f1a, #d4af37 36%, #f4cf6a 50%, #d4af37 64%, #7a5f1a);
+    linear-gradient(90deg, #6a5018, #c4a04a 32%, #e8d090 50%, #c4a04a 68%, #6a5018);
   box-shadow:
-    inset 1px 0 0 rgba(255, 255, 255, 0.25),
-    inset -1px 0 0 rgba(0, 0, 0, 0.45);
+    inset 1px 0 0 rgba(255, 255, 255, 0.35),
+    inset -1px 0 0 rgba(0, 0, 0, 0.4);
   cursor: pointer;
 }
 #narde .narde-bar.is-from,
@@ -5383,9 +5401,9 @@ html.narde-need-rotate #narde .narde-app {
   border: 0;
   margin: 0;
   border-radius: 6px;
-  background: linear-gradient(180deg, #1a1a24, #101018);
+  background: #141414;
   cursor: pointer;
-  color: #d4af37;
+  color: #ead9b8;
   font-weight: 800;
 }
 #narde .narde-off.p1 { top: 6px; }
