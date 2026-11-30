@@ -391,7 +391,6 @@
     var a;
     var b;
     var starter;
-    var dice;
     if (!g || busy) return;
     if (g.phase === "over") {
       newGame();
@@ -401,55 +400,66 @@
       a = rollDie();
       b = rollDie();
       g.open = [a, b];
-      spinCubes(a, b);
-      if (a === b) {
-        draw();
-        msg("هر دو " + fa(a) + " — مساوی؛ دوباره تاس بزن.");
-        return;
-      }
-      starter = a > b ? 0 : 1;
-      g.turn = starter;
-      dice = [a, b];
-      g.dice0 = dice;
-      g.trail = [];
-      g.origin = cloneBoard(currentBoard());
-      g.phase = "move";
+      busy = true;
       draw();
-      msg(nameOf(starter) + " شروع می‌کند با " + fa(a) + " و " + fa(b) + ".");
-      if (!legalNow().length) {
-        msg("حرکت قانونی نیست.");
-        later(endTurn, 900);
-        return;
-      }
-      if (mode === "cpu" && g.turn === 1) {
-        busy = true;
+      spinCubes(a, b);
+      later(function () {
+        if (!g || g.phase !== "open") return;
+        if (a === b) {
+          busy = false;
+          draw();
+          msg("هر دو " + fa(a) + " — مساوی؛ دوباره تاس بزن.");
+          return;
+        }
+        starter = a > b ? 0 : 1;
+        g.turn = starter;
+        g.dice0 = [a, b];
+        g.trail = [];
+        g.origin = cloneBoard(currentBoard());
+        g.phase = "move";
+        busy = false;
         draw();
-        later(cpuPlay, 560);
-      }
+        msg(nameOf(starter) + " شروع می‌کند با " + fa(a) + " و " + fa(b) + ".");
+        if (!legalNow().length) {
+          msg("حرکت قانونی نیست.");
+          later(endTurn, 900);
+          return;
+        }
+        if (mode === "cpu" && g.turn === 1) {
+          busy = true;
+          draw();
+          later(cpuPlay, 420);
+        }
+      }, 1100);
       return;
     }
     if (g.phase !== "roll") return;
     a = rollDie();
     b = rollDie();
-    spinCubes(a, b);
-    dice = a === b ? [a, a, a, a] : [a, b];
-    g.dice0 = dice;
-    g.trail = [];
-    g.origin = cloneBoard(currentBoard());
-    g.phase = "move";
+    busy = true;
     draw();
-    if (a === b) msg(nameOf(g.turn) + " زوج " + fa(a) + " — چهار حرکت.");
-    else msg(nameOf(g.turn) + " " + fa(a) + " و " + fa(b) + ".");
-    if (!legalNow().length) {
-      msg("حرکت قانونی نیست — نوبت عوض می‌شود.");
-      later(endTurn, 1000);
-      return;
-    }
-    if (mode === "cpu" && g.turn === 1) {
-      busy = true;
+    spinCubes(a, b);
+    later(function () {
+      if (!g || g.phase !== "roll") return;
+      g.dice0 = a === b ? [a, a, a, a] : [a, b];
+      g.trail = [];
+      g.origin = cloneBoard(currentBoard());
+      g.phase = "move";
+      busy = false;
       draw();
-      later(cpuPlay, 480);
-    }
+      if (a === b) msg(nameOf(g.turn) + " زوج " + fa(a) + " — چهار حرکت.");
+      else msg(nameOf(g.turn) + " " + fa(a) + " و " + fa(b) + ".");
+      if (!legalNow().length) {
+        msg("حرکت قانونی نیست — نوبت عوض می‌شود.");
+        later(endTurn, 1000);
+        return;
+      }
+      if (mode === "cpu" && g.turn === 1) {
+        busy = true;
+        draw();
+        later(cpuPlay, 420);
+      }
+    }, 1100);
   }
   function cpuRollAndPlay() {
     if (!g || g.phase !== "roll" || g.turn !== 1) return;
@@ -571,22 +581,29 @@
     if (a && !a.querySelector(".narde-face")) fillCube(a);
     if (b && !b.querySelector(".narde-face")) fillCube(b);
   }
-  function spinOne(el, value) {
+  function spinOne(el, value, side) {
     var land = CUBE_LAND[value] || CUBE_LAND[1];
-    var x = 360 * (2 + Math.floor(Math.random() * 3)) + land[0];
-    var y = 360 * (2 + Math.floor(Math.random() * 3)) + land[1];
+    var x = 360 * (3 + Math.floor(Math.random() * 3)) + land[0];
+    var y = 360 * (3 + Math.floor(Math.random() * 3)) + land[1];
+    var sx = side < 0 ? -70 : 70;
     el.style.transition = "none";
-    el.style.transform = "rotateX(" + (land[0] - 360) + "deg) rotateY(" + (land[1] - 360) + "deg)";
+    el.style.transform =
+      "translate3d(" + sx + "px,-90px,70px) rotateX(" + (land[0] - 220) + "deg) rotateY(" + (land[1] - 180) + "deg)";
     el.offsetHeight;
-    el.style.transition = "transform 0.9s cubic-bezier(.12,.7,.22,1)";
-    el.style.transform = "rotateX(" + x + "deg) rotateY(" + y + "deg)";
+    el.style.transition = "transform 1.05s cubic-bezier(.13,.72,.22,1)";
+    el.style.transform = "translate3d(" + side * 8 + "px,12px,0) rotateX(" + x + "deg) rotateY(" + y + "deg)";
   }
   function spinCubes(a, b) {
+    var box = document.getElementById("nardeDice");
     ensureCubes();
     var c0 = document.getElementById("nardeCube0");
     var c1 = document.getElementById("nardeCube1");
-    if (c0) spinOne(c0, a);
-    if (c1) spinOne(c1, b);
+    if (box) box.classList.add("is-rolling");
+    if (c0) spinOne(c0, a, -1);
+    if (c1) spinOne(c1, b, 1);
+    later(function () {
+      if (box) box.classList.remove("is-rolling");
+    }, 1050);
   }
   function triSvg(top) {
     var ns = "http://www.w3.org/2000/svg";

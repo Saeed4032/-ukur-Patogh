@@ -5168,6 +5168,7 @@ html.narde-need-rotate #narde .narde-app {
   height: 100dvw;
   transform: translate(-50%, -50%) rotate(90deg);
   transform-origin: center center;
+  transform-style: preserve-3d;
 }
 #narde .narde-app {
   position: relative;
@@ -5177,6 +5178,7 @@ html.narde-need-rotate #narde .narde-app {
   min-height: 0;
   box-sizing: border-box;
   overflow: visible;
+  transform-style: preserve-3d;
 }
 #narde .narde-table {
   position: absolute;
@@ -5186,6 +5188,7 @@ html.narde-need-rotate #narde .narde-app {
   justify-content: center;
   padding: 8px 70px 22px;
   perspective: 900px;
+  transform-style: preserve-3d;
 }
 #narde .narde-frame {
   position: relative;
@@ -5197,13 +5200,13 @@ html.narde-need-rotate #narde .narde-app {
   box-sizing: border-box;
   transform-style: preserve-3d;
   background:
-    linear-gradient(180deg, #f7e7b0 0%, #e0c36a 12%, #b8862a 38%, #8a5a12 52%, #b8862a 68%, #e0c36a 88%, #f7e7b0 100%);
+    linear-gradient(115deg, #fff1b8 0%, #e8c45c 14%, #c49228 32%, #8a5a10 50%, #c49228 68%, #e8c45c 86%, #fff1b8 100%);
   box-shadow:
-    inset 0 2px 1px rgba(255, 245, 210, 0.7),
-    inset 0 -4px 8px rgba(60, 30, 0, 0.45),
-    0 10px 0 #6a4a12,
-    0 18px 0 #2a1808,
-    0 28px 36px rgba(0, 0, 0, 0.55);
+    inset 0 3px 2px rgba(255, 248, 220, 0.8),
+    inset 0 -5px 10px rgba(40, 20, 0, 0.5),
+    0 8px 0 #7a5414,
+    0 14px 0 #3a2208,
+    0 26px 34px rgba(0, 0, 0, 0.55);
 }
 #narde .narde-felt {
   direction: ltr;
@@ -5218,8 +5221,11 @@ html.narde-need-rotate #narde .narde-app {
     "bl bar br";
   padding: 4px 3px;
   border-radius: 6px;
-  background: #4a1018;
-  box-shadow: inset 0 0 28px rgba(0, 0, 0, 0.45);
+  background:
+    radial-gradient(ellipse at 50% 50%, #6a1824, #3a0c14 72%);
+  box-shadow:
+    inset 0 0 0 2px rgba(232, 198, 110, 0.35),
+    inset 0 0 40px rgba(0, 0, 0, 0.5);
   overflow: hidden;
   touch-action: manipulation;
 }
@@ -5251,8 +5257,8 @@ html.narde-need-rotate #narde .narde-app {
   pointer-events: none;
   z-index: 0;
 }
-#narde .narde-pt.odd .narde-tri { fill: #6e1522; }
-#narde .narde-pt.even .narde-tri { fill: #f3ddae; }
+#narde .narde-pt.odd .narde-tri { fill: #8a1c2c; }
+#narde .narde-pt.even .narde-tri { fill: #f6e3b4; }
 #narde .narde-pt.is-from .narde-tri { filter: brightness(1.22); }
 #narde .narde-pt.is-sel .narde-tri,
 #narde .narde-pt.is-to .narde-tri {
@@ -5390,35 +5396,40 @@ html.narde-need-rotate #narde .narde-app {
   justify-content: space-evenly;
   z-index: 6;
   pointer-events: none;
-  perspective: 700px;
+  perspective: 800px;
+  transform-style: preserve-3d;
+}
+#narde .narde-dice.is-rolling .narde-cube {
+  filter: drop-shadow(0 16px 12px rgba(0, 0, 0, 0.5));
 }
 #narde .narde-cube {
-  width: 52px;
-  height: 52px;
+  width: 58px;
+  height: 58px;
   position: relative;
   transform-style: preserve-3d;
-  transform: rotateX(-22deg) rotateY(28deg);
-  filter: drop-shadow(0 10px 10px rgba(0, 0, 0, 0.4));
+  transform: rotateX(-24deg) rotateY(32deg);
+  filter: drop-shadow(0 12px 10px rgba(0, 0, 0, 0.45));
 }
 #narde .narde-face {
   position: absolute;
   inset: 0;
-  background: linear-gradient(145deg, #fffef8, #f0ebe0);
-  border: 1px solid #d8d0c4;
-  border-radius: 8px;
+  background: linear-gradient(145deg, #fffef9, #efe6d4);
+  border: 1px solid #cfc4ae;
+  border-radius: 9px;
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   grid-template-rows: repeat(3, 1fr);
-  padding: 6px;
+  padding: 7px;
   box-sizing: border-box;
   backface-visibility: hidden;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.35);
 }
-#narde .narde-face.f1 { transform: rotateY(0deg) translateZ(26px); }
-#narde .narde-face.f2 { transform: rotateY(90deg) translateZ(26px); }
-#narde .narde-face.f3 { transform: rotateX(90deg) translateZ(26px); }
-#narde .narde-face.f4 { transform: rotateX(-90deg) translateZ(26px); }
-#narde .narde-face.f5 { transform: rotateY(-90deg) translateZ(26px); }
-#narde .narde-face.f6 { transform: rotateY(180deg) translateZ(26px); }
+#narde .narde-face.f1 { transform: rotateY(0deg) translateZ(29px); }
+#narde .narde-face.f2 { transform: rotateY(90deg) translateZ(29px); }
+#narde .narde-face.f3 { transform: rotateX(90deg) translateZ(29px); }
+#narde .narde-face.f4 { transform: rotateX(-90deg) translateZ(29px); }
+#narde .narde-face.f5 { transform: rotateY(-90deg) translateZ(29px); }
+#narde .narde-face.f6 { transform: rotateY(180deg) translateZ(29px); }
 #narde .narde-pip {
   width: 8px;
   height: 8px;
