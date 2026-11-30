@@ -1078,7 +1078,7 @@
     for (i = 0; i < show; i++) {
       m = document.createElement("span");
       m.className = "narde-man p" + owner;
-      m.style[side] = 2 + i * 15.5 + "%";
+      m.style[side] = 1 + i * 16.2 + "%";
       el.appendChild(m);
     }
     if (n > 5) {
@@ -1228,7 +1228,7 @@
     });
   }
   var playOn = false;
-  var SCENE = { w: 1408, h: 768, l: 310, t: 178, fw: 788, fh: 410 };
+  var SCENE = { w: 1408, h: 768, l: 318, t: 182, fw: 772, fh: 400 };
   function layoutScene() {
     var table = document.querySelector("#narde .narde-table");
     var frame = document.querySelector("#narde .narde-frame");
