@@ -1185,6 +1185,7 @@
       !busy &&
       !(mode === "cpu" && g.turn === 1)
     );
+    layoutScene();
     syncDice();
   }
   function barMen(p, n) {
@@ -1199,6 +1200,11 @@
     var app = document.getElementById("narde");
     if (!app || app.getAttribute("data-bound")) return;
     app.setAttribute("data-bound", "1");
+    var scene = document.getElementById("nardeScene");
+    if (scene) {
+      if (scene.complete) layoutScene();
+      else scene.addEventListener("load", layoutScene);
+    }
     document.getElementById("nardeRoll").addEventListener("click", doRoll);
     document.getElementById("nardeUndo").addEventListener("click", undo);
     document.getElementById("nardeNew").addEventListener("click", newGame);
@@ -1222,13 +1228,37 @@
     });
   }
   var playOn = false;
+  var SCENE = { w: 1408, h: 768, l: 310, t: 178, fw: 788, fh: 410 };
+  function layoutScene() {
+    var table = document.querySelector("#narde .narde-table");
+    var frame = document.querySelector("#narde .narde-frame");
+    var tw;
+    var th;
+    var scale;
+    var ox;
+    var oy;
+    if (!table || !frame) return;
+    tw = table.clientWidth;
+    th = table.clientHeight;
+    if (!tw || !th) return;
+    scale = Math.min(tw / SCENE.w, th / SCENE.h);
+    ox = (tw - SCENE.w * scale) / 2;
+    oy = (th - SCENE.h * scale) / 2;
+    frame.style.left = ox + SCENE.l * scale + "px";
+    frame.style.top = oy + SCENE.t * scale + "px";
+    frame.style.width = SCENE.fw * scale + "px";
+    frame.style.height = SCENE.fh * scale + "px";
+  }
   function onOrient() {
     var portrait = window.innerHeight > window.innerWidth;
     document.documentElement.classList.toggle("narde-need-rotate", portrait);
-    if (!tossing && typeof requestAnimationFrame === "function") {
+    if (typeof requestAnimationFrame === "function") {
       requestAnimationFrame(function () {
+        layoutScene();
         if (!tossing) syncDice();
       });
+    } else {
+      layoutScene();
     }
   }
   function lockLandscape() {
