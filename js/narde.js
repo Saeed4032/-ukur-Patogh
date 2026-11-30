@@ -730,18 +730,19 @@
     });
     seat0 = document.getElementById("nardeSeat0");
     seat1 = document.getElementById("nardeSeat1");
-    if (seat0) {
-      seat0.textContent = nameOf(0);
-      seat0.classList.toggle("is-turn", !!(g && g.winner < 0 && g.turn === 0 && g.phase !== "open"));
+    function setSeat(el, name, on) {
+      var lab;
+      if (!el) return;
+      lab = el.querySelector(".narde-hud-lab");
+      if (lab) lab.textContent = name;
+      else el.textContent = name;
+      el.classList.toggle("is-turn", !!on);
     }
-    if (seat1) {
-      seat1.textContent = nameOf(1);
-      seat1.classList.toggle("is-turn", !!(g && g.winner < 0 && g.turn === 1 && g.phase !== "open"));
-    }
+    setSeat(seat0, nameOf(0), !!(g && g.winner < 0 && g.turn === 0 && g.phase !== "open"));
+    setSeat(seat1, nameOf(1), !!(g && g.winner < 0 && g.turn === 1 && g.phase !== "open"));
     rollBtn = document.getElementById("nardeRoll");
     if (rollBtn) {
-      if (!g || g.phase === "open") rollBtn.textContent = "تاس شروع";
-      else if (g.phase === "over") rollBtn.textContent = "دوباره";
+      if (g && g.phase === "over") rollBtn.textContent = "دوباره";
       else rollBtn.textContent = "تاس";
       canRoll = !busy && g && (g.phase === "open" || g.phase === "over" || (g.phase === "roll" && !(mode === "cpu" && g.turn === 1)));
       rollBtn.disabled = !canRoll;

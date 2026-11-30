@@ -5136,35 +5136,30 @@ body:has(#versus.page.active) .tabs {
   justify-content: center;
 }
 
-/* —— تب تخته (بازی داخل پاتوق) —— */
+/* —— تب تخته (طرح طلایی زرشکی) —— */
 #narde.page.active {
   position: fixed;
   inset: 0;
   z-index: 200;
   display: flex;
-  flex-direction: column;
   margin: 0;
   padding: 0;
-  border-radius: 0;
   border: 0;
+  border-radius: 0;
   background:
-    radial-gradient(ellipse at 50% 40%, #2a1c12, #0a0706 70%);
+    radial-gradient(ellipse at 50% 30%, rgba(120, 80, 30, 0.28), transparent 55%),
+    #0c0a09;
   box-shadow: none;
   animation: none;
   overflow: hidden;
 }
 html.narde-on,
-html.narde-on body {
-  height: 100%;
-  overflow: hidden;
-}
+html.narde-on body { height: 100%; overflow: hidden; }
 html.narde-on body { padding: 0; }
 html.narde-on .bottom-nav,
 html.narde-on .gearbtn,
 html.narde-on #profileBtn,
-html.narde-on #top {
-  display: none !important;
-}
+html.narde-on #top { display: none !important; }
 html.narde-need-rotate #narde .narde-app {
   position: absolute;
   top: 50%;
@@ -5176,121 +5171,39 @@ html.narde-need-rotate #narde .narde-app {
 }
 #narde .narde-app {
   position: relative;
-  display: grid;
-  grid-template-columns: 7.2rem 1fr 8.2rem;
-  grid-template-rows: 1fr;
-  gap: 0;
-  flex: 1;
-  min-height: 0;
+  display: block;
   height: 100%;
   width: 100%;
+  min-height: 0;
   box-sizing: border-box;
 }
-#narde .narde-rail {
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 10px 8px;
-  min-width: 0;
-  background: rgba(12, 9, 7, 0.35);
-}
-#narde .narde-rail.is-a { border-left: 1px solid rgba(212, 175, 55, 0.16); }
-#narde .narde-rail.is-b { border-right: 1px solid rgba(212, 175, 55, 0.16); }
-#narde .narde-close,
-#narde .narde-new,
-#narde .narde-undo,
-#narde .narde-mode,
-#narde .narde-roll {
-  font-family: "Parastoo", sans-serif;
-  font-weight: 700;
-  cursor: pointer;
-  border: 0;
-}
-#narde .narde-close {
-  color: #1a1208;
-  background: linear-gradient(180deg, #f0d78c, var(--primary));
-  border-radius: 12px;
-  padding: 8px 10px;
-  font-size: 0.85rem;
-}
-#narde .narde-new,
-#narde .narde-undo {
-  background: rgba(18, 16, 14, 0.55);
-  color: #f3ead6;
-  border: 1px solid color-mix(in srgb, var(--primary) 30%, transparent);
-  border-radius: 12px;
-  padding: 8px 10px;
-  font-size: 0.78rem;
-}
-#narde .narde-new:disabled,
-#narde .narde-undo:disabled,
-#narde .narde-roll:disabled {
-  opacity: 0.38;
-  pointer-events: none;
-}
-#narde .narde-modes {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  padding: 4px;
-  border-radius: 16px;
-  background: rgba(16, 14, 12, 0.45);
-  border: 1px solid color-mix(in srgb, var(--primary) 22%, transparent);
-}
-#narde .narde-mode {
-  background: transparent;
-  color: var(--muted);
-  border-radius: 12px;
-  padding: 7px 8px;
-  font-size: 0.78rem;
-}
-#narde .narde-mode.is-on {
-  color: #1a1208;
-  background: linear-gradient(180deg, #f0d78c, var(--primary));
-}
-#narde .narde-seat {
-  text-align: center;
-  font-family: "IranNastaliq", "Parastoo", sans-serif;
-  font-size: 1.7rem;
-  line-height: 1.35;
-  color: rgba(243, 234, 214, 0.55);
-  padding: 4px 0;
-}
-#narde .narde-seat.is-turn {
-  color: #f0d78c;
-  text-shadow: 0 0 16px rgba(240, 215, 140, 0.4);
-}
 #narde .narde-table {
-  position: relative;
-  min-width: 0;
-  min-height: 0;
+  position: absolute;
+  inset: 0;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 10px 6px;
-  perspective: 1400px;
+  padding: 10px 78px 28px;
+  perspective: 1300px;
 }
 #narde .narde-frame {
   position: relative;
   width: 100%;
   height: 100%;
-  max-height: 100%;
-  border-radius: 14px;
-  padding: 14px 16px 18px;
+  max-width: 1100px;
+  border-radius: 20px;
+  padding: 16px 18px 20px;
   box-sizing: border-box;
-  transform: rotateX(7deg);
+  transform: rotateX(8deg);
   transform-style: preserve-3d;
   background:
-    linear-gradient(180deg, rgba(255, 220, 150, 0.22), transparent 30%),
-    linear-gradient(90deg, #140c06, #7a5228 7%, #4a2e16 13%, #5a3a1c 50%, #4a2e16 87%, #7a5228 93%, #140c06);
+    linear-gradient(180deg, #f7e7b0 0%, #e0c36a 12%, #b8862a 38%, #8a5a12 52%, #b8862a 68%, #e0c36a 88%, #f7e7b0 100%);
   box-shadow:
-    inset 0 2px 0 rgba(255, 230, 180, 0.32),
-    inset 0 -6px 12px rgba(0, 0, 0, 0.5),
-    0 10px 0 #24150c,
-    0 16px 0 #100804,
-    0 26px 32px rgba(0, 0, 0, 0.55);
+    inset 0 2px 1px rgba(255, 245, 210, 0.7),
+    inset 0 -4px 8px rgba(60, 30, 0, 0.45),
+    0 10px 0 #6a4a12,
+    0 18px 0 #2a1808,
+    0 28px 36px rgba(0, 0, 0, 0.55);
 }
 #narde .narde-felt {
   direction: ltr;
@@ -5298,17 +5211,15 @@ html.narde-need-rotate #narde .narde-app {
   width: 100%;
   height: 100%;
   display: grid;
-  grid-template-columns: 1fr 34px 1fr 28px;
+  grid-template-columns: 1fr 36px 1fr 26px;
   grid-template-rows: 1fr 1fr;
   grid-template-areas:
     "tl bar tr o1"
     "bl bar br o0";
-  gap: 0;
-  padding: 6px 4px;
+  padding: 4px 3px;
   border-radius: 6px;
-  background:
-    radial-gradient(ellipse at 50% 50%, #3a1414, #140808 78%);
-  box-shadow: inset 0 0 28px rgba(0, 0, 0, 0.55);
+  background: #4a1018;
+  box-shadow: inset 0 0 28px rgba(0, 0, 0, 0.45);
   overflow: hidden;
   touch-action: manipulation;
 }
@@ -5340,13 +5251,13 @@ html.narde-need-rotate #narde .narde-app {
   pointer-events: none;
   z-index: 0;
 }
-#narde .narde-pt.odd .narde-tri { fill: #8c2432; }
-#narde .narde-pt.even .narde-tri { fill: #e4cc96; }
-#narde .narde-pt.is-from .narde-tri { filter: brightness(1.28); }
+#narde .narde-pt.odd .narde-tri { fill: #6e1522; }
+#narde .narde-pt.even .narde-tri { fill: #f3ddae; }
+#narde .narde-pt.is-from .narde-tri { filter: brightness(1.22); }
 #narde .narde-pt.is-sel .narde-tri,
 #narde .narde-pt.is-to .narde-tri {
-  stroke: #f0d78c;
-  stroke-width: 0.35;
+  stroke: #f7e7b0;
+  stroke-width: 0.4;
 }
 #narde .narde-pt.is-to:after {
   content: "";
@@ -5355,39 +5266,50 @@ html.narde-need-rotate #narde .narde-app {
   width: 42%;
   aspect-ratio: 1;
   border-radius: 50%;
-  border: 2px solid #f0d78c;
-  box-shadow: 0 0 14px rgba(240, 215, 140, 0.7);
+  border: 2px solid #f7e7b0;
+  box-shadow: 0 0 14px rgba(247, 231, 176, 0.7);
   transform: translateX(-50%);
   pointer-events: none;
   z-index: 3;
 }
 #narde .narde-quad.top .narde-pt.is-to:after { bottom: 7%; }
 #narde .narde-quad.bot .narde-pt.is-to:after { top: 7%; }
+#narde .narde-man,
+#narde .narde-chip {
+  border-radius: 50%;
+  pointer-events: none;
+}
 #narde .narde-man {
   position: absolute;
   left: 50%;
-  width: 84%;
+  width: 86%;
   aspect-ratio: 1;
-  border-radius: 50%;
   transform: translateX(-50%);
   z-index: 2;
-  pointer-events: none;
 }
-#narde .narde-man.p0 {
-  background: radial-gradient(circle at 32% 26%, #ffffff 0%, #f3f3f3 42%, #cfcfcf 72%, #9a9a9a 100%);
+#narde .narde-man.p0,
+#narde .narde-chip.p0 {
+  background: radial-gradient(circle at 32% 28%, #ffffff 0%, #f4f4f4 40%, #d8d8d8 70%, #b0b0b0 100%);
   box-shadow:
     inset 0 3px 5px rgba(255, 255, 255, 0.95),
-    inset 0 -4px 5px rgba(0, 0, 0, 0.22),
-    0 5px 0 #8a8a8a,
-    0 8px 10px rgba(0, 0, 0, 0.4);
+    inset 0 -3px 4px rgba(0, 0, 0, 0.18),
+    0 4px 0 #8d8d8d,
+    0 7px 10px rgba(0, 0, 0, 0.35);
 }
-#narde .narde-man.p1 {
-  background: radial-gradient(circle at 32% 26%, #5a5a5a 0%, #1a1a1a 46%, #000 100%);
+#narde .narde-man.p1,
+#narde .narde-chip.p1 {
+  background: radial-gradient(circle at 32% 28%, #5a5a5a 0%, #1c1c1c 48%, #050505 100%);
   box-shadow:
-    inset 0 3px 5px rgba(255, 255, 255, 0.2),
+    inset 0 3px 5px rgba(255, 255, 255, 0.22),
     inset 0 -4px 6px rgba(0, 0, 0, 0.85),
-    0 5px 0 #000,
-    0 8px 10px rgba(0, 0, 0, 0.5);
+    0 4px 0 #000,
+    0 7px 10px rgba(0, 0, 0, 0.45);
+}
+#narde .narde-chip {
+  width: 28px;
+  height: 28px;
+  display: block;
+  margin: 6px auto 0;
 }
 #narde .narde-more {
   position: absolute;
@@ -5398,7 +5320,7 @@ html.narde-need-rotate #narde .narde-app {
   font-size: 0.7rem;
   font-weight: 800;
   color: #1a1208;
-  background: #f0d78c;
+  background: #f7e7b0;
   border-radius: 999px;
   padding: 1px 5px;
   pointer-events: none;
@@ -5409,17 +5331,20 @@ html.narde-need-rotate #narde .narde-app {
   flex-direction: column;
   justify-content: space-between;
   padding: 8px 3px;
-  margin: 2px 3px;
+  margin: 0 2px;
   border: 0;
-  border-radius: 6px;
+  border-radius: 10px;
   background:
-    linear-gradient(90deg, #2a1a0c, #5a3a18 40%, #2a1a0c);
-  box-shadow: inset 0 0 8px rgba(0, 0, 0, 0.55);
+    linear-gradient(90deg, #6a4a10, #f0d78c 38%, #fff6d0 50%, #f0d78c 62%, #6a4a10);
+  box-shadow:
+    inset 1px 0 0 rgba(255, 255, 255, 0.35),
+    inset -1px 0 0 rgba(0, 0, 0, 0.35),
+    0 0 10px rgba(0, 0, 0, 0.35);
   cursor: pointer;
 }
 #narde .narde-bar.is-from,
 #narde .narde-bar.is-sel {
-  box-shadow: inset 0 0 0 2px #f0d78c, 0 0 12px rgba(240, 215, 140, 0.4);
+  box-shadow: inset 0 0 0 2px #fff6d0, 0 0 12px rgba(240, 215, 140, 0.5);
 }
 #narde .narde-bar-p {
   display: flex;
@@ -5436,72 +5361,197 @@ html.narde-need-rotate #narde .narde-app {
 }
 #narde .narde-off {
   border: 0;
-  margin: 4px 2px;
+  margin: 4px 1px;
   border-radius: 6px;
-  background:
-    linear-gradient(180deg, #2a1a0c, #120a06);
+  background: linear-gradient(180deg, #6a4a10, #2a1808);
   cursor: pointer;
-  color: #f0d78c;
+  color: #f7e7b0;
   font-weight: 800;
-  box-shadow: inset 0 0 8px rgba(0, 0, 0, 0.45);
 }
 #narde .narde-off.p1 { grid-area: o1; }
 #narde .narde-off.p0 { grid-area: o0; }
 #narde .narde-off.is-to {
-  box-shadow: inset 0 0 0 2px #f0d78c, 0 0 12px rgba(240, 215, 140, 0.45);
+  box-shadow: inset 0 0 0 2px #f7e7b0;
 }
-#narde .narde-off-n { font-size: 0.95rem; }
-#narde .narde-rail.is-a {
-  position: relative;
-  z-index: 12;
-}
+#narde .narde-off-n { font-size: 0.9rem; }
 #narde .narde-dice {
   position: absolute;
-  left: 16px;
+  left: 18px;
   right: 44px;
-  top: 14px;
-  bottom: 18px;
+  top: 16px;
+  bottom: 20px;
   display: flex;
   align-items: center;
   justify-content: space-evenly;
   z-index: 6;
   pointer-events: none;
-  perspective: 600px;
+  perspective: 700px;
 }
 #narde .narde-cube {
-  width: 46px;
-  height: 46px;
+  width: 52px;
+  height: 52px;
   position: relative;
   transform-style: preserve-3d;
   transform: rotateX(-22deg) rotateY(28deg);
+  filter: drop-shadow(0 10px 10px rgba(0, 0, 0, 0.4));
 }
 #narde .narde-face {
   position: absolute;
   inset: 0;
-  background: linear-gradient(145deg, #fffdf6, #e8dcc0);
-  border: 1px solid #b9a57a;
+  background: linear-gradient(145deg, #fffef8, #f0ebe0);
+  border: 1px solid #d8d0c4;
   border-radius: 8px;
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   grid-template-rows: repeat(3, 1fr);
-  padding: 5px;
+  padding: 6px;
   box-sizing: border-box;
   backface-visibility: hidden;
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.4);
 }
-#narde .narde-face.f1 { transform: rotateY(0deg) translateZ(23px); }
-#narde .narde-face.f2 { transform: rotateY(90deg) translateZ(23px); }
-#narde .narde-face.f3 { transform: rotateX(90deg) translateZ(23px); }
-#narde .narde-face.f4 { transform: rotateX(-90deg) translateZ(23px); }
-#narde .narde-face.f5 { transform: rotateY(-90deg) translateZ(23px); }
-#narde .narde-face.f6 { transform: rotateY(180deg) translateZ(23px); }
+#narde .narde-face.f1 { transform: rotateY(0deg) translateZ(26px); }
+#narde .narde-face.f2 { transform: rotateY(90deg) translateZ(26px); }
+#narde .narde-face.f3 { transform: rotateX(90deg) translateZ(26px); }
+#narde .narde-face.f4 { transform: rotateX(-90deg) translateZ(26px); }
+#narde .narde-face.f5 { transform: rotateY(-90deg) translateZ(26px); }
+#narde .narde-face.f6 { transform: rotateY(180deg) translateZ(26px); }
 #narde .narde-pip {
-  width: 7px;
-  height: 7px;
+  width: 8px;
+  height: 8px;
   margin: auto;
   border-radius: 50%;
   background: radial-gradient(circle at 35% 30%, #333, #111);
-  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+#narde .narde-hud {
+  position: absolute;
+  z-index: 12;
+  color: #f7e7b0;
+  text-align: center;
+  border-radius: 16px;
+  border: 1px solid rgba(232, 198, 110, 0.55);
+  background:
+    linear-gradient(165deg, rgba(255, 230, 170, 0.22), rgba(18, 12, 6, 0.62));
+  -webkit-backdrop-filter: blur(16px) saturate(160%);
+  backdrop-filter: blur(16px) saturate(160%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    0 10px 22px rgba(0, 0, 0, 0.4);
+  font-family: "Parastoo", sans-serif;
+}
+#narde .narde-hud-you { top: 12px; left: 12px; width: 92px; padding: 8px 8px 10px; }
+#narde .narde-hud-cpu { top: 12px; right: 12px; width: 108px; padding: 8px 8px 10px; }
+#narde .narde-hud-lab {
+  display: block;
+  font-family: "IranNastaliq", "Parastoo", sans-serif;
+  font-size: 1.55rem;
+  line-height: 1.3;
+  font-weight: 400;
+}
+#narde .narde-hud.is-turn {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.4),
+    0 0 0 1px #f7e7b0,
+    0 0 18px rgba(240, 215, 140, 0.45);
+}
+#narde .narde-hud-roll {
+  top: 46%;
+  right: 12px;
+  width: 92px;
+  padding: 12px 8px 14px;
+  font-family: "IranNastaliq", "Parastoo", sans-serif;
+  font-size: 1.7rem;
+  line-height: 1.2;
+  font-weight: 400;
+  color: #f7e7b0;
+  cursor: pointer;
+}
+#narde .narde-hud-close {
+  bottom: 14px;
+  right: 12px;
+  width: 84px;
+  padding: 8px 10px;
+  font-size: 0.95rem;
+  font-weight: 700;
+  cursor: pointer;
+  color: #f7e7b0;
+}
+#narde .narde-hud-tools {
+  bottom: 14px;
+  left: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px;
+  width: 118px;
+}
+#narde .narde-modes { display: flex; flex-direction: column; gap: 4px; }
+#narde .narde-mode,
+#narde .narde-new,
+#narde .narde-undo {
+  border: 0;
+  background: transparent;
+  color: #f3ead6;
+  font-family: "Parastoo", sans-serif;
+  font-weight: 700;
+  font-size: 0.78rem;
+  padding: 6px 4px;
+  border-radius: 10px;
+  cursor: pointer;
+}
+#narde .narde-mode.is-on {
+  color: #1a1208;
+  background: linear-gradient(180deg, #f7e7b0, #d4af37);
+}
+#narde .narde-hud-roll:disabled,
+#narde .narde-new:disabled,
+#narde .narde-undo:disabled { opacity: 0.38; pointer-events: none; }
+#narde .narde-msg {
+  position: absolute;
+  z-index: 12;
+  left: 50%;
+  bottom: 16px;
+  transform: translateX(-50%);
+  margin: 0;
+  max-width: 46%;
+  text-align: center;
+  font-size: 0.78rem;
+  color: rgba(247, 231, 176, 0.9);
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.7);
+  pointer-events: none;
+}
+#narde .narde-win {
+  position: absolute;
+  inset: 0;
+  z-index: 14;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(7, 7, 12, 0.5);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+#narde .narde-win.hidden { display: none; }
+#narde .narde-win-card {
+  text-align: center;
+  padding: 22px 28px;
+  border-radius: 22px;
+  background: rgba(18, 16, 14, 0.82);
+  border: 1px solid rgba(232, 198, 110, 0.45);
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.45);
+}
+#narde .narde-win-name {
+  font-family: "IranNastaliq", "Parastoo", sans-serif;
+  font-size: 2.4rem;
+  line-height: 1.4;
+  color: #f7e7b0;
+}
+#narde .narde-win-type {
+  font-weight: 800;
+  color: #1a1208;
+  background: linear-gradient(180deg, #f7e7b0, #d4af37);
+  border-radius: 999px;
+  display: inline-block;
+  padding: 4px 14px;
+  margin-top: 4px;
 }
 #narde .narde-win-actions {
   display: flex;
@@ -5521,69 +5571,11 @@ html.narde-need-rotate #narde .narde-app {
 }
 #narde .narde-win-new {
   color: #1a1208;
-  background: linear-gradient(180deg, #f0d78c, var(--primary));
+  background: linear-gradient(180deg, #f7e7b0, #d4af37);
 }
 #narde .narde-win-out {
   color: #f3ead6;
   background: rgba(18, 16, 14, 0.7);
-  border: 1px solid color-mix(in srgb, var(--primary) 35%, transparent);
-}
-#narde .narde-roll {
-  font-family: "IranNastaliq", "Parastoo", sans-serif;
-  font-weight: 400;
-  font-size: 1.7rem;
-  line-height: 1.15;
-  color: #1a1208;
-  background: linear-gradient(180deg, #f0d78c, var(--primary) 55%, #a67c1f);
-  border-radius: 18px;
-  padding: 10px 8px 12px;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.45),
-    0 8px 18px rgba(0, 0, 0, 0.35);
-}
-#narde .narde-msg {
-  text-align: center;
-  margin: 0;
-  min-height: 2.6em;
-  font-size: 0.78rem;
-  line-height: 1.45;
-  color: rgba(243, 234, 214, 0.86);
-}
-#narde .narde-win {
-  position: absolute;
-  inset: 0;
-  grid-column: 1 / -1;
-  grid-row: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: rgba(7, 7, 12, 0.5);
-  -webkit-backdrop-filter: blur(8px);
-  backdrop-filter: blur(8px);
-  z-index: 8;
-}
-#narde .narde-win.hidden { display: none; }
-#narde .narde-win-card {
-  text-align: center;
-  padding: 22px 28px;
-  border-radius: 22px;
-  background: rgba(18, 16, 14, 0.78);
-  border: 1px solid color-mix(in srgb, var(--primary) 40%, transparent);
-  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.45);
-}
-#narde .narde-win-name {
-  font-family: "IranNastaliq", "Parastoo", sans-serif;
-  font-size: 2.4rem;
-  line-height: 1.4;
-  color: #f0d78c;
-}
-#narde .narde-win-type {
-  font-weight: 800;
-  color: #1a1208;
-  background: linear-gradient(180deg, #f0d78c, var(--primary));
-  border-radius: 999px;
-  display: inline-block;
-  padding: 4px 14px;
-  margin-top: 4px;
+  border: 1px solid rgba(232, 198, 110, 0.35);
 }
 #narde .narde-app.is-busy .narde-felt { pointer-events: none; }
