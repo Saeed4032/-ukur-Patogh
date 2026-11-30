@@ -5183,7 +5183,21 @@ html.narde-need-rotate #narde .narde-app {
   align-items: center;
   justify-content: center;
   padding: 8px 70px 22px;
-  background: #1a1612;
+  background: #2a2420;
+}
+#narde .narde-table:before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 94%;
+  height: 82%;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(ellipse at 50% 40%, #4a3c32, #1c1612 68%);
+  box-shadow: 0 24px 40px rgba(0, 0, 0, 0.45);
+  z-index: 0;
+  pointer-events: none;
 }
 #narde .narde-amb { display: none; }
 #narde .narde-frame {
@@ -5192,15 +5206,20 @@ html.narde-need-rotate #narde .narde-app {
   width: 100%;
   height: 100%;
   max-width: 1100px;
-  border-radius: 10px;
-  padding: 10px 12px 12px;
+  border-radius: 6px;
+  padding: 11px 14px 13px;
   box-sizing: border-box;
   background:
-    linear-gradient(180deg, #3a2c20 0%, #241810 42%, #1a120c 100%);
-  border: 1px solid #2a1c14;
+    repeating-linear-gradient(
+      90deg,
+      rgba(0, 0, 0, 0.08) 0 1px,
+      transparent 1px 4px
+    ),
+    linear-gradient(180deg, #3d2f22 0%, #2a1e14 45%, #1c140e 100%);
+  border: 1px solid #1a120c;
   box-shadow:
-    inset 0 1px 0 rgba(255, 220, 170, 0.12),
-    0 16px 36px rgba(0, 0, 0, 0.55);
+    inset 0 1px 0 rgba(255, 220, 170, 0.1),
+    0 18px 36px rgba(0, 0, 0, 0.55);
 }
 #narde .narde-well {
   position: relative;
@@ -5231,10 +5250,10 @@ html.narde-need-rotate #narde .narde-app {
   grid-template-areas:
     "tl bar tr"
     "bl bar br";
-  padding: 8px 8px;
+  padding: 7px 6px;
   border-radius: 2px;
-  background: #161616;
-  box-shadow: inset 0 0 22px rgba(0, 0, 0, 0.35);
+  background: #141414;
+  box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.4);
   overflow: hidden;
   touch-action: manipulation;
 }
@@ -5242,17 +5261,17 @@ html.narde-need-rotate #narde .narde-app {
 #narde .narde-felt:after {
   content: "";
   position: absolute;
-  top: 5px;
-  bottom: 5px;
-  width: calc(50% - 28px);
-  border: 1.5px solid #c4a04a;
-  border-radius: 2px;
+  top: 4px;
+  bottom: 4px;
+  width: calc((100% - 42px) / 2 - 8px);
+  border: 2px solid #c4a04a;
+  border-radius: 1px;
   pointer-events: none;
   z-index: 5;
-  box-shadow: inset 0 0 0 1px rgba(80, 55, 16, 0.35);
+  box-shadow: inset 0 0 0 1px rgba(60, 40, 10, 0.35);
 }
-#narde .narde-felt:before { left: 5px; }
-#narde .narde-felt:after { right: 5px; }
+#narde .narde-felt:before { left: 4px; }
+#narde .narde-felt:after { right: 4px; }
 #narde .narde-quad.tl { grid-area: tl; }
 #narde .narde-quad.tr { grid-area: tr; }
 #narde .narde-quad.bl { grid-area: bl; }
