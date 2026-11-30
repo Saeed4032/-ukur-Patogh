@@ -328,9 +328,8 @@
       winner: -1,
       wtype: "",
     };
+    lastDice = [1, 1];
     draw();
-    paintDie(document.getElementById("nardeCube0"), 1);
-    paintDie(document.getElementById("nardeCube1"), 1);
     msg("تاس شروع را بزن؛ تاس بالاتر بازی را آغاز می‌کند.");
   }
   function msg(t) {
@@ -550,29 +549,63 @@
     5: [1, 3, 5, 7, 9],
     6: [1, 3, 4, 6, 7, 9],
   };
-  function paintDie(el, n) {
-    var cells = PIP_CELLS[n] || PIP_CELLS[1];
+  var lastDice = [1, 1];
+  var tossing = false;
+  function paintDie(el, numEl, n) {
+    var cells = n >= 1 && n <= 6 ? PIP_CELLS[n] : [];
     var i;
     var s;
+    if (!el) return;
     el.innerHTML = "";
+    el.setAttribute("aria-label", n ? fa(n) : "");
     for (i = 1; i <= 9; i++) {
       s = document.createElement("span");
-      if (cells.indexOf(i) >= 0) s.className = "narde-pip";
+      s.className = cells.indexOf(i) >= 0 ? "narde-pip" : "narde-cell";
       el.appendChild(s);
     }
+    if (numEl) numEl.textContent = n ? fa(n) : "—";
   }
-  function tossDie(el, n) {
-    if (!el) return;
-    el.classList.remove("toss");
-    void el.offsetWidth;
-    paintDie(el, n);
-    el.classList.add("toss");
+  function showDice(a, b, toss) {
+    var c0 = document.getElementById("nardeCube0");
+    var c1 = document.getElementById("nardeCube1");
+    var n0 = document.getElementById("nardeNum0");
+    var n1 = document.getElementById("nardeNum1");
+    function one(cube, num, n) {
+      if (!cube) return;
+      cube.classList.remove("toss");
+      if (toss) void cube.offsetWidth;
+      paintDie(cube, num, n);
+      if (toss) cube.classList.add("toss");
+    }
+    lastDice = [a, b];
+    one(c0, n0, a);
+    if (toss) {
+      later(function () {
+        one(c1, n1, b);
+      }, 70);
+    } else {
+      one(c1, n1, b);
+    }
   }
   function spinCubes(a, b) {
-    tossDie(document.getElementById("nardeCube0"), a);
+    tossing = true;
+    showDice(a, b, true);
     later(function () {
-      tossDie(document.getElementById("nardeCube1"), b);
-    }, 70);
+      tossing = false;
+    }, 520);
+  }
+  function syncDice() {
+    var a = lastDice[0];
+    var b = lastDice[1];
+    if (tossing) return;
+    if (g && g.phase === "open" && g.open && g.open[0]) {
+      a = g.open[0];
+      b = g.open[1];
+    } else if (g && g.dice0 && g.dice0.length) {
+      a = g.dice0[0];
+      b = g.dice0.length > 1 ? g.dice0[1] : g.dice0[0];
+    }
+    showDice(a, b, false);
   }
   function triSvg(top) {
     var ns = "http://www.w3.org/2000/svg";
@@ -667,13 +700,9 @@
     var node;
     var side;
     var rollBtn;
-    var diceEl;
-    var html;
-    var showDice;
     var seat0;
     var seat1;
     var win;
-    var left;
     var canRoll;
     if (!document.getElementById("narde")) return;
     if (!boardBuilt) buildBoard();
@@ -758,6 +787,7 @@
       !busy &&
       !(mode === "cpu" && g.turn === 1)
     );
+    syncDice();
   }
   function barMen(p, n) {
     var i;
