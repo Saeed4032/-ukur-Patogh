@@ -5147,7 +5147,9 @@ body:has(#versus.page.active) .tabs {
   border: 0;
   border-radius: 0;
   background:
-    radial-gradient(ellipse at 50% 42%, #3d2816, #120c08 68%);
+    radial-gradient(ellipse at 18% 82%, rgba(160, 70, 30, 0.22), transparent 42%),
+    radial-gradient(ellipse at 82% 12%, rgba(232, 198, 110, 0.1), transparent 38%),
+    radial-gradient(ellipse at 50% 45%, #16110d, #070605 72%);
   box-shadow: none;
   animation: none;
   overflow: visible;
@@ -5183,37 +5185,58 @@ html.narde-need-rotate #narde .narde-app {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 8px 70px 22px;
+  padding: 10px 72px 24px;
   background:
-    repeating-linear-gradient(
-      90deg,
-      rgba(0, 0, 0, 0.07) 0 1px,
-      transparent 1px 5px
-    ),
-    radial-gradient(ellipse at 50% 45%, #4a3018, #1a1008 72%);
+    radial-gradient(ellipse at 50% 60%, rgba(232, 198, 110, 0.16), transparent 46%),
+    linear-gradient(180deg, #1a1512 0%, #0a0808 100%);
+}
+#narde .narde-amb {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background:
+    radial-gradient(circle at 10% 78%, rgba(220, 140, 55, 0.28), transparent 26%),
+    radial-gradient(circle at 90% 20%, rgba(240, 210, 130, 0.12), transparent 24%);
 }
 #narde .narde-frame {
   position: relative;
+  z-index: 1;
   width: 100%;
   height: 100%;
   max-width: 1100px;
-  border-radius: 18px;
-  padding: 18px 20px 22px;
+  border-radius: 20px;
+  padding: 14px 15px 16px;
   box-sizing: border-box;
   background:
-    repeating-linear-gradient(
-      90deg,
-      rgba(60, 32, 8, 0.14) 0 1px,
-      transparent 1px 5px
-    ),
-    linear-gradient(180deg, #e6c56a 0%, #c4922c 16%, #8a5a18 48%, #5c3a10 100%);
+    linear-gradient(145deg,
+      #fff6d2 0%,
+      #e8c45c 14%,
+      #c9a033 32%,
+      #8a5a14 50%,
+      #c9a033 70%,
+      #e8c45c 88%,
+      #fff1c4 100%);
   box-shadow:
-    inset 0 2px 1px rgba(255, 240, 190, 0.7),
-    inset 0 -8px 14px rgba(40, 18, 0, 0.45),
-    0 10px 0 #5a3a12,
-    0 16px 0 #2a1608,
-    0 26px 32px rgba(0, 0, 0, 0.55);
-  border: 1px solid #f0d78a;
+    inset 0 3px 0 rgba(255, 252, 230, 0.9),
+    inset 0 -6px 10px rgba(40, 20, 0, 0.4),
+    inset 0 0 0 1px rgba(255, 230, 160, 0.55),
+    0 1px 0 #f7e7b0,
+    0 8px 0 #7a5414,
+    0 14px 0 #3a2208,
+    0 28px 38px rgba(0, 0, 0, 0.55);
+}
+#narde .narde-well {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 8px;
+  padding: 5px;
+  box-sizing: border-box;
+  background: linear-gradient(180deg, #6a4814, #2a1808);
+  box-shadow:
+    inset 0 0 0 1px rgba(247, 231, 176, 0.55),
+    inset 0 4px 10px rgba(0, 0, 0, 0.5);
 }
 #narde .narde-frame.is-hit {
   animation: narde-hit 0.2s ease-out;
@@ -5238,11 +5261,10 @@ html.narde-need-rotate #narde .narde-app {
   padding: 4px 3px;
   border-radius: 4px;
   background:
-    repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.05) 0 1px, transparent 1px 3px),
-    radial-gradient(ellipse at 50% 50%, #6e1a26, #2c0c12 74%);
+    radial-gradient(ellipse at 50% 42%, #7c1c2c 0%, #4a1018 58%, #2a0a10 100%);
   box-shadow:
-    inset 0 0 0 2px rgba(40, 16, 8, 0.65),
-    inset 0 0 28px rgba(0, 0, 0, 0.45);
+    inset 0 0 0 1px rgba(90, 24, 28, 0.85),
+    inset 0 0 46px rgba(0, 0, 0, 0.42);
   overflow: hidden;
   touch-action: manipulation;
 }
@@ -5274,8 +5296,21 @@ html.narde-need-rotate #narde .narde-app {
   pointer-events: none;
   z-index: 0;
 }
-#narde .narde-pt.odd .narde-tri { fill: #7a1c28; }
-#narde .narde-pt.even .narde-tri { fill: #e8d4a4; }
+#narde .narde-pt.odd .narde-tri { fill: #8e1e2c; }
+#narde .narde-pt.even .narde-tri { fill: #f3dfb0; }
+#narde .narde-pt:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(to bottom, rgba(255, 255, 255, 0.16), transparent 38%, rgba(0, 0, 0, 0.22));
+  clip-path: polygon(50% 100%, 0 0, 100% 0);
+}
+#narde .narde-quad.bot .narde-pt:before {
+  background: linear-gradient(to top, rgba(255, 255, 255, 0.16), transparent 38%, rgba(0, 0, 0, 0.22));
+  clip-path: polygon(50% 0, 0 100%, 100% 100%);
+}
 #narde .narde-pt.is-from .narde-tri { filter: brightness(1.22); }
 #narde .narde-pt.is-sel .narde-tri,
 #narde .narde-pt.is-to .narde-tri {
@@ -5312,25 +5347,23 @@ html.narde-need-rotate #narde .narde-app {
 }
 #narde .narde-man.p0,
 #narde .narde-chip.p0 {
-  background: radial-gradient(circle at 32% 28%, #fffdf6 0%, #efe6d2 42%, #d4c7a8 72%, #b8a888 100%);
+  background:
+    radial-gradient(circle at 30% 26%, #ffffff 0%, #f6f1e8 36%, #e2d8c8 62%, #b8ad9a 100%);
   box-shadow:
-    inset 0 0 0 3px rgba(255, 255, 255, 0.2),
-    inset 0 0 0 5px rgba(90, 70, 40, 0.18),
-    inset 0 3px 5px rgba(255, 255, 255, 0.85),
-    inset 0 -3px 4px rgba(0, 0, 0, 0.18),
-    0 4px 0 #8a7a60,
-    0 7px 10px rgba(0, 0, 0, 0.35);
+    inset 0 5px 6px rgba(255, 255, 255, 0.95),
+    inset 0 -5px 6px rgba(0, 0, 0, 0.16),
+    0 4px 0 #9a8c78,
+    0 8px 12px rgba(0, 0, 0, 0.38);
 }
 #narde .narde-man.p1,
 #narde .narde-chip.p1 {
-  background: radial-gradient(circle at 32% 28%, #4a4a4a 0%, #1a1a1a 48%, #050505 100%);
+  background:
+    radial-gradient(circle at 30% 26%, #6a6a6a 0%, #2a2a2a 38%, #0a0a0a 70%, #000 100%);
   box-shadow:
-    inset 0 0 0 3px rgba(255, 255, 255, 0.08),
-    inset 0 0 0 5px rgba(0, 0, 0, 0.55),
-    inset 0 3px 5px rgba(255, 255, 255, 0.18),
-    inset 0 -4px 6px rgba(0, 0, 0, 0.85),
+    inset 0 5px 6px rgba(255, 255, 255, 0.22),
+    inset 0 -5px 7px rgba(0, 0, 0, 0.8),
     0 4px 0 #000,
-    0 7px 10px rgba(0, 0, 0, 0.45);
+    0 8px 12px rgba(0, 0, 0, 0.5);
 }
 #narde .narde-chip {
   width: 28px;
@@ -5360,13 +5393,13 @@ html.narde-need-rotate #narde .narde-app {
   padding: 8px 3px;
   margin: 0 1px;
   border: 0;
-  border-radius: 3px;
+  border-radius: 5px;
   background:
-    linear-gradient(90deg, #3a240c, #c9a44a 28%, #f3e2a4 50%, #c9a44a 72%, #3a240c);
+    linear-gradient(90deg, #5a3c10, #e8c45c 28%, #fff6d4 50%, #e8c45c 72%, #5a3c10);
   box-shadow:
-    inset 1px 0 0 rgba(255, 255, 255, 0.35),
-    inset -1px 0 0 rgba(0, 0, 0, 0.45),
-    0 0 10px rgba(0, 0, 0, 0.35);
+    inset 1px 0 0 rgba(255, 255, 255, 0.5),
+    inset -1px 0 0 rgba(0, 0, 0, 0.4),
+    0 0 16px rgba(232, 198, 110, 0.28);
   cursor: pointer;
 }
 #narde .narde-bar.is-from,
@@ -5420,15 +5453,16 @@ html.narde-need-rotate #narde .narde-app {
   z-index: 12;
   color: #f7e7b0;
   text-align: center;
-  border-radius: 16px;
-  border: 1px solid rgba(232, 198, 110, 0.55);
+  border-radius: 18px;
+  border: 1px solid rgba(242, 214, 130, 0.72);
   background:
-    linear-gradient(165deg, rgba(255, 230, 170, 0.22), rgba(18, 12, 6, 0.62));
-  -webkit-backdrop-filter: blur(16px) saturate(160%);
-  backdrop-filter: blur(16px) saturate(160%);
+    linear-gradient(165deg, rgba(48, 34, 14, 0.55), rgba(10, 8, 6, 0.78));
+  -webkit-backdrop-filter: blur(18px) saturate(170%);
+  backdrop-filter: blur(18px) saturate(170%);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.28),
-    0 10px 22px rgba(0, 0, 0, 0.4);
+    inset 0 1px 0 rgba(255, 240, 180, 0.5),
+    0 0 0 1px rgba(90, 60, 20, 0.45),
+    0 12px 28px rgba(0, 0, 0, 0.45);
   font-family: "Parastoo", sans-serif;
 }
 #narde .narde-hud-you { top: 12px; left: 12px; width: 92px; padding: 8px 8px 10px; }
