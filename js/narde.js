@@ -305,6 +305,8 @@
   }
   function clearT() {
     while (timers.length) clearTimeout(timers.pop());
+    stopDiceAnim();
+    tossing = false;
   }
   function nameOf(p) {
     if (mode === "cpu") return p === 0 ? "تو" : "کامپیوتر";
@@ -402,9 +404,9 @@
       b = rollDie();
       g.open = [a, b];
       busy = true;
+      tossing = true;
       draw();
-      spinCubes(a, b);
-      later(function () {
+      spinCubes(a, b, function () {
         if (!g || g.phase !== "open") return;
         if (a === b) {
           busy = false;
@@ -431,16 +433,16 @@
           draw();
           later(cpuPlay, 420);
         }
-      }, 560);
+      });
       return;
     }
     if (g.phase !== "roll") return;
     a = rollDie();
     b = rollDie();
     busy = true;
+    tossing = true;
     draw();
-    spinCubes(a, b);
-    later(function () {
+    spinCubes(a, b, function () {
       if (!g || g.phase !== "roll") return;
       g.dice0 = a === b ? [a, a, a, a] : [a, b];
       g.trail = [];
@@ -460,7 +462,7 @@
         draw();
         later(cpuPlay, 420);
       }
-    }, 560);
+    });
   }
   function cpuRollAndPlay() {
     if (!g || g.phase !== "roll" || g.turn !== 1) return;
@@ -541,58 +543,231 @@
     sel = -1;
     draw();
   }
-  var PIP_CELLS = {
-    1: [5],
-    2: [1, 9],
-    3: [1, 5, 9],
-    4: [1, 3, 7, 9],
-    5: [1, 3, 5, 7, 9],
-    6: [1, 3, 4, 6, 7, 9],
-  };
   var lastDice = [1, 1];
   var tossing = false;
-  function paintDie(el, numEl, n) {
-    var cells = n >= 1 && n <= 6 ? PIP_CELLS[n] : [];
-    var i;
+  var diceRaf = 0;
+  var diceAudio = null;
+  var VIEW_TILT = 1.05;
+  var DIE_FACES = [
+    { n: 1, c: [[-1, -1, 1], [1, -1, 1], [1, 1, 1], [-1, 1, 1]] },
+    { n: 6, c: [[1, -1, -1], [-1, -1, -1], [-1, 1, -1], [1, 1, -1]] },
+    { n: 3, c: [[1, -1, 1], [1, -1, -1], [1, 1, -1], [1, 1, 1]] },
+    { n: 4, c: [[-1, -1, -1], [-1, -1, 1], [-1, 1, 1], [-1, 1, -1]] },
+    { n: 2, c: [[-1, 1, 1], [1, 1, 1], [1, 1, -1], [-1, 1, -1]] },
+    { n: 5, c: [[-1, -1, -1], [1, -1, -1], [1, -1, 1], [-1, -1, 1]] },
+  ];
+  var PIP_UV = {
+    1: [[0, 0]],
+    2: [[-0.34, -0.34], [0.34, 0.34]],
+    3: [[-0.34, -0.34], [0, 0], [0.34, 0.34]],
+    4: [[-0.34, -0.34], [0.34, -0.34], [-0.34, 0.34], [0.34, 0.34]],
+    5: [[-0.34, -0.34], [0.34, -0.34], [0, 0], [-0.34, 0.34], [0.34, 0.34]],
+    6: [[-0.34, -0.36], [-0.34, 0], [-0.34, 0.36], [0.34, -0.36], [0.34, 0], [0.34, 0.36]],
+  };
+  function landRot(n) {
+    if (n === 1) return { rx: -Math.PI / 2, ry: 0, rz: 0 };
+    if (n === 2) return { rx: 0, ry: 0, rz: 0 };
+    if (n === 3) return { rx: 0, ry: 0, rz: Math.PI / 2 };
+    if (n === 4) return { rx: 0, ry: 0, rz: -Math.PI / 2 };
+    if (n === 5) return { rx: Math.PI, ry: 0, rz: 0 };
+    return { rx: Math.PI / 2, ry: 0, rz: 0 };
+  }
+  function stopDiceAnim() {
+    if (diceRaf) {
+      cancelAnimationFrame(diceRaf);
+      diceRaf = 0;
+    }
+  }
+  function diceClack(vol) {
+    try {
+      var AC = root.AudioContext || root.webkitAudioContext;
+      if (!AC) return;
+      if (!diceAudio) diceAudio = new AC();
+      if (diceAudio.state === "suspended") diceAudio.resume();
+      var n = diceAudio.sampleRate * 0.035;
+      var buf = diceAudio.createBuffer(1, n, diceAudio.sampleRate);
+      var d = buf.getChannelData(0);
+      var i;
+      for (i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 2);
+      var src = diceAudio.createBufferSource();
+      var f = diceAudio.createBiquadFilter();
+      var g = diceAudio.createGain();
+      src.buffer = buf;
+      f.type = "bandpass";
+      f.frequency.value = 900 + Math.random() * 700;
+      g.gain.value = vol || 0.12;
+      src.connect(f);
+      f.connect(g);
+      g.connect(diceAudio.destination);
+      src.start();
+    } catch (e) {}
+  }
+  function sizeDiceCanvas() {
+    var cv = document.getElementById("nardeDice");
+    var box;
+    var w;
+    var h;
+    var dpr;
+    if (!cv) return null;
+    box = cv.parentNode;
+    w = box.clientWidth || 1;
+    h = box.clientHeight || 1;
+    dpr = Math.min(root.devicePixelRatio || 1, 2);
+    if (cv.width !== (w * dpr) | 0 || cv.height !== (h * dpr) | 0) {
+      cv.width = (w * dpr) | 0;
+      cv.height = (h * dpr) | 0;
+    }
+    cv.style.width = w + "px";
+    cv.style.height = h + "px";
+    return { cv: cv, ctx: cv.getContext("2d"), w: w, h: h, dpr: dpr };
+  }
+  function xfPoint(p, rx, ry, rz) {
+    var c;
     var s;
-    if (!el) return;
-    el.innerHTML = "";
-    el.setAttribute("aria-label", n ? fa(n) : "");
-    for (i = 1; i <= 9; i++) {
-      s = document.createElement("span");
-      s.className = cells.indexOf(i) >= 0 ? "narde-pip" : "narde-cell";
-      el.appendChild(s);
-    }
-    if (numEl) numEl.textContent = n ? fa(n) : "—";
+    var x = p[0];
+    var y = p[1];
+    var z = p[2];
+    var y2;
+    var z2;
+    var x2;
+    c = Math.cos(rx);
+    s = Math.sin(rx);
+    y2 = y * c - z * s;
+    z2 = y * s + z * c;
+    y = y2;
+    z = z2;
+    c = Math.cos(ry);
+    s = Math.sin(ry);
+    x2 = x * c + z * s;
+    z2 = -x * s + z * c;
+    x = x2;
+    z = z2;
+    c = Math.cos(rz);
+    s = Math.sin(rz);
+    x2 = x * c - y * s;
+    y2 = x * s + y * c;
+    x = x2;
+    y = y2;
+    c = Math.cos(VIEW_TILT);
+    s = Math.sin(VIEW_TILT);
+    y2 = y * c - z * s;
+    z2 = y * s + z * c;
+    return { x: x, y: y2, z: z2 };
   }
-  function showDice(a, b, toss) {
-    var c0 = document.getElementById("nardeCube0");
-    var c1 = document.getElementById("nardeCube1");
-    var n0 = document.getElementById("nardeNum0");
-    var n1 = document.getElementById("nardeNum1");
-    function one(cube, num, n) {
-      if (!cube) return;
-      cube.classList.remove("toss");
-      if (toss) void cube.offsetWidth;
-      paintDie(cube, num, n);
-      if (toss) cube.classList.add("toss");
-    }
-    lastDice = [a, b];
-    one(c0, n0, a);
-    if (toss) {
-      later(function () {
-        one(c1, n1, b);
-      }, 70);
-    } else {
-      one(c1, n1, b);
-    }
+  function proj(p, cx, cy, size) {
+    var f = 3.6 / (3.6 - p.z);
+    return { x: cx + p.x * size * f, y: cy - p.y * size * f, z: p.z, f: f };
   }
-  function spinCubes(a, b) {
-    tossing = true;
-    showDice(a, b, true);
-    later(function () {
-      tossing = false;
-    }, 520);
+  function lerpPt(a, b, t) {
+    return { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t };
+  }
+  function drawOneDie(ctx, cx, cy, lift, size, rx, ry, rz) {
+    var i;
+    var k;
+    var f;
+    var pts;
+    var vis;
+    var nrm;
+    var shade;
+    var pips;
+    var u;
+    var v;
+    var uu;
+    var vv;
+    var a;
+    var b;
+    var q;
+    var r;
+    vis = [];
+    ctx.save();
+    ctx.beginPath();
+    ctx.save();
+    ctx.translate(cx, cy + size * 0.72);
+    ctx.scale(1, 0.32);
+    ctx.beginPath();
+    ctx.arc(0, 0, size * (0.85 + lift * 0.004), 0, Math.PI * 2);
+    ctx.fillStyle = "rgba(0,0,0," + (0.38 * (1 - Math.min(lift, 80) / 110)) + ")";
+    ctx.fill();
+    ctx.restore();
+    cy -= lift * 0.42;
+    for (i = 0; i < DIE_FACES.length; i++) {
+      f = DIE_FACES[i];
+      pts = [];
+      for (k = 0; k < 4; k++) pts.push(proj(xfPoint(f.c[k], rx, ry, rz), cx, cy, size));
+      nrm = (pts[1].x - pts[0].x) * (pts[2].y - pts[0].y) - (pts[1].y - pts[0].y) * (pts[2].x - pts[0].x);
+      if (nrm >= 0) continue;
+      vis.push({
+        n: f.n,
+        pts: pts,
+        z: (pts[0].z + pts[1].z + pts[2].z + pts[3].z) / 4,
+        lit: Math.min(1, Math.max(0.35, 0.55 - nrm / 18000)),
+      });
+    }
+    vis.sort(function (A, B) {
+      return A.z - B.z;
+    });
+    for (i = 0; i < vis.length; i++) {
+      f = vis[i];
+      pts = f.pts;
+      shade = f.lit;
+      ctx.beginPath();
+      ctx.moveTo(pts[0].x, pts[0].y);
+      for (k = 1; k < 4; k++) ctx.lineTo(pts[k].x, pts[k].y);
+      ctx.closePath();
+      ctx.fillStyle =
+        "rgb(" +
+        ((243 * shade) | 0) +
+        "," +
+        ((236 * shade) | 0) +
+        "," +
+        ((220 * shade) | 0) +
+        ")";
+      ctx.strokeStyle = "rgba(90,70,40,0.45)";
+      ctx.lineWidth = 1.2;
+      ctx.fill();
+      ctx.stroke();
+      pips = PIP_UV[f.n];
+      r = size * 0.13 * ((pts[0].f + pts[2].f) / 2);
+      for (k = 0; k < pips.length; k++) {
+        u = pips[k][0];
+        v = pips[k][1];
+        uu = (u + 1) / 2;
+        vv = (v + 1) / 2;
+        a = lerpPt(pts[0], pts[1], uu);
+        b = lerpPt(pts[3], pts[2], uu);
+        q = lerpPt(a, b, vv);
+        ctx.beginPath();
+        ctx.arc(q.x, q.y, r, 0, Math.PI * 2);
+        ctx.fillStyle = "#161616";
+        ctx.fill();
+      }
+    }
+    ctx.restore();
+  }
+  function easeOutCubic(t) {
+    return 1 - Math.pow(1 - t, 3);
+  }
+  function drawDicePair(a, b, poses) {
+    var s = sizeDiceCanvas();
+    var size;
+    if (!s) return;
+    s.ctx.setTransform(s.dpr, 0, 0, s.dpr, 0, 0);
+    s.ctx.clearRect(0, 0, s.w, s.h);
+    size = Math.max(34, Math.min(52, Math.min(s.w, s.h) * 0.09));
+    drawOneDie(s.ctx, poses[0].x, poses[0].y, poses[0].z, size, poses[0].rx, poses[0].ry, poses[0].rz);
+    drawOneDie(s.ctx, poses[1].x, poses[1].y, poses[1].z, size, poses[1].rx, poses[1].ry, poses[1].rz);
+    s.cv.setAttribute("aria-label", fa(a) + " " + fa(b));
+  }
+  function restPoses(a, b) {
+    var s = sizeDiceCanvas();
+    var w = s ? s.w : 400;
+    var h = s ? s.h : 240;
+    var la = landRot(a);
+    var lb = landRot(b);
+    return [
+      { x: w * 0.36, y: h * 0.5, z: 0, rx: la.rx, ry: la.ry, rz: la.rz },
+      { x: w * 0.64, y: h * 0.5, z: 0, rx: lb.rx, ry: lb.ry, rz: lb.rz },
+    ];
   }
   function syncDice() {
     var a = lastDice[0];
@@ -605,7 +780,102 @@
       a = g.dice0[0];
       b = g.dice0.length > 1 ? g.dice0[1] : g.dice0[0];
     }
-    showDice(a, b, false);
+    lastDice = [a || 1, b || 1];
+    drawDicePair(lastDice[0], lastDice[1], restPoses(lastDice[0], lastDice[1]));
+  }
+  function spinCubes(a, b, done) {
+    var t0;
+    var throws;
+    var s;
+    var hit = [false, false, false];
+    lastDice = [a, b];
+    stopDiceAnim();
+    tossing = true;
+    s = sizeDiceCanvas();
+    if (!s) {
+      tossing = false;
+      if (done) done();
+      return;
+    }
+    throws = [
+      {
+        sx: s.w * 0.88,
+        sy: s.h * 0.22,
+        ex: s.w * 0.36,
+        ey: s.h * 0.5,
+        startRx: Math.random() * 6,
+        startRy: Math.random() * 6,
+        startRz: Math.random() * 6,
+        spinX: 5 + Math.random() * 3,
+        spinY: 4 + Math.random() * 3,
+        spinZ: 3 + Math.random() * 3,
+        land: landRot(a),
+      },
+      {
+        sx: s.w * 0.84,
+        sy: s.h * 0.78,
+        ex: s.w * 0.64,
+        ey: s.h * 0.5,
+        startRx: Math.random() * 6,
+        startRy: Math.random() * 6,
+        startRz: Math.random() * 6,
+        spinX: -4 - Math.random() * 3,
+        spinY: 5 + Math.random() * 3,
+        spinZ: -3 - Math.random() * 3,
+        land: landRot(b),
+      },
+    ];
+    diceClack(0.16);
+    t0 = Date.now();
+    function frame() {
+      var t = Math.min(1, (Date.now() - t0) / 1100);
+      var e = easeOutCubic(t);
+      var i;
+      var d;
+      var poses = [];
+      var bounce;
+      var frameEl;
+      for (i = 0; i < 2; i++) {
+        d = throws[i];
+        bounce = Math.abs(Math.sin((t + 0.08) * Math.PI * 3.15)) * Math.pow(1 - t, 1.45);
+        poses.push({
+          x: d.sx + (d.ex - d.sx) * e,
+          y: d.sy + (d.ey - d.sy) * e,
+          z: bounce * 78,
+          rx: d.startRx + (d.land.rx + Math.PI * 2 * d.spinX - d.startRx) * e,
+          ry: d.startRy + (d.land.ry + Math.PI * 2 * d.spinY - d.startRy) * e,
+          rz: d.startRz + (d.land.rz + Math.PI * 2 * d.spinZ - d.startRz) * e,
+        });
+      }
+      drawDicePair(a, b, poses);
+      if (t > 0.18 && !hit[0]) {
+        hit[0] = true;
+        diceClack(0.14);
+      }
+      if (t > 0.46 && !hit[1]) {
+        hit[1] = true;
+        diceClack(0.11);
+        frameEl = document.querySelector("#narde .narde-frame");
+        if (frameEl) {
+          frameEl.classList.remove("is-hit");
+          void frameEl.offsetWidth;
+          frameEl.classList.add("is-hit");
+        }
+      }
+      if (t > 0.78 && !hit[2]) {
+        hit[2] = true;
+        diceClack(0.08);
+      }
+      if (t < 1) {
+        diceRaf = requestAnimationFrame(frame);
+        return;
+      }
+      diceRaf = 0;
+      tossing = false;
+      drawDicePair(a, b, restPoses(a, b));
+      if (done) done();
+    }
+    diceRaf = requestAnimationFrame(frame);
   }
   function triSvg(top) {
     var ns = "http://www.w3.org/2000/svg";
@@ -827,6 +1097,11 @@
   function onOrient() {
     var portrait = window.innerHeight > window.innerWidth;
     document.documentElement.classList.toggle("narde-need-rotate", portrait);
+    if (!tossing && typeof requestAnimationFrame === "function") {
+      requestAnimationFrame(function () {
+        if (!tossing) syncDice();
+      });
+    }
   }
   function lockLandscape() {
     try {
