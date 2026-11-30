@@ -1019,46 +1019,44 @@
   }
   function buildBoard() {
     var felt = document.getElementById("nardeFelt");
-    var topL = [13, 14, 15, 16, 17, 18];
-    var topR = [19, 20, 21, 22, 23, 24];
-    var botL = [12, 11, 10, 9, 8, 7];
-    var botR = [6, 5, 4, 3, 2, 1];
-    function quad(pts, extra) {
-      var d = document.createElement("div");
-      var i;
-      var b;
-      d.className = "narde-quad " + extra;
-      for (i = 0; i < pts.length; i++) {
-        b = document.createElement("button");
-        b.type = "button";
-        b.className = "narde-pt " + (pts[i] % 2 ? "odd" : "even");
-        b.setAttribute("data-pt", String(pts[i]));
-        b.setAttribute("aria-label", "خانه " + fa(pts[i]));
-        b.appendChild(triSvg(extra.indexOf("top") >= 0));
-        d.appendChild(b);
-      }
-      return d;
+    var i;
+    var p;
+    var b;
+    var bar;
+    function tray(pl) {
+      var t = document.createElement("button");
+      t.type = "button";
+      t.className = "narde-off p" + pl;
+      t.setAttribute("data-pt", "off-" + pl);
+      t.setAttribute("aria-label", "خارج");
+      return t;
     }
-    function tray(p) {
-      var b = document.createElement("button");
+    felt.innerHTML = "";
+    for (i = 0; i < PHOTO_PTS.length; i++) {
+      p = PHOTO_PTS[i];
+      b = document.createElement("button");
       b.type = "button";
-      b.className = "narde-off p" + p;
-      b.setAttribute("data-pt", "off-" + p);
-      b.setAttribute("aria-label", "خارج");
-      return b;
+      b.className = "narde-pt " + (p[5] === "top" ? "top" : "bot");
+      b.setAttribute("data-pt", String(p[0]));
+      b.setAttribute("data-side", p[5]);
+      b.setAttribute("aria-label", "خانه " + fa(p[0]));
+      b.style.left = ((p[1] - p[3] / 2) / SCENE.w) * 100 + "%";
+      b.style.top = ((p[2] - p[4] / 2) / SCENE.h) * 100 + "%";
+      b.style.width = (p[3] / SCENE.w) * 100 + "%";
+      b.style.height = (p[4] / SCENE.h) * 100 + "%";
+      felt.appendChild(b);
     }
-    var bar = document.createElement("button");
+    bar = document.createElement("button");
     bar.type = "button";
     bar.className = "narde-bar";
     bar.setAttribute("data-pt", "0");
     bar.setAttribute("aria-label", "بار");
-    felt.innerHTML = "";
-    felt.appendChild(quad(topL, "top tl"));
+    bar.style.left = (638 / SCENE.w) * 100 + "%";
+    bar.style.top = (178 / SCENE.h) * 100 + "%";
+    bar.style.width = (92 / SCENE.w) * 100 + "%";
+    bar.style.height = (414 / SCENE.h) * 100 + "%";
     felt.appendChild(bar);
-    felt.appendChild(quad(topR, "top tr"));
     felt.appendChild(tray(1));
-    felt.appendChild(quad(botL, "bot bl"));
-    felt.appendChild(quad(botR, "bot br"));
     felt.appendChild(tray(0));
     felt.addEventListener("click", function (ev) {
       var t = ev.target.closest("[data-pt]");
@@ -1116,7 +1114,7 @@
     [].forEach.call(felt.querySelectorAll(".narde-pt"), function (el) {
       pt = parseInt(el.getAttribute("data-pt"), 10);
       node = g ? g.pts[pt] : null;
-      side = pt >= 13 ? "top" : "bottom";
+      side = el.getAttribute("data-side") || (pt >= 13 ? "top" : "bottom");
       el.classList.toggle("is-from", sel < 0 && !!froms[pt]);
       el.classList.toggle("is-sel", sel === pt);
       el.classList.toggle("is-to", !!tos[pt]);
@@ -1228,7 +1226,33 @@
     });
   }
   var playOn = false;
-  var SCENE = { w: 1408, h: 768, l: 318, t: 182, fw: 772, fh: 400 };
+  var SCENE = { w: 1408, h: 768 };
+  var PHOTO_PTS = [
+    [13, 403, 253, 50, 150, "top"],
+    [14, 453, 253, 50, 150, "top"],
+    [15, 502, 253, 50, 150, "top"],
+    [16, 552, 253, 50, 150, "top"],
+    [17, 601, 253, 50, 150, "top"],
+    [18, 650, 253, 50, 150, "top"],
+    [19, 757, 253, 50, 150, "top"],
+    [20, 807, 253, 50, 150, "top"],
+    [21, 857, 253, 50, 150, "top"],
+    [22, 907, 253, 50, 150, "top"],
+    [23, 956, 253, 50, 150, "top"],
+    [24, 1007, 253, 50, 150, "top"],
+    [12, 411, 519, 56, 150, "bottom"],
+    [11, 469, 519, 56, 150, "bottom"],
+    [10, 526, 519, 56, 150, "bottom"],
+    [9, 584, 519, 56, 150, "bottom"],
+    [8, 640, 519, 56, 150, "bottom"],
+    [7, 698, 519, 56, 150, "bottom"],
+    [6, 824, 519, 56, 150, "bottom"],
+    [5, 881, 519, 56, 150, "bottom"],
+    [4, 938, 519, 56, 150, "bottom"],
+    [3, 996, 519, 56, 150, "bottom"],
+    [2, 1053, 519, 56, 150, "bottom"],
+    [1, 1100, 519, 56, 150, "bottom"],
+  ];
   function layoutScene() {
     var table = document.querySelector("#narde .narde-table");
     var frame = document.querySelector("#narde .narde-frame");
@@ -1244,10 +1268,10 @@
     scale = Math.min(tw / SCENE.w, th / SCENE.h);
     ox = (tw - SCENE.w * scale) / 2;
     oy = (th - SCENE.h * scale) / 2;
-    frame.style.left = ox + SCENE.l * scale + "px";
-    frame.style.top = oy + SCENE.t * scale + "px";
-    frame.style.width = SCENE.fw * scale + "px";
-    frame.style.height = SCENE.fh * scale + "px";
+    frame.style.left = ox + "px";
+    frame.style.top = oy + "px";
+    frame.style.width = SCENE.w * scale + "px";
+    frame.style.height = SCENE.h * scale + "px";
   }
   function onOrient() {
     var portrait = window.innerHeight > window.innerWidth;

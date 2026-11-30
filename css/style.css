@@ -5234,13 +5234,7 @@ html.narde-need-rotate #narde .narde-app {
   position: relative;
   width: 100%;
   height: 100%;
-  display: grid;
-  grid-template-columns: 1fr 7.6% 1fr;
-  grid-template-rows: 35.6% 1fr 35.6%;
-  grid-template-areas:
-    "tl bar tr"
-    ". bar ."
-    "bl bar br";
+  display: block;
   padding: 0;
   border-radius: 0;
   background: transparent;
@@ -5252,28 +5246,11 @@ html.narde-need-rotate #narde .narde-app {
 #narde .narde-felt:after {
   display: none;
 }
-#narde .narde-quad.tl { grid-area: tl; }
-#narde .narde-quad.tr { grid-area: tr; }
-#narde .narde-quad.bl { grid-area: bl; }
-#narde .narde-quad.br { grid-area: br; }
-#narde .narde-quad {
-  display: flex;
-  height: 100%;
-  min-width: 0;
-}
-#narde .narde-quad.tl,
-#narde .narde-quad.bl { padding: 0 1% 0 1.6%; }
-#narde .narde-quad.tr,
-#narde .narde-quad.br { padding: 0 1.6% 0 1%; }
-#narde .narde-quad.top { padding-top: 0.8%; }
-#narde .narde-quad.bot { padding-bottom: 0.8%; }
 #narde .narde-pt {
-  position: relative;
-  flex: 1;
-  min-width: 0;
-  height: 100%;
+  position: absolute;
   padding: 0;
   border: 0;
+  margin: 0;
   background: transparent;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
@@ -5302,8 +5279,8 @@ html.narde-need-rotate #narde .narde-app {
   pointer-events: none;
   z-index: 3;
 }
-#narde .narde-quad.top .narde-pt.is-to:after { bottom: 7%; }
-#narde .narde-quad.bot .narde-pt.is-to:after { top: 7%; }
+#narde .narde-pt.top.is-to:after { bottom: 7%; }
+#narde .narde-pt.bot.is-to:after { top: 7%; }
 #narde .narde-man,
 #narde .narde-chip {
   border-radius: 50%;
@@ -5312,7 +5289,7 @@ html.narde-need-rotate #narde .narde-app {
 #narde .narde-man {
   position: absolute;
   left: 50%;
-  width: 74%;
+  width: 92%;
   aspect-ratio: 1;
   transform: translateX(-50%);
   z-index: 2;
@@ -5360,7 +5337,7 @@ html.narde-need-rotate #narde .narde-app {
   pointer-events: none;
 }
 #narde .narde-bar {
-  grid-area: bar;
+  position: absolute;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
