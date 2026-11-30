@@ -5151,7 +5151,7 @@ body:has(#versus.page.active) .tabs {
     #0c0a09;
   box-shadow: none;
   animation: none;
-  overflow: hidden;
+  overflow: visible;
 }
 html.narde-on,
 html.narde-on body { height: 100%; overflow: hidden; }
@@ -5176,6 +5176,7 @@ html.narde-need-rotate #narde .narde-app {
   width: 100%;
   min-height: 0;
   box-sizing: border-box;
+  overflow: visible;
 }
 #narde .narde-table {
   position: absolute;
@@ -5183,8 +5184,8 @@ html.narde-need-rotate #narde .narde-app {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 10px 78px 28px;
-  perspective: 1300px;
+  padding: 8px 70px 22px;
+  perspective: 900px;
 }
 #narde .narde-frame {
   position: relative;
@@ -5194,7 +5195,6 @@ html.narde-need-rotate #narde .narde-app {
   border-radius: 20px;
   padding: 16px 18px 20px;
   box-sizing: border-box;
-  transform: rotateX(8deg);
   transform-style: preserve-3d;
   background:
     linear-gradient(180deg, #f7e7b0 0%, #e0c36a 12%, #b8862a 38%, #8a5a12 52%, #b8862a 68%, #e0c36a 88%, #f7e7b0 100%);
@@ -5211,11 +5211,11 @@ html.narde-need-rotate #narde .narde-app {
   width: 100%;
   height: 100%;
   display: grid;
-  grid-template-columns: 1fr 36px 1fr 26px;
+  grid-template-columns: 1fr 42px 1fr;
   grid-template-rows: 1fr 1fr;
   grid-template-areas:
-    "tl bar tr o1"
-    "bl bar br o0";
+    "tl bar tr"
+    "bl bar br";
   padding: 4px 3px;
   border-radius: 6px;
   background: #4a1018;
@@ -5360,16 +5360,21 @@ html.narde-need-rotate #narde .narde-app {
   width: 90%;
 }
 #narde .narde-off {
+  position: absolute;
+  right: 6px;
+  width: 22px;
+  height: 42%;
+  z-index: 3;
   border: 0;
-  margin: 4px 1px;
+  margin: 0;
   border-radius: 6px;
   background: linear-gradient(180deg, #6a4a10, #2a1808);
   cursor: pointer;
   color: #f7e7b0;
   font-weight: 800;
 }
-#narde .narde-off.p1 { grid-area: o1; }
-#narde .narde-off.p0 { grid-area: o0; }
+#narde .narde-off.p1 { top: 6px; }
+#narde .narde-off.p0 { bottom: 6px; }
 #narde .narde-off.is-to {
   box-shadow: inset 0 0 0 2px #f7e7b0;
 }
