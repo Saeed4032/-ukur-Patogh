@@ -5146,7 +5146,7 @@ body:has(#versus.page.active) .tabs {
   padding: 0;
   border: 0;
   border-radius: 0;
-  background: #07070c;
+  background: #0a0806;
   box-shadow: none;
   animation: none;
   overflow: visible;
@@ -5182,22 +5182,13 @@ html.narde-need-rotate #narde .narde-app {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 8px 70px 22px;
-  background: #2a2420;
+  padding: 22px 92px 36px;
+  background:
+    linear-gradient(rgba(8, 6, 5, 0.28), rgba(8, 6, 5, 0.4)),
+    url("../img/narde-room.jpg") center / cover no-repeat;
 }
 #narde .narde-table:before {
-  content: "";
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 94%;
-  height: 82%;
-  transform: translate(-50%, -50%);
-  border-radius: 50%;
-  background: radial-gradient(ellipse at 50% 40%, #4a3c32, #1c1612 68%);
-  box-shadow: 0 24px 40px rgba(0, 0, 0, 0.45);
-  z-index: 0;
-  pointer-events: none;
+  display: none;
 }
 #narde .narde-amb { display: none; }
 #narde .narde-frame {

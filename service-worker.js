@@ -33,6 +33,7 @@ var CORE = [
   './img/logo-crane.jpg',
   './img/fs-club-bg.jpg',
   './img/versus-board.jpg',
+  './img/narde-room.jpg',
   './img/versus-plaque.jpg',
   './img/register/win-ring.png',
   './img/register/win-bow.png',
