@@ -547,7 +547,9 @@
   var tossing = false;
   var diceRaf = 0;
   var diceAudio = null;
-  var VIEW_TILT = 1.05;
+  var VIEW_TILT = 0.9;
+  var VIEW_YAW = 0.45;
+  var restAng = [-0.2, 0.16];
   var DIE_FACES = [
     { n: 1, c: [[-1, -1, 1], [1, -1, 1], [1, 1, 1], [-1, 1, 1]] },
     { n: 6, c: [[1, -1, -1], [-1, -1, -1], [-1, 1, -1], [1, 1, -1]] },
@@ -563,6 +565,14 @@
     4: [[-0.34, -0.34], [0.34, -0.34], [-0.34, 0.34], [0.34, 0.34]],
     5: [[-0.34, -0.34], [0.34, -0.34], [0, 0], [-0.34, 0.34], [0.34, 0.34]],
     6: [[-0.34, -0.36], [-0.34, 0], [-0.34, 0.36], [0.34, -0.36], [0.34, 0], [0.34, 0.36]],
+  };
+  var PIP_CELLS = {
+    1: [5],
+    2: [1, 9],
+    3: [1, 5, 9],
+    4: [1, 3, 7, 9],
+    5: [1, 3, 5, 7, 9],
+    6: [1, 3, 4, 6, 7, 9],
   };
   function landRot(n) {
     if (n === 1) return { rx: -Math.PI / 2, ry: 0, rz: 0 };
@@ -652,16 +662,138 @@
     s = Math.sin(VIEW_TILT);
     y2 = y * c - z * s;
     z2 = y * s + z * c;
-    return { x: x, y: y2, z: z2 };
+    y = y2;
+    z = z2;
+    c = Math.cos(VIEW_YAW);
+    s = Math.sin(VIEW_YAW);
+    x2 = x * c + z * s;
+    z2 = -x * s + z * c;
+    return { x: x2, y: y, z: z2 };
   }
   function proj(p, cx, cy, size) {
-    var f = 3.6 / (3.6 - p.z);
-    return { x: cx + p.x * size * f, y: cy - p.y * size * f, z: p.z, f: f };
+    return { x: cx + p.x * size, y: cy - p.y * size, z: p.z, f: 1 };
   }
   function lerpPt(a, b, t) {
     return { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t };
   }
-  function drawOneDie(ctx, cx, cy, lift, size, rx, ry, rz) {
+  function roundPath(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    if (ctx.roundRect) {
+      ctx.roundRect(x, y, w, h, r);
+      return;
+    }
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+  function roundQuad(ctx, p, radius) {
+    var i;
+    var a;
+    var b;
+    var c;
+    var abx;
+    var aby;
+    var cbx;
+    var cby;
+    var abl;
+    var cbl;
+    var r;
+    var t1x;
+    var t1y;
+    var t2x;
+    var t2y;
+    ctx.beginPath();
+    for (i = 0; i < 4; i++) {
+      a = p[(i + 3) % 4];
+      b = p[i];
+      c = p[(i + 1) % 4];
+      abx = a.x - b.x;
+      aby = a.y - b.y;
+      cbx = c.x - b.x;
+      cby = c.y - b.y;
+      abl = Math.sqrt(abx * abx + aby * aby) || 1;
+      cbl = Math.sqrt(cbx * cbx + cby * cby) || 1;
+      r = Math.min(radius, abl * 0.42, cbl * 0.42);
+      t1x = b.x + (abx / abl) * r;
+      t1y = b.y + (aby / abl) * r;
+      t2x = b.x + (cbx / cbl) * r;
+      t2y = b.y + (cby / cbl) * r;
+      if (i === 0) ctx.moveTo(t1x, t1y);
+      else ctx.lineTo(t1x, t1y);
+      ctx.quadraticCurveTo(b.x, b.y, t2x, t2y);
+    }
+    ctx.closePath();
+  }
+  function drawPip(ctx, x, y, pr) {
+    var g = ctx.createRadialGradient(x - pr * 0.3, y - pr * 0.32, pr * 0.08, x, y, pr);
+    g.addColorStop(0, "#3d3d3d");
+    g.addColorStop(0.5, "#161616");
+    g.addColorStop(1, "#070707");
+    ctx.beginPath();
+    ctx.arc(x, y, pr, 0, Math.PI * 2);
+    ctx.fillStyle = g;
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(x - pr * 0.28, y - pr * 0.28, pr * 0.22, 0, Math.PI * 2);
+    ctx.fillStyle = "rgba(255,255,255,0.3)";
+    ctx.fill();
+  }
+  function drawFlatDie(ctx, cx, cy, lift, face, n, rot) {
+    var r;
+    var x;
+    var y;
+    var g;
+    var cells;
+    var i;
+    var col;
+    var row;
+    var pr;
+    n = n >= 1 && n <= 6 ? n : 1;
+    cy -= lift * 0.45;
+    r = face * 0.2;
+    x = -face / 2;
+    y = -face / 2;
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(rot || 0);
+    ctx.save();
+    ctx.translate(2, face * 0.24);
+    ctx.scale(1, 0.26);
+    ctx.beginPath();
+    ctx.arc(0, 0, face * 0.52, 0, Math.PI * 2);
+    ctx.fillStyle = "rgba(0,0,0," + (0.4 * (1 - Math.min(lift, 70) / 100)) + ")";
+    ctx.fill();
+    ctx.restore();
+    roundPath(ctx, x + 2, y + face * 0.1, face, face, r);
+    ctx.fillStyle = "#b7a48a";
+    ctx.fill();
+    g = ctx.createLinearGradient(x, y, x + face, y + face);
+    g.addColorStop(0, "#fffef8");
+    g.addColorStop(0.42, "#f3ead6");
+    g.addColorStop(1, "#ddccae");
+    roundPath(ctx, x, y, face, face, r);
+    ctx.fillStyle = g;
+    ctx.fill();
+    ctx.lineWidth = Math.max(1.5, face * 0.03);
+    ctx.strokeStyle = "rgba(90,70,40,0.4)";
+    ctx.stroke();
+    roundPath(ctx, x + face * 0.08, y + face * 0.08, face * 0.84, face * 0.84, r * 0.72);
+    ctx.strokeStyle = "rgba(90,70,40,0.16)";
+    ctx.lineWidth = 1.4;
+    ctx.stroke();
+    cells = PIP_CELLS[n];
+    pr = face * 0.08;
+    for (i = 0; i < cells.length; i++) {
+      col = (cells[i] - 1) % 3;
+      row = Math.floor((cells[i] - 1) / 3);
+      drawPip(ctx, (col - 1) * face * 0.26, (row - 1) * face * 0.26, pr);
+    }
+    ctx.restore();
+  }
+  function drawCubeDie(ctx, cx, cy, lift, size, rx, ry, rz) {
     var i;
     var k;
     var f;
@@ -677,15 +809,14 @@
     var a;
     var b;
     var q;
-    var r;
+    var pr;
     vis = [];
     ctx.save();
-    ctx.beginPath();
     ctx.save();
     ctx.translate(cx, cy + size * 0.72);
     ctx.scale(1, 0.32);
     ctx.beginPath();
-    ctx.arc(0, 0, size * (0.85 + lift * 0.004), 0, Math.PI * 2);
+    ctx.arc(0, 0, size * (0.9 + lift * 0.004), 0, Math.PI * 2);
     ctx.fillStyle = "rgba(0,0,0," + (0.38 * (1 - Math.min(lift, 80) / 110)) + ")";
     ctx.fill();
     ctx.restore();
@@ -700,7 +831,7 @@
         n: f.n,
         pts: pts,
         z: (pts[0].z + pts[1].z + pts[2].z + pts[3].z) / 4,
-        lit: Math.min(1, Math.max(0.35, 0.55 - nrm / 18000)),
+        lit: Math.min(1, Math.max(0.55, 0.62 - nrm / 14000)),
       });
     }
     vis.sort(function (A, B) {
@@ -710,24 +841,21 @@
       f = vis[i];
       pts = f.pts;
       shade = f.lit;
-      ctx.beginPath();
-      ctx.moveTo(pts[0].x, pts[0].y);
-      for (k = 1; k < 4; k++) ctx.lineTo(pts[k].x, pts[k].y);
-      ctx.closePath();
+      roundQuad(ctx, pts, size * 0.22);
       ctx.fillStyle =
         "rgb(" +
-        ((243 * shade) | 0) +
+        ((252 * shade) | 0) +
         "," +
-        ((236 * shade) | 0) +
+        ((244 * shade) | 0) +
         "," +
-        ((220 * shade) | 0) +
+        ((228 * shade) | 0) +
         ")";
-      ctx.strokeStyle = "rgba(90,70,40,0.45)";
-      ctx.lineWidth = 1.2;
+      ctx.strokeStyle = "rgba(90,70,40,0.38)";
+      ctx.lineWidth = 1.4;
       ctx.fill();
       ctx.stroke();
       pips = PIP_UV[f.n];
-      r = size * 0.13 * ((pts[0].f + pts[2].f) / 2);
+      pr = size * 0.12;
       for (k = 0; k < pips.length; k++) {
         u = pips[k][0];
         v = pips[k][1];
@@ -736,10 +864,7 @@
         a = lerpPt(pts[0], pts[1], uu);
         b = lerpPt(pts[3], pts[2], uu);
         q = lerpPt(a, b, vv);
-        ctx.beginPath();
-        ctx.arc(q.x, q.y, r, 0, Math.PI * 2);
-        ctx.fillStyle = "#161616";
-        ctx.fill();
+        drawPip(ctx, q.x, q.y, pr);
       }
     }
     ctx.restore();
@@ -753,20 +878,20 @@
     if (!s) return;
     s.ctx.setTransform(s.dpr, 0, 0, s.dpr, 0, 0);
     s.ctx.clearRect(0, 0, s.w, s.h);
-    size = Math.max(34, Math.min(52, Math.min(s.w, s.h) * 0.09));
-    drawOneDie(s.ctx, poses[0].x, poses[0].y, poses[0].z, size, poses[0].rx, poses[0].ry, poses[0].rz);
-    drawOneDie(s.ctx, poses[1].x, poses[1].y, poses[1].z, size, poses[1].rx, poses[1].ry, poses[1].rz);
+    size = Math.max(48, Math.min(74, Math.min(s.w, s.h) * 0.125));
+    if (poses[0].flat) drawFlatDie(s.ctx, poses[0].x, poses[0].y, poses[0].z, size, a, poses[0].rot);
+    else drawCubeDie(s.ctx, poses[0].x, poses[0].y, poses[0].z, size * 0.52, poses[0].rx, poses[0].ry, poses[0].rz);
+    if (poses[1].flat) drawFlatDie(s.ctx, poses[1].x, poses[1].y, poses[1].z, size, b, poses[1].rot);
+    else drawCubeDie(s.ctx, poses[1].x, poses[1].y, poses[1].z, size * 0.52, poses[1].rx, poses[1].ry, poses[1].rz);
     s.cv.setAttribute("aria-label", fa(a) + " " + fa(b));
   }
   function restPoses(a, b) {
     var s = sizeDiceCanvas();
     var w = s ? s.w : 400;
     var h = s ? s.h : 240;
-    var la = landRot(a);
-    var lb = landRot(b);
     return [
-      { x: w * 0.36, y: h * 0.5, z: 0, rx: la.rx, ry: la.ry, rz: la.rz },
-      { x: w * 0.64, y: h * 0.5, z: 0, rx: lb.rx, ry: lb.ry, rz: lb.rz },
+      { x: w * 0.36, y: h * 0.5, z: 0, flat: true, rot: restAng[0] },
+      { x: w * 0.64, y: h * 0.5, z: 0, flat: true, rot: restAng[1] },
     ];
   }
   function syncDice() {
@@ -789,6 +914,7 @@
     var s;
     var hit = [false, false, false];
     lastDice = [a, b];
+    restAng = [-0.18 - Math.random() * 0.12, 0.14 + Math.random() * 0.12];
     stopDiceAnim();
     tossing = true;
     s = sizeDiceCanvas();
@@ -845,6 +971,8 @@
           rx: d.startRx + (d.land.rx + Math.PI * 2 * d.spinX - d.startRx) * e,
           ry: d.startRy + (d.land.ry + Math.PI * 2 * d.spinY - d.startRy) * e,
           rz: d.startRz + (d.land.rz + Math.PI * 2 * d.spinZ - d.startRz) * e,
+          flat: t > 0.84,
+          rot: restAng[i],
         });
       }
       drawDicePair(a, b, poses);
