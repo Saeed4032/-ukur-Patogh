@@ -1051,10 +1051,10 @@
     bar.className = "narde-bar";
     bar.setAttribute("data-pt", "0");
     bar.setAttribute("aria-label", "بار");
-    bar.style.left = (638 / SCENE.w) * 100 + "%";
-    bar.style.top = (178 / SCENE.h) * 100 + "%";
-    bar.style.width = (92 / SCENE.w) * 100 + "%";
-    bar.style.height = (414 / SCENE.h) * 100 + "%";
+    bar.style.left = (672 / SCENE.w) * 100 + "%";
+    bar.style.top = (170 / SCENE.h) * 100 + "%";
+    bar.style.width = (78 / SCENE.w) * 100 + "%";
+    bar.style.height = (440 / SCENE.h) * 100 + "%";
     felt.appendChild(bar);
     felt.appendChild(tray(1));
     felt.appendChild(tray(0));
@@ -1076,7 +1076,7 @@
     for (i = 0; i < show; i++) {
       m = document.createElement("span");
       m.className = "narde-man p" + owner;
-      m.style[side] = 1 + i * 16.2 + "%";
+      m.style[side] = 1 + i * 13.8 + "%";
       el.appendChild(m);
     }
     if (n > 5) {
@@ -1228,40 +1228,45 @@
   var playOn = false;
   var SCENE = { w: 1408, h: 768 };
   var PHOTO_PTS = [
-    [13, 403, 253, 50, 150, "top"],
-    [14, 453, 253, 50, 150, "top"],
-    [15, 502, 253, 50, 150, "top"],
-    [16, 552, 253, 50, 150, "top"],
-    [17, 601, 253, 50, 150, "top"],
-    [18, 650, 253, 50, 150, "top"],
-    [19, 757, 253, 50, 150, "top"],
-    [20, 807, 253, 50, 150, "top"],
-    [21, 857, 253, 50, 150, "top"],
-    [22, 907, 253, 50, 150, "top"],
-    [23, 956, 253, 50, 150, "top"],
-    [24, 1007, 253, 50, 150, "top"],
-    [12, 411, 519, 56, 150, "bottom"],
-    [11, 469, 519, 56, 150, "bottom"],
-    [10, 526, 519, 56, 150, "bottom"],
-    [9, 584, 519, 56, 150, "bottom"],
-    [8, 640, 519, 56, 150, "bottom"],
-    [7, 698, 519, 56, 150, "bottom"],
-    [6, 824, 519, 56, 150, "bottom"],
-    [5, 881, 519, 56, 150, "bottom"],
-    [4, 938, 519, 56, 150, "bottom"],
-    [3, 996, 519, 56, 150, "bottom"],
-    [2, 1053, 519, 56, 150, "bottom"],
-    [1, 1100, 519, 56, 150, "bottom"],
+    [13, 408, 246, 38, 140, "top"],
+    [14, 458, 246, 38, 140, "top"],
+    [15, 507, 246, 38, 140, "top"],
+    [16, 556, 246, 38, 140, "top"],
+    [17, 606, 246, 38, 140, "top"],
+    [18, 655, 246, 36, 140, "top"],
+    [19, 757, 246, 38, 140, "top"],
+    [20, 807, 246, 38, 140, "top"],
+    [21, 857, 246, 38, 140, "top"],
+    [22, 907, 246, 38, 140, "top"],
+    [23, 957, 246, 38, 140, "top"],
+    [24, 1007, 246, 38, 140, "top"],
+    [12, 412, 532, 40, 140, "bottom"],
+    [11, 468, 532, 40, 140, "bottom"],
+    [10, 527, 532, 40, 140, "bottom"],
+    [9, 586, 532, 40, 140, "bottom"],
+    [8, 643, 532, 38, 140, "bottom"],
+    [7, 662, 532, 26, 140, "bottom"],
+    [6, 824, 532, 40, 140, "bottom"],
+    [5, 884, 532, 40, 140, "bottom"],
+    [4, 939, 532, 40, 140, "bottom"],
+    [3, 994, 532, 40, 140, "bottom"],
+    [2, 1053, 532, 38, 140, "bottom"],
+    [1, 1116, 532, 32, 140, "bottom"],
   ];
   function layoutScene() {
     var table = document.querySelector("#narde .narde-table");
     var frame = document.querySelector("#narde .narde-frame");
+    var img = document.getElementById("nardeScene");
     var tw;
     var th;
     var scale;
     var ox;
     var oy;
     if (!table || !frame) return;
+    if (img && !img._layBound) {
+      img._layBound = true;
+      img.addEventListener("load", layoutScene);
+    }
     tw = table.clientWidth;
     th = table.clientHeight;
     if (!tw || !th) return;
