@@ -5299,7 +5299,7 @@ html.narde-need-rotate #narde .narde-app {
 #narde .narde-man {
   position: absolute;
   left: 50%;
-  width: 80%;
+  width: 88%;
   aspect-ratio: 1;
   transform: translateX(-50%);
   z-index: 2;

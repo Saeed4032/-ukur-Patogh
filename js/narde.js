@@ -890,8 +890,8 @@
     var w = s ? s.w : 400;
     var h = s ? s.h : 240;
     return [
-      { x: w * 0.36, y: h * 0.5, z: 0, flat: true, rot: restAng[0] },
-      { x: w * 0.64, y: h * 0.5, z: 0, flat: true, rot: restAng[1] },
+      { x: w * 0.43, y: h * 0.655, z: 0, flat: true, rot: restAng[0] },
+      { x: w * 0.57, y: h * 0.655, z: 0, flat: true, rot: restAng[1] },
     ];
   }
   function syncDice() {
@@ -927,8 +927,8 @@
       {
         sx: s.w * 0.88,
         sy: s.h * 0.22,
-        ex: s.w * 0.36,
-        ey: s.h * 0.5,
+        ex: s.w * 0.43,
+        ey: s.h * 0.655,
         startRx: Math.random() * 6,
         startRy: Math.random() * 6,
         startRz: Math.random() * 6,
@@ -940,8 +940,8 @@
       {
         sx: s.w * 0.84,
         sy: s.h * 0.78,
-        ex: s.w * 0.64,
-        ey: s.h * 0.5,
+        ex: s.w * 0.57,
+        ey: s.h * 0.655,
         startRx: Math.random() * 6,
         startRy: Math.random() * 6,
         startRz: Math.random() * 6,
@@ -1051,10 +1051,10 @@
     bar.className = "narde-bar";
     bar.setAttribute("data-pt", "0");
     bar.setAttribute("aria-label", "بار");
-    bar.style.left = (672 / SCENE.w) * 100 + "%";
-    bar.style.top = (170 / SCENE.h) * 100 + "%";
-    bar.style.width = (78 / SCENE.w) * 100 + "%";
-    bar.style.height = (440 / SCENE.h) * 100 + "%";
+    bar.style.left = (690 / SCENE.w) * 100 + "%";
+    bar.style.top = (368 / SCENE.h) * 100 + "%";
+    bar.style.width = (52 / SCENE.w) * 100 + "%";
+    bar.style.height = (305 / SCENE.h) * 100 + "%";
     felt.appendChild(bar);
     felt.appendChild(tray(1));
     felt.appendChild(tray(0));
@@ -1076,7 +1076,7 @@
     for (i = 0; i < show; i++) {
       m = document.createElement("span");
       m.className = "narde-man p" + owner;
-      m.style[side] = 1 + i * 13.8 + "%";
+      m.style[side] = 0.8 + i * 13.2 + "%";
       el.appendChild(m);
     }
     if (n > 5) {
@@ -1226,32 +1226,32 @@
     });
   }
   var playOn = false;
-  var SCENE = { w: 1408, h: 768 };
+  var SCENE = { w: 1408, h: 792 };
   var PHOTO_PTS = [
-    [13, 408, 246, 38, 140, "top"],
-    [14, 458, 246, 38, 140, "top"],
-    [15, 507, 246, 38, 140, "top"],
-    [16, 556, 246, 38, 140, "top"],
-    [17, 606, 246, 38, 140, "top"],
-    [18, 655, 246, 36, 140, "top"],
-    [19, 757, 246, 38, 140, "top"],
-    [20, 807, 246, 38, 140, "top"],
-    [21, 857, 246, 38, 140, "top"],
-    [22, 907, 246, 38, 140, "top"],
-    [23, 957, 246, 38, 140, "top"],
-    [24, 1007, 246, 38, 140, "top"],
-    [12, 412, 532, 40, 140, "bottom"],
-    [11, 468, 532, 40, 140, "bottom"],
-    [10, 527, 532, 40, 140, "bottom"],
-    [9, 586, 532, 40, 140, "bottom"],
-    [8, 643, 532, 38, 140, "bottom"],
-    [7, 662, 532, 26, 140, "bottom"],
-    [6, 824, 532, 40, 140, "bottom"],
-    [5, 884, 532, 40, 140, "bottom"],
-    [4, 939, 532, 40, 140, "bottom"],
-    [3, 994, 532, 40, 140, "bottom"],
-    [2, 1053, 532, 38, 140, "bottom"],
-    [1, 1116, 532, 32, 140, "bottom"],
+    [13, 537, 428, 28, 118, "top"],
+    [14, 563, 428, 26, 118, "top"],
+    [15, 589, 428, 28, 118, "top"],
+    [16, 615, 428, 26, 118, "top"],
+    [17, 642, 428, 28, 118, "top"],
+    [18, 668, 428, 26, 118, "top"],
+    [19, 745, 428, 28, 118, "top"],
+    [20, 770, 428, 26, 118, "top"],
+    [21, 796, 428, 28, 118, "top"],
+    [22, 823, 428, 26, 118, "top"],
+    [23, 848, 428, 28, 118, "top"],
+    [24, 874, 428, 26, 118, "top"],
+    [12, 537, 616, 28, 118, "bottom"],
+    [11, 563, 616, 26, 118, "bottom"],
+    [10, 589, 616, 28, 118, "bottom"],
+    [9, 615, 616, 26, 118, "bottom"],
+    [8, 642, 616, 28, 118, "bottom"],
+    [7, 668, 616, 26, 118, "bottom"],
+    [6, 745, 616, 28, 118, "bottom"],
+    [5, 770, 616, 26, 118, "bottom"],
+    [4, 796, 616, 28, 118, "bottom"],
+    [3, 823, 616, 26, 118, "bottom"],
+    [2, 848, 616, 26, 118, "bottom"],
+    [1, 874, 616, 26, 118, "bottom"],
   ];
   function layoutScene() {
     var table = document.querySelector("#narde .narde-table");
