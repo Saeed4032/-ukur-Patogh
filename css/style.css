@@ -5262,6 +5262,7 @@ html.narde-need-rotate #narde .narde-app {
   appearance: none;
   -webkit-appearance: none;
   background: transparent;
+  overflow: visible;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
@@ -5299,7 +5300,7 @@ html.narde-need-rotate #narde .narde-app {
 #narde .narde-man {
   position: absolute;
   left: 50%;
-  width: 88%;
+  width: 108%;
   aspect-ratio: 1;
   transform: translateX(-50%);
   z-index: 2;

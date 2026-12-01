@@ -1076,7 +1076,7 @@
     for (i = 0; i < show; i++) {
       m = document.createElement("span");
       m.className = "narde-man p" + owner;
-      m.style[side] = 1 + i * 14.5 + "%";
+      m.style[side] = 0.6 + i * 12 + "%";
       el.appendChild(m);
     }
     if (n > 5) {
