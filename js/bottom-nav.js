@@ -53,7 +53,7 @@
   if (document.querySelector('link[data-narde-studio]')) return;
   var l = document.createElement("link");
   l.rel = "stylesheet";
-  l.href = "css/narde-studio.css?v=259";
+  l.href = "css/narde-studio.css?v=260";
   l.setAttribute("data-narde-studio", "1");
   document.head.appendChild(l);
 })();
