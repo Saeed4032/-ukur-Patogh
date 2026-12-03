@@ -36,7 +36,7 @@
       mo.observe(p, { attributes: true, attributeFilter: ["class"] });
     });
   }
-  // بعد از اجرای بقیه‌ی bind()ها، هم‌گام‌سازی اولیه
+  // بعد از اجرای بقیه‌ی bind()‌ها، هم‌گام‌سازی اولیه
   if (document.readyState === "complete") setTimeout(sync, 0);
   else
     window.addEventListener("load", function () {
@@ -46,4 +46,14 @@
     setTimeout(sync, 60);
   });
   window.__syncBottomNav = sync;
+})();
+
+/* لایه‌ی ظاهری تازه‌ی تب تخته (طرح استودیو شبانه) */
+(function () {
+  if (document.querySelector('link[data-narde-studio]')) return;
+  var l = document.createElement("link");
+  l.rel = "stylesheet";
+  l.href = "css/narde-studio.css?v=251";
+  l.setAttribute("data-narde-studio", "1");
+  document.head.appendChild(l);
 })();
