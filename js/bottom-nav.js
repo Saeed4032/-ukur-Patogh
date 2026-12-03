@@ -48,13 +48,12 @@
   window.__syncBottomNav = sync;
 })();
 
-/* تب تخته از اپ برداشته شد: تب بالا، دکمه‌ی نوار پایین و خود صفحه‌ی بازی */
+/* لایه‌ی ظاهری تازه‌ی تب تخته (طرح میز واقعی) */
 (function () {
-  var tab = document.getElementById("tab-narde");
-  if (tab) tab.remove();
-  var nav = document.querySelector('#bottomNav .nav-item[data-page="narde"]');
-  if (nav) nav.remove();
-  var page = document.getElementById("narde");
-  if (page) page.remove();
-  document.documentElement.classList.remove("narde-on", "narde-need-rotate");
+  if (document.querySelector('link[data-narde-studio]')) return;
+  var l = document.createElement("link");
+  l.rel = "stylesheet";
+  l.href = "css/narde-studio.css?v=261";
+  l.setAttribute("data-narde-studio", "1");
+  document.head.appendChild(l);
 })();
