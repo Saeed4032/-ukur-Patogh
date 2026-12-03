@@ -2,7 +2,7 @@
    - صفحه و کدهای برنامه (html/js/css): اول شبکه (با timeout)، اگه نشد از کش.
      این‌طوری نسخه‌ی جدید با اولین رفرش دیده می‌شه.
    - فونت، آیکون و supabase.js: اول کش، پشت‌صحنه تازه می‌شن. */
-var VERSION = 'v257';
+var VERSION = 'v258';
 var CACHE = 'patogh-' + VERSION;
 var CORE = [
   './',
@@ -126,7 +126,7 @@ self.addEventListener('fetch', function (e) {
   var url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
 
-  var key = cacheKeyFor(req, url);
+  var key = cacheKeyFor(req, new URL(req.url));
   var p = url.pathname;
   var isCode = req.mode === 'navigate' || /\.(html|js|css|json)$/.test(p);
   var isPinned = /\/supabase\.js$/.test(p);
