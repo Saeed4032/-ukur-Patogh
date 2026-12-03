@@ -1,0 +1,188 @@
+/* پاتوق · تب تخته — گزینهٔ C: کاغذ و گردو (روشن)
+   قاب چوب گردوی برجسته، پس‌زمینهٔ کاغذ کرم، نوشتهٔ قهوه‌ای */
+
+#narde.page.active {
+  --ink: #3c2b1b;
+  --ink-soft: #7d6650;
+  --moon: #8a5a28;
+  --moon-soft: rgba(138, 90, 40, 0.55);
+  --hair: rgba(96, 72, 48, 0.22);
+  --hair-strong: rgba(96, 72, 48, 0.4);
+  --glass: rgba(255, 250, 242, 0.9);
+  background:
+    radial-gradient(120% 70% at 50% -10%, #fdf9f1 0%, #f4ead9 46%, #e7d9c2 100%);
+}
+
+#narde .narde-app:after {
+  background: none;
+}
+
+#narde .narde-frame {
+  border-radius: 16px;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 252, 246, 0.9),
+    inset 0 0 0 6px #5a3d24,
+    inset 0 0 0 7px rgba(255, 240, 214, 0.5),
+    inset 0 0 18px rgba(58, 38, 20, 0.22),
+    0 0 0 1px rgba(90, 61, 36, 0.5),
+    0 16px 34px rgba(70, 48, 26, 0.3),
+    0 40px 80px rgba(70, 48, 26, 0.22);
+}
+
+#narde .narde-frame:before {
+  background:
+    linear-gradient(118deg,
+      rgba(255, 250, 240, 0.3) 0%,
+      rgba(255, 250, 240, 0.08) 18%,
+      rgba(255, 255, 255, 0) 40%,
+      rgba(255, 255, 255, 0) 68%,
+      rgba(90, 61, 36, 0.12) 90%,
+      rgba(90, 61, 36, 0.18) 100%);
+  mix-blend-mode: soft-light;
+}
+
+#narde .narde-scene {
+  filter: saturate(1.02) brightness(1.04) contrast(1.02);
+}
+
+#narde .narde-felt:before {
+  background: none;
+}
+#narde .narde-felt:after {
+  background: none;
+}
+
+#narde .narde-pt.is-from:before { background: rgba(196, 140, 68, 0.22); }
+#narde .narde-pt.is-to:before { background: rgba(196, 140, 68, 0.14); }
+#narde .narde-pt.is-sel:before { background: rgba(196, 140, 68, 0.28); }
+#narde .narde-pt.is-sel:after {
+  border-color: rgba(122, 79, 36, 0.95);
+  box-shadow: 0 0 0 3px rgba(150, 100, 44, 0.16), 0 0 22px rgba(120, 76, 32, 0.35);
+}
+#narde .narde-pt.is-from:after {
+  border-color: rgba(122, 79, 36, 0.9);
+  background: rgba(196, 140, 68, 0.16);
+  box-shadow: 0 0 0 3px rgba(150, 100, 44, 0.14), 0 0 18px rgba(120, 76, 32, 0.28);
+}
+#narde .narde-pt.is-to:after {
+  border-color: rgba(100, 62, 26, 0.95);
+  box-shadow: 0 0 0 4px rgba(150, 100, 44, 0.14), 0 0 24px rgba(120, 76, 32, 0.3);
+}
+#narde .narde-bar.is-from,
+#narde .narde-bar.is-sel {
+  box-shadow: inset 0 0 0 1.5px rgba(122, 79, 36, 0.7), 0 0 24px rgba(150, 100, 44, 0.18);
+  background: rgba(196, 140, 68, 0.08);
+}
+#narde .narde-off {
+  border: 1px dashed rgba(96, 72, 48, 0.3);
+  background: rgba(255, 250, 242, 0.5);
+}
+#narde .narde-off.is-to {
+  background: rgba(196, 140, 68, 0.18);
+  border: 1px solid rgba(100, 62, 26, 0.9);
+  box-shadow: 0 0 20px rgba(150, 100, 44, 0.24);
+}
+#narde .narde-off-n { color: #5a3d24; }
+
+#narde .narde-hud,
+#narde .narde-hud-you,
+#narde .narde-hud-cpu {
+  color: #3c2b1b;
+  background: rgba(255, 250, 242, 0.9);
+  border: 1px solid rgba(96, 72, 48, 0.26);
+  box-shadow:
+    inset 0 1px 0 #fffdf7,
+    0 8px 20px rgba(80, 56, 30, 0.14);
+}
+#narde .narde-hud-lab {
+  color: #7d6650;
+}
+#narde .narde-hud-you.is-turn,
+#narde .narde-hud-cpu.is-turn {
+  background: rgba(255, 252, 246, 0.97);
+  border-color: rgba(138, 90, 40, 0.6);
+  box-shadow:
+    0 0 0 1px rgba(138, 90, 40, 0.2),
+    0 0 26px rgba(150, 100, 44, 0.28),
+    inset 0 1px 0 #fffdf7;
+}
+
+#narde .narde-hud-roll {
+  color: #f8ecd8;
+  border: 1px solid rgba(255, 240, 214, 0.55);
+  background: radial-gradient(circle at 34% 24%, #8a6135 0%, #6b4526 42%, #4a2e16 76%, #33200f 100%);
+  box-shadow:
+    inset 0 2px 5px rgba(255, 230, 200, 0.28),
+    inset 0 -10px 16px rgba(0, 0, 0, 0.4),
+    0 12px 26px rgba(60, 40, 20, 0.42),
+    0 0 26px rgba(150, 100, 44, 0.2);
+}
+
+#narde .narde-hud-close {
+  color: #5a4126;
+  background: rgba(255, 250, 242, 0.9);
+  border: 1px solid rgba(96, 72, 48, 0.26);
+  box-shadow: 0 8px 18px rgba(80, 56, 30, 0.18);
+}
+
+#narde .narde-hud-tools {
+  color: #5a4126;
+  background: rgba(255, 250, 242, 0.92);
+  border: 1px solid rgba(96, 72, 48, 0.24);
+  box-shadow:
+    inset 0 1px 0 #fffdf7,
+    0 12px 28px rgba(80, 56, 30, 0.2);
+}
+#narde .narde-modes {
+  border: 1px solid rgba(96, 72, 48, 0.2);
+}
+#narde .narde-mode.is-on {
+  color: #f7ecd9;
+  background: linear-gradient(135deg, #6b4526, #4a2e16);
+  border-color: rgba(90, 61, 36, 0.8);
+  box-shadow: 0 2px 12px rgba(80, 56, 30, 0.28);
+}
+#narde .narde-new {
+  color: #3c2b1b;
+  border: 1px solid rgba(96, 72, 48, 0.4);
+}
+#narde .narde-undo {
+  color: #7d6650;
+}
+#narde .narde-more {
+  color: #fffaf1;
+  background: linear-gradient(135deg, #6b4526, #4a2e16);
+  box-shadow: 0 2px 8px rgba(80, 56, 30, 0.3);
+}
+
+#narde .narde-win {
+  background:
+    radial-gradient(80% 60% at 50% 42%, rgba(150, 100, 44, 0.14), transparent 70%),
+    rgba(242, 233, 219, 0.8);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+#narde .narde-win-card {
+  border: 1px solid rgba(90, 61, 36, 0.3);
+  background: linear-gradient(180deg, #fffaf1, #f3e8d6);
+  box-shadow:
+    inset 0 1px 0 #fffdf7,
+    0 0 0 1px rgba(90, 61, 36, 0.08),
+    0 30px 60px rgba(70, 48, 26, 0.3);
+}
+#narde .narde-win-name {
+  color: #33220f;
+  text-shadow: none;
+}
+#narde .narde-win-type {
+  color: #f7ecd9;
+  background: linear-gradient(135deg, #6b4526, #4a2e16);
+}
+#narde .narde-win-new {
+  color: #f7ecd9;
+  background: linear-gradient(135deg, #6b4526, #4a2e16);
+}
+#narde .narde-win-out {
+  color: #5a4126;
+  border: 1px solid rgba(96, 72, 48, 0.4);
+}

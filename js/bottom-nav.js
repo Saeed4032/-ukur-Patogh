@@ -48,12 +48,17 @@
   window.__syncBottomNav = sync;
 })();
 
-/* لایه‌ی ظاهری تازه‌ی تب تخته (طرح میز واقعی) */
+/* لایه‌ی ظاهری تازه‌ی تب تخته (طرح میز واقعی) + پوستِ انتخاب‌شده: کرم و گردو */
 (function () {
   if (document.querySelector('link[data-narde-studio]')) return;
-  var l = document.createElement("link");
-  l.rel = "stylesheet";
-  l.href = "css/narde-studio.css?v=261";
-  l.setAttribute("data-narde-studio", "1");
-  document.head.appendChild(l);
+  function addSkin(href, attr, id) {
+    var l = document.createElement("link");
+    l.rel = "stylesheet";
+    l.id = id;
+    l.href = href;
+    l.setAttribute(attr, "1");
+    document.head.appendChild(l);
+  }
+  addSkin("css/narde-studio.css?v=262", "data-narde-studio", "nardeStudio");
+  addSkin("css/narde-skin-c.css?v=262", "data-narde-skin", "nardeSkin");
 })();

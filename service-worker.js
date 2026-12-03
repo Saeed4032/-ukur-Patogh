@@ -2,7 +2,7 @@
    - صفحه و کدهای برنامه (html/js/css): اول شبکه (با timeout)، اگه نشد از کش.
      این‌طوری نسخه‌ی جدید با اولین رفرش دیده می‌شه.
    - فونت، آیکون و supabase.js: اول کش، پشت‌صحنه تازه می‌شن. */
-var VERSION = 'v261';
+var VERSION = 'v262';
 var CACHE = 'patogh-' + VERSION;
 var CORE = [
   './',
@@ -43,7 +43,7 @@ var CORE = [
   './img/register/tab-bg-16.jpg',
   './img/register/tab-bg-17.jpg',
   './img/register/tab-bg-19.jpg',
-  './img/register/tab-bg-20.jpg'
+  './img/register/tab-bg-20.jpg',
 ];
 var NET_TIMEOUT = 12000;
 
@@ -73,7 +73,7 @@ function isAppShell(url) {
 }
 
 function cacheKeyFor(req, url) {
-  // همه‌ی ناوبری‌ها به صفحه‌ی اصلی، فقط با یک کلید کش می‌شن
+  // همہ‌ی ناوبری‌ها به صفحه‌ی اصلی، فقط با یک کل، کش میب‌شه
   if (req.mode === 'navigate' && isAppShell(url)) return './index.html';
   if (!/\.(css|js)$/.test(url.pathname)) url.search = '';
   return url.toString();
@@ -134,7 +134,7 @@ self.addEventListener('fetch', function (e) {
   e.respondWith(isCode && !isPinned ? networkFirst(e, key) : cacheFirst(e, key));
 });
 
-// کلیک روی نوتیفیکیشن → فوکوس روی اپ
+// کلیک روی نوتیفیکیشن → فوکوس روی ا۾
 self.addEventListener('notificationclick', function (e) {
   e.notification.close();
   e.waitUntil(
