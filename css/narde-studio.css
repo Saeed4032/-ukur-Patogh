@@ -213,3 +213,85 @@
   #narde .narde-hud-you,
   #narde .narde-hud-cpu { padding: 5px 10px; }
 }
+
+/* —— ظاهر مدل ۹: نگارگری ایرانی (فیروزه‌ای و مسی) —— */
+#narde.page.active { background: radial-gradient(90% 80% at 50% 28%, #20302e 0%, #0c1212 62%, #050808 100%); }
+#narde .narde-app:after { background: linear-gradient(180deg, rgba(5,8,8,0) 0%, rgba(5,8,8,0.72) 46%, rgba(4,6,6,0.97) 100%); }
+#narde .narde-frame { box-shadow: inset 0 0 0 1px rgba(215,160,100,.5), inset 0 0 0 5px rgba(28,58,58,.55), inset 0 0 0 6px rgba(215,160,100,.28), inset 0 0 30px rgba(0,0,0,.45), 0 10px 22px rgba(0,0,0,.52), 0 34px 80px rgba(0,0,0,.66); }
+#narde .narde-well:after { background: radial-gradient(110% 100% at 50% 42%, transparent 52%, rgba(0,0,0,.44) 100%); box-shadow: inset 0 0 70px rgba(0,0,0,.32); }
+#narde .narde-scene { filter: sepia(.14) saturate(1.08) hue-rotate(-4deg) brightness(.98); }
+
+#narde .narde-man.p0,
+#narde .narde-chip.p0 {
+  background: radial-gradient(circle at 34% 24%, #fffdf4 0%, #f6efdb 34%, #e2d2b2 70%, #c2ac83 100%);
+  box-shadow: inset 0 0 0 1.5px rgba(64,178,178,.8), inset 0 -3px 6px rgba(96,76,48,.38), inset 0 3px 5px rgba(255,255,255,.8), 0 2px 0 #8b7452, 0 4px 7px rgba(0,0,0,.44), 0 10px 18px rgba(0,0,0,.3);
+}
+#narde .narde-man.p1,
+#narde .narde-chip.p1 {
+  background: radial-gradient(circle at 34% 24%, #5fd0c8 0%, #2fa8a2 32%, #147973 66%, #0a4f4c 100%);
+  box-shadow: inset 0 0 0 1.5px rgba(224,158,96,.85), inset 0 -3px 6px rgba(0,44,42,.5), inset 0 3px 5px rgba(210,255,250,.4), 0 2px 0 #063a38, 0 4px 7px rgba(0,0,0,.46), 0 10px 18px rgba(0,0,0,.32);
+}
+#narde .narde-more { color: #062e2c; background: linear-gradient(135deg, #d8fbf6, #37a49e); box-shadow: 0 2px 8px rgba(64,178,178,.4); }
+
+#narde .narde-pt.is-from:before { background: rgba(64,178,178,0.24); }
+#narde .narde-pt.is-to:before { background: rgba(64,178,178,0.17); }
+#narde .narde-pt.is-sel:before { background: rgba(64,178,178,0.3); }
+#narde .narde-pt.is-sel:after { border-color: #d8fbf6; box-shadow: 0 0 0 3px rgba(64,178,178,.24), 0 0 18px rgba(64,178,178,.8); }
+#narde .narde-pt.is-from:after { border-color: rgba(224,158,96,.95); background: rgba(64,178,178,.18); box-shadow: 0 0 0 3px rgba(64,178,178,.14), 0 0 16px rgba(64,178,178,.6); }
+#narde .narde-pt.is-to:after { border-color: #d8fbf6; box-shadow: 0 0 0 4px rgba(64,178,178,.14), 0 0 22px rgba(64,178,178,.55); }
+
+#narde .narde-bar.is-from,
+#narde .narde-bar.is-sel {
+  box-shadow: inset 0 0 0 2px rgba(224,158,96,.9), 0 0 24px rgba(64,178,178,.4);
+  background: rgba(64,178,178,.06);
+}
+#narde .narde-off { border: 1px dashed rgba(64,178,178,.26); }
+#narde .narde-off.is-to {
+  background: rgba(64,178,178,.12);
+  border: 1px solid rgba(224,158,96,.85);
+  box-shadow: 0 0 18px rgba(64,178,178,.38);
+}
+#narde .narde-off-n { color: #e9d8b8; }
+
+#narde .narde-dice { filter: sepia(.08) saturate(1.05) brightness(1.02) drop-shadow(0 8px 12px rgba(0,0,0,.55)); }
+
+/* HUD و دکمه‌ها */
+#narde .narde-hud,
+#narde .narde-hud-you,
+#narde .narde-hud-cpu {
+  color: #e9d8b8;
+  background: linear-gradient(180deg, rgba(18,34,33,.9), rgba(8,18,18,.92));
+  border: 1px solid rgba(214,158,96,.45);
+}
+#narde .narde-hud-you.is-turn { box-shadow: 0 0 0 1px rgba(224,158,96,.7), 0 0 24px rgba(64,178,178,.3); }
+#narde .narde-hud-cpu.is-turn { box-shadow: 0 0 0 1px rgba(224,158,96,.6), 0 0 24px rgba(214,158,96,.4); }
+#narde .narde-hud-roll {
+  color: #062e2c;
+  background: radial-gradient(circle at 32% 24%, #d8fbf6 0%, #8fded6 32%, #37a49e 70%, #1b6e6a 100%);
+  border: 1px solid rgba(230,170,110,.6);
+  box-shadow: inset 0 2px 4px rgba(255,255,255,.7), inset 0 -9px 14px rgba(27,110,106,.45), 0 12px 26px rgba(0,0,0,.48), 0 0 0 1px rgba(224,158,96,.3);
+}
+#narde .narde-hud-close {
+  color: #e9d8b8;
+  background: linear-gradient(180deg, rgba(18,34,33,.9), rgba(8,18,18,.92));
+  border: 1px solid rgba(214,158,96,.45);
+}
+#narde .narde-hud-tools {
+  background: linear-gradient(180deg, rgba(18,34,33,.9), rgba(8,18,18,.92));
+  border: 1px solid rgba(214,158,96,.45);
+  color: #e9d8b8;
+}
+#narde .narde-modes { background: rgba(64,178,178,.06); border: 1px solid rgba(64,178,178,.14); }
+#narde .narde-mode.is-on {
+  color: #062e2c;
+  background: linear-gradient(135deg, #d8fbf6, #37a49e);
+  box-shadow: 0 4px 12px rgba(64,178,178,.3);
+}
+#narde .narde-new { color: #e9d8b8; background: rgba(64,178,178,.12); border: 1px solid rgba(64,178,178,.3); }
+
+/* برد و باخت */
+#narde .narde-win { background: radial-gradient(80% 60% at 50% 45%, rgba(64,178,178,.12), transparent 70%), rgba(4,6,6,.62); }
+#narde .narde-win-card { border: 1px solid rgba(214,158,96,.36); background: linear-gradient(180deg, rgba(18,34,33,.97), rgba(8,18,18,.97)); }
+#narde .narde-win-name { color: #e9d8b8; }
+#narde .narde-win-type { color: #062e2c; background: linear-gradient(135deg, #d8fbf6, #37a49e); }
+#narde .narde-win-new { color: #062e2c; background: linear-gradient(135deg, #d8fbf6, #37a49e); }
