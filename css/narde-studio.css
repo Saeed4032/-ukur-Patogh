@@ -1,246 +1,17 @@
-/* —— تب تخته — طرح «استودیو شبانه» (فیروزه‌ای/بنفش روی سرمه) ——
-   لایه‌ی بازطراحی روی css/style.css؛ همه‌چیز فقط داخل #narde. */
+@import url("narde-real.css");
 
-#narde.page.active {
-  background:
-    radial-gradient(120% 90% at 50% -20%, #1b2947 0%, transparent 60%),
-    radial-gradient(90% 70% at 50% 120%, #211a47 0%, transparent 65%),
-    #070b14;
-}
+/* —— تب تخته — کنترل‌ها: سینی چرمی با لبه‌ی برنجی (طوسی/طلایی) —— */
 
-#narde .narde-app:before {
-  content: "تخته";
-  position: absolute;
-  top: 22px;
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 11;
-  font-family: "Parastoo", sans-serif;
-  font-size: 0.72rem;
-  font-weight: 700;
-  color: #9db4d8;
-  opacity: 0.55;
-  pointer-events: none;
-}
-
-#narde .narde-app:after {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 84px;
-  z-index: 9;
-  pointer-events: none;
-  background: linear-gradient(180deg, rgba(8, 13, 24, 0) 0%, rgba(8, 13, 24, 0.72) 45%, rgba(6, 10, 19, 0.95) 100%);
-  border-top: 1px solid rgba(148, 163, 184, 0.12);
-  -webkit-backdrop-filter: blur(10px);
-  backdrop-filter: blur(10px);
-}
-
-/* ——— میز ——— */
-#narde .narde-table {
-  inset: 58px 0 92px 0;
-  background: transparent;
-}
-#narde .narde-scene { display: none; }
-#narde .narde-frame { border-radius: 24px; }
-#narde .narde-felt {
-  border-radius: 24px;
-  background:
-    radial-gradient(120% 70% at 50% -12%, rgba(94, 234, 212, 0.13), transparent 62%),
-    radial-gradient(120% 85% at 50% 112%, rgba(129, 140, 248, 0.14), transparent 62%),
-    linear-gradient(172deg, #111c35 0%, #0d1730 46%, #0a1329 100%);
-  box-shadow:
-    inset 0 0 0 1px rgba(148, 163, 184, 0.16),
-    inset 0 2px 0 rgba(255, 255, 255, 0.05),
-    inset 0 -46px 90px rgba(0, 0, 0, 0.38),
-    0 26px 60px rgba(0, 0, 0, 0.5);
-}
-#narde .narde-felt:before {
-  content: "";
-  display: block;
-  position: absolute;
-  left: 47.16%;
-  top: 21.7%;
-  width: 5.68%;
-  height: 62%;
-  border-radius: 10px;
-  background: linear-gradient(180deg, #1b2846 0%, #121d36 50%, #1b2846 100%);
-  box-shadow:
-    inset 0 0 0 1px rgba(148, 163, 184, 0.18),
-    0 0 24px rgba(0, 0, 0, 0.35);
-  pointer-events: none;
-  z-index: 1;
-}
-#narde .narde-felt:after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: 24px;
-  box-shadow:
-    inset 0 0 0 1px rgba(94, 234, 212, 0.07),
-    inset 0 0 0 10px rgba(10, 17, 33, 0.5),
-    inset 0 0 0 11px rgba(148, 163, 184, 0.12),
-    inset 0 0 130px rgba(3, 7, 18, 0.55);
-  pointer-events: none;
-  z-index: 1;
-}
-
-/* ——— مثلث خانه‌ها (بدون تصویر میز، با CSS) ——— */
-/* زمین را عمودی وسط می‌چینیم تا بالا/پایین خالی برابر باشد */
-#narde .narde-pt { z-index: 2; transform: translateY(-11%); }
-#narde .narde-pt:before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-  clip-path: polygon(50% 0, 0 100%, 100% 100%);
-  background: linear-gradient(180deg, rgba(45, 212, 191, 0.42) 0%, rgba(45, 212, 191, 0.08) 92%);
-}
-#narde .narde-pt.bot:before {
-  clip-path: polygon(50% 100%, 0 0, 100% 0);
-  background: linear-gradient(0deg, rgba(45, 212, 191, 0.42) 0%, rgba(45, 212, 191, 0.08) 92%);
-}
-#narde .narde-pt.even:before {
-  background: linear-gradient(180deg, rgba(129, 140, 248, 0.42) 0%, rgba(129, 140, 248, 0.08) 92%);
-}
-#narde .narde-pt.even.bot:before {
-  background: linear-gradient(0deg, rgba(129, 140, 248, 0.42) 0%, rgba(129, 140, 248, 0.08) 92%);
-}
-#narde .narde-pt.is-from:before { filter: brightness(1.9) saturate(1.25); }
-#narde .narde-pt.is-sel:before,
-#narde .narde-pt.is-to:before { filter: brightness(1.6) saturate(1.2); }
-#narde .narde-pt.is-sel:before { filter: brightness(2.4) saturate(1.45); }
-#narde .narde-pt.is-sel:after {
-  content: "";
-  position: absolute;
-  left: 50%;
-  width: 26%;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  border: 2px solid #eaffff;
-  transform: translateX(-50%);
-  box-shadow:
-    0 0 0 3px rgba(94, 234, 212, 0.22),
-    0 0 18px rgba(94, 234, 212, 0.7);
-  pointer-events: none;
-  z-index: 4;
-}
-#narde .narde-pt.top.is-sel:after { bottom: 2%; }
-#narde .narde-pt.bot.is-sel:after { top: 2%; }
-#narde .narde-pt.is-from:after {
-  content: "";
-  position: absolute;
-  left: 50%;
-  width: 24%;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  border: 2px solid rgba(94, 234, 212, 0.9);
-  background: rgba(94, 234, 212, 0.16);
-  transform: translateX(-50%);
-  box-shadow:
-    0 0 0 3px rgba(94, 234, 212, 0.1),
-    0 0 16px rgba(94, 234, 212, 0.55);
-  pointer-events: none;
-  z-index: 3;
-}
-#narde .narde-pt.top.is-from:after { bottom: 1%; }
-#narde .narde-pt.bot.is-from:after { top: 1%; }
-#narde .narde-pt.is-to:after {
-  border: 2px solid #5eead4;
-  box-shadow:
-    0 0 0 4px rgba(94, 234, 212, 0.12),
-    0 0 22px rgba(94, 234, 212, 0.45);
-}
-
-/* ——— مهره‌ها ——— */
-#narde .narde-man { width: 88%; }
-#narde .narde-man.p0,
-#narde .narde-chip.p0 {
-  background: radial-gradient(circle at 32% 26%, #ffffff 0%, #eef4ff 40%, #c3d2ee 72%, #93a7cd 100%);
-  box-shadow:
-    inset 0 0 0 2px rgba(255, 255, 255, 0.8),
-    inset 0 0 0 3.5px rgba(94, 234, 212, 0.4),
-    inset 0 3px 5px rgba(255, 255, 255, 0.9),
-    0 3px 0 #6c7fa5,
-    0 6px 10px rgba(0, 0, 0, 0.34);
-}
-#narde .narde-man.p1,
-#narde .narde-chip.p1 {
-  background: radial-gradient(circle at 32% 26%, #ddd2ff 0%, #a78bfa 38%, #7c3aed 70%, #431c8f 100%);
-  box-shadow:
-    inset 0 0 0 2px rgba(255, 255, 255, 0.28),
-    inset 0 0 0 3.5px rgba(255, 255, 255, 0.14),
-    inset 0 3px 5px rgba(255, 255, 255, 0.4),
-    0 3px 0 #2b1063,
-    0 6px 10px rgba(0, 0, 0, 0.46);
-}
-#narde .narde-chip {
-  width: 20px;
-  height: 20px;
-  margin: 0;
-}
-#narde .narde-more {
-  color: #05121c;
-  background: linear-gradient(135deg, #5eead4, #818cf8);
-  font-weight: 800;
-  box-shadow: 0 2px 8px rgba(94, 234, 212, 0.4);
-}
-
-/* ——— بار (وسط) ——— */
-#narde .narde-bar {
-  z-index: 1;
-  padding: 10px 4px;
-}
-#narde .narde-bar.is-from,
-#narde .narde-bar.is-sel {
-  box-shadow:
-    inset 0 0 0 2px rgba(94, 234, 212, 0.85),
-    0 0 26px rgba(45, 212, 191, 0.4);
-  background: rgba(94, 234, 212, 0.05);
-}
-#narde .narde-bar-p { gap: 3px; }
-#narde .narde-bar-p .narde-man { width: 78%; }
-
-/* ——— بیرون‌کردن مهره‌ها ——— */
-#narde .narde-off {
-  right: 10px;
-  width: 30px;
-  border-radius: 14px;
-  background: rgba(148, 163, 184, 0.06);
-  border: 1px dashed rgba(148, 163, 184, 0.24);
-  box-shadow: none;
-}
-#narde .narde-off.is-to {
-  background: rgba(94, 234, 212, 0.1);
-  border: 1px solid rgba(94, 234, 212, 0.8);
-  box-shadow: 0 0 18px rgba(94, 234, 212, 0.32);
-}
-#narde .narde-off-n {
-  color: #d5e3ff;
-  font-weight: 800;
-  font-size: 0.8rem;
-}
-
-/* ——— تاس ——— */
-#narde .narde-dice {
-  filter: saturate(0.12) brightness(1.11) contrast(1.02)
-    drop-shadow(0 10px 16px rgba(0, 0, 0, 0.5));
-}
-
-/* ——— کنترل‌ها ——— */
 #narde .narde-hud {
-  color: #dbe7ff;
-  background: rgba(12, 19, 34, 0.66);
-  border: 1px solid rgba(148, 163, 184, 0.16);
+  color: #f2e6cd;
+  background: linear-gradient(180deg, rgba(38, 28, 20, 0.82), rgba(22, 16, 12, 0.86));
+  border: 1px solid rgba(212, 175, 55, 0.24);
   border-radius: 999px;
   -webkit-backdrop-filter: blur(14px) saturate(140%);
   backdrop-filter: blur(14px) saturate(140%);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.06),
-    0 8px 20px rgba(0, 0, 0, 0.35);
+    inset 0 1px 0 rgba(255, 238, 200, 0.1),
+    0 8px 20px rgba(0, 0, 0, 0.42);
 }
 #narde .narde-hud-you,
 #narde .narde-hud-cpu {
@@ -250,14 +21,14 @@
   align-items: center;
   gap: 8px;
   padding: 6px 12px 6px 10px;
-  background: rgba(12, 19, 34, 0.66);
-  border: 1px solid rgba(148, 163, 184, 0.16);
+  background: linear-gradient(180deg, rgba(38, 28, 20, 0.72), rgba(20, 15, 11, 0.78));
+  border: 1px solid rgba(212, 175, 55, 0.22);
   border-radius: 999px;
   -webkit-backdrop-filter: blur(14px) saturate(140%);
   backdrop-filter: blur(14px) saturate(140%);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.06),
-    0 8px 20px rgba(0, 0, 0, 0.35);
+    inset 0 1px 0 rgba(255, 238, 200, 0.1),
+    0 8px 20px rgba(0, 0, 0, 0.4);
 }
 #narde .narde-hud-you { left: 14px; }
 #narde .narde-hud-cpu { right: 14px; }
@@ -266,57 +37,62 @@
   margin: 0;
   font-size: 0.72rem;
   font-weight: 700;
-  opacity: 0.75;
+  color: #efe0c2;
 }
 #narde .narde-hud-you.is-turn {
   box-shadow:
-    0 0 0 1px rgba(94, 234, 212, 0.7),
-    0 0 24px rgba(45, 212, 191, 0.3);
+    0 0 0 1px rgba(247, 231, 176, 0.7),
+    0 0 24px rgba(212, 175, 55, 0.3);
 }
 #narde .narde-hud-cpu.is-turn {
   box-shadow:
-    0 0 0 1px rgba(167, 139, 250, 0.75),
-    0 0 24px rgba(129, 140, 248, 0.32);
+    0 0 0 1px rgba(185, 91, 110, 0.6),
+    0 0 24px rgba(124, 34, 55, 0.4);
 }
 
+/* دکمه‌ی تاس: برنجی گرد */
 #narde .narde-hud-roll {
   top: auto;
-  bottom: 13px;
+  bottom: 9px;
   right: 14px;
   left: auto;
-  width: 58px;
-  height: 58px;
+  width: 56px;
+  height: 56px;
   padding: 0;
   border-radius: 50%;
-  border: 1px solid rgba(255, 255, 255, 0.35);
-  color: #04121a;
+  border: 1px solid rgba(255, 238, 200, 0.42);
+  color: #1c1308;
   font-size: 0.85rem;
   font-weight: 800;
-  background: radial-gradient(circle at 30% 25%, #8ff4e4 0%, #2dd4bf 38%, #6366f1 100%);
+  background:
+    radial-gradient(circle at 32% 24%, #fff8e0 0%, #f2d99a 30%, #d4af37 64%, #a9822a 100%);
   box-shadow:
-    inset 0 2px 4px rgba(255, 255, 255, 0.5),
-    inset 0 -8px 12px rgba(0, 0, 0, 0.22),
-    0 12px 26px rgba(45, 212, 191, 0.26),
-    0 6px 16px rgba(0, 0, 0, 0.35);
+    inset 0 2px 4px rgba(255, 255, 255, 0.7),
+    inset 0 -9px 14px rgba(94, 64, 12, 0.45),
+    0 12px 26px rgba(0, 0, 0, 0.48),
+    0 0 0 1px rgba(255, 236, 190, 0.3);
 }
+
+/* بستن: دکمه‌ی چرمی کوچک */
 #narde .narde-hud-close {
   top: auto;
-  bottom: 22px;
+  bottom: 18px;
   left: 14px;
   right: auto;
   padding: 8px 12px;
   border-radius: 999px;
-  background: rgba(12, 19, 34, 0.66);
-  border: 1px solid rgba(148, 163, 184, 0.18);
-  color: #a9bcda;
+  background: linear-gradient(180deg, rgba(38, 28, 20, 0.72), rgba(20, 15, 11, 0.78));
+  border: 1px solid rgba(212, 175, 55, 0.22);
+  color: #d9c9a8;
   font-size: 0.72rem;
   -webkit-backdrop-filter: blur(12px);
   backdrop-filter: blur(12px);
-  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.3);
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.36);
 }
 
+/* داک پایین: یک نوار تمیز و کم‌عرض */
 #narde .narde-hud-tools {
-  bottom: 14px;
+  bottom: 8px;
   left: 50%;
   transform: translateX(-50%);
   width: auto;
@@ -327,21 +103,22 @@
   flex-wrap: nowrap;
   align-items: center;
   gap: 6px;
-  border-radius: 999px;
-  background: rgba(12, 19, 34, 0.78);
-  border: 1px solid rgba(148, 163, 184, 0.16);
+  border-radius: 18px;
+  background: linear-gradient(180deg, rgba(38, 28, 20, 0.9), rgba(22, 16, 12, 0.92));
+  border: 1px solid rgba(212, 175, 55, 0.26);
   -webkit-backdrop-filter: blur(16px) saturate(150%);
   backdrop-filter: blur(16px) saturate(150%);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.06),
-    0 12px 28px rgba(0, 0, 0, 0.42);
+    inset 0 1px 0 rgba(255, 238, 200, 0.1),
+    0 12px 28px rgba(0, 0, 0, 0.5);
 }
 #narde .narde-modes {
   order: -1;
   gap: 2px;
   padding: 3px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.06);
+  background: rgba(255, 236, 200, 0.06);
+  border: 1px solid rgba(212, 175, 55, 0.14);
 }
 #narde .narde-mode,
 #narde .narde-new,
@@ -349,63 +126,63 @@
   font-size: 0.72rem;
   padding: 7px 12px;
   border-radius: 999px;
-  color: #b9c8e2;
+  color: #d9c9a8;
   transition: color 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
 }
 #narde .narde-mode.is-on {
-  color: #05121c;
-  background: linear-gradient(135deg, #5eead4, #818cf8);
-  box-shadow: 0 4px 12px rgba(94, 234, 212, 0.32);
+  color: #1c1308;
+  background: linear-gradient(135deg, #ffeab4, #d4af37);
+  box-shadow: 0 4px 12px rgba(212, 175, 55, 0.3);
 }
 #narde .narde-new {
-  color: #e6eeff;
-  background: rgba(94, 234, 212, 0.1);
-  border: 1px solid rgba(94, 234, 212, 0.25);
+  color: #f3e6c8;
+  background: rgba(212, 175, 55, 0.12);
+  border: 1px solid rgba(212, 175, 55, 0.3);
 }
 #narde .narde-undo {
-  color: #9fb0cc;
-  background: rgba(255, 255, 255, 0.05);
+  color: #c9b896;
+  background: rgba(255, 240, 210, 0.05);
 }
 
 /* ——— برد و باخت ——— */
 #narde .narde-win {
   background:
-    radial-gradient(80% 60% at 50% 45%, rgba(94, 234, 212, 0.1), transparent 70%),
-    rgba(5, 9, 18, 0.62);
+    radial-gradient(80% 60% at 50% 45%, rgba(212, 175, 55, 0.12), transparent 70%),
+    rgba(8, 6, 5, 0.62);
   -webkit-backdrop-filter: blur(10px);
   backdrop-filter: blur(10px);
 }
 #narde .narde-win-card {
   padding: 26px 32px;
-  border-radius: 26px;
-  border: 1px solid rgba(94, 234, 212, 0.28);
-  background: linear-gradient(180deg, rgba(19, 30, 52, 0.96), rgba(10, 16, 30, 0.96));
+  border-radius: 22px;
+  border: 1px solid rgba(212, 175, 55, 0.36);
+  background: linear-gradient(180deg, rgba(40, 30, 22, 0.97), rgba(18, 13, 10, 0.97));
   box-shadow:
-    0 0 0 1px rgba(129, 140, 248, 0.12),
-    0 30px 60px rgba(0, 0, 0, 0.55);
+    0 0 0 1px rgba(255, 236, 200, 0.07),
+    0 30px 60px rgba(0, 0, 0, 0.6);
 }
 #narde .narde-win-name {
   font-family: "Parastoo", sans-serif;
   font-size: 1.5rem;
   font-weight: 800;
   line-height: 1.6;
-  color: #eaf2ff;
+  color: #f7ecd4;
 }
 #narde .narde-win-type {
   margin-top: 8px;
   padding: 4px 14px;
   font-size: 0.72rem;
-  color: #05121c;
-  background: linear-gradient(135deg, #5eead4, #818cf8);
+  color: #1c1308;
+  background: linear-gradient(135deg, #ffeab4, #d4af37);
 }
 #narde .narde-win-new {
-  color: #05121c;
-  background: linear-gradient(135deg, #5eead4, #818cf8);
+  color: #1c1308;
+  background: linear-gradient(135deg, #ffeab4, #d4af37);
 }
 #narde .narde-win-out {
-  color: #c6d4ee;
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(148, 163, 184, 0.22);
+  color: #d9c9a8;
+  background: rgba(255, 240, 210, 0.07);
+  border: 1px solid rgba(212, 175, 55, 0.26);
 }
 
 /* ——— حرکت و ظاهر ورود ——— */
@@ -428,13 +205,11 @@
 /* ——— حاشیه‌های امن گوشی ——— */
 #narde .narde-hud-you { top: calc(12px + env(safe-area-inset-top, 0px)); }
 #narde .narde-hud-cpu { top: calc(12px + env(safe-area-inset-top, 0px)); }
-#narde .narde-hud-roll { bottom: calc(13px + env(safe-area-inset-bottom, 0px)); }
-#narde .narde-hud-close { bottom: calc(22px + env(safe-area-inset-bottom, 0px)); }
-#narde .narde-hud-tools { bottom: calc(14px + env(safe-area-inset-bottom, 0px)); }
+#narde .narde-hud-roll { bottom: calc(9px + env(safe-area-inset-bottom, 0px)); }
+#narde .narde-hud-close { bottom: calc(18px + env(safe-area-inset-bottom, 0px)); }
+#narde .narde-hud-tools { bottom: calc(8px + env(safe-area-inset-bottom, 0px)); }
 
 @media (max-height: 380px) {
-  #narde .narde-app:before { display: none; }
-  #narde .narde-table { inset: 52px 0 84px 0; }
   #narde .narde-hud-you,
   #narde .narde-hud-cpu { padding: 5px 10px; }
 }
