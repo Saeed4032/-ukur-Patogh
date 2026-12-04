@@ -59,6 +59,7 @@
     l.setAttribute(attr, "1");
     document.head.appendChild(l);
   }
-  addSkin("css/narde-studio.css?v=264", "data-narde-studio", "nardeStudio");
-  addSkin("css/narde-skin-c.css?v=264", "data-narde-skin", "nardeSkin");
+  addSkin("css/narde-studio.css?v=265", "data-narde-studio", "nardeStudio");
+  addSkin("css/narde-skin-c.css?v=265", "data-narde-skin", "nardeSkin");
+  addSkin("css/narde-pieces-bw.css?v=265", "data-narde-pieces", "nardePieces");
 })();
