@@ -187,3 +187,53 @@
   color: #4c3018;
   border: 1px solid rgba(88, 62, 38, 0.44);
 }
+
+/* مهره‌ها اندازهٔ واقعی روی مثلث: کوچک‌تر از پهنای مثلث و چیده‌شده از لبهٔ بیرونی */
+#narde .narde-pt .narde-man {
+  width: 72%;
+}
+#narde .narde-pt .narde-more {
+  color: #f8efdd;
+  background: linear-gradient(135deg, #5f3c1d, #40260f);
+  box-shadow: 0 2px 8px rgba(56, 36, 18, 0.36);
+}
+
+/* ——— بازبینی جای مهره‌ها ———
+   خانه‌های بازی دقیقاً هم‌اندازهٔ مثلث‌های عکس شدند (از لبهٔ بیرونی تا نوک)
+   و مهره‌ها از لبهٔ میز، روی خود مثلث، یکی‌یکی روی هم می‌نشینند. */
+#narde .narde-pt[data-pt="13"] { left: 22.656% !important; top: 14.078% !important; width: 3.551% !important; height: 26.136% !important; }
+#narde .narde-pt[data-pt="14"] { left: 26.634% !important; top: 14.078% !important; width: 3.409% !important; height: 26.136% !important; }
+#narde .narde-pt[data-pt="15"] { left: 30.611% !important; top: 14.078% !important; width: 3.551% !important; height: 26.136% !important; }
+#narde .narde-pt[data-pt="16"] { left: 34.162% !important; top: 14.078% !important; width: 3.409% !important; height: 26.136% !important; }
+#narde .narde-pt[data-pt="17"] { left: 38.565% !important; top: 14.078% !important; width: 3.551% !important; height: 26.136% !important; }
+#narde .narde-pt[data-pt="18"] { left: 41.974% !important; top: 14.078% !important; width: 3.409% !important; height: 26.136% !important; }
+#narde .narde-pt[data-pt="19"] { left: 54.332% !important; top: 14.078% !important; width: 3.551% !important; height: 26.136% !important; }
+#narde .narde-pt[data-pt="20"] { left: 58.381% !important; top: 14.078% !important; width: 3.409% !important; height: 26.136% !important; }
+#narde .narde-pt[data-pt="21"] { left: 62.358% !important; top: 14.078% !important; width: 3.551% !important; height: 26.136% !important; }
+#narde .narde-pt[data-pt="22"] { left: 66.335% !important; top: 14.078% !important; width: 3.409% !important; height: 26.136% !important; }
+#narde .narde-pt[data-pt="23"] { left: 70.170% !important; top: 14.078% !important; width: 3.551% !important; height: 26.136% !important; }
+#narde .narde-pt[data-pt="24"] { left: 74.290% !important; top: 14.078% !important; width: 3.409% !important; height: 26.136% !important; }
+#narde .narde-pt[data-pt="12"] { left: 19.886% !important; top: 65.909% !important; width: 3.693% !important; height: 29.040% !important; }
+#narde .narde-pt[data-pt="11"] { left: 24.290% !important; top: 65.909% !important; width: 3.693% !important; height: 29.040% !important; }
+#narde .narde-pt[data-pt="10"] { left: 29.119% !important; top: 65.909% !important; width: 3.693% !important; height: 29.040% !important; }
+#narde .narde-pt[data-pt="9"] { left: 33.097% !important; top: 65.909% !important; width: 3.693% !important; height: 29.040% !important; }
+#narde .narde-pt[data-pt="8"] { left: 37.642% !important; top: 65.909% !important; width: 3.693% !important; height: 29.040% !important; }
+#narde .narde-pt[data-pt="7"] { left: 41.903% !important; top: 65.909% !important; width: 3.693% !important; height: 29.040% !important; }
+#narde .narde-pt[data-pt="6"] { left: 54.901% !important; top: 65.909% !important; width: 3.693% !important; height: 29.040% !important; }
+#narde .narde-pt[data-pt="5"] { left: 59.091% !important; top: 65.909% !important; width: 3.693% !important; height: 29.040% !important; }
+#narde .narde-pt[data-pt="4"] { left: 63.210% !important; top: 65.909% !important; width: 3.693% !important; height: 29.040% !important; }
+#narde .narde-pt[data-pt="3"] { left: 67.756% !important; top: 65.909% !important; width: 3.693% !important; height: 29.040% !important; }
+#narde .narde-pt[data-pt="2"] { left: 71.946% !important; top: 65.909% !important; width: 3.693% !important; height: 29.040% !important; }
+#narde .narde-pt[data-pt="1"] { left: 76.420% !important; top: 65.909% !important; width: 3.693% !important; height: 29.040% !important; }
+
+/* چیدن مهره‌ها: از لبهٔ بیرونی میز به سمت نوک مثلث، با فاصلهٔ کم */
+#narde .narde-pt[data-side="top"] > span:nth-child(1) { top: 1% !important; }
+#narde .narde-pt[data-side="top"] > span:nth-child(2) { top: 6% !important; }
+#narde .narde-pt[data-side="top"] > span:nth-child(3) { top: 11% !important; }
+#narde .narde-pt[data-side="top"] > span:nth-child(4) { top: 16% !important; }
+#narde .narde-pt[data-side="top"] > span:nth-child(5) { top: 21% !important; }
+#narde .narde-pt[data-side="bottom"] > span:nth-child(1) { bottom: 1% !important; }
+#narde .narde-pt[data-side="bottom"] > span:nth-child(2) { bottom: 6% !important; }
+#narde .narde-pt[data-side="bottom"] > span:nth-child(3) { bottom: 11% !important; }
+#narde .narde-pt[data-side="bottom"] > span:nth-child(4) { bottom: 16% !important; }
+#narde .narde-pt[data-side="bottom"] > span:nth-child(5) { bottom: 21% !important; }
