@@ -59,10 +59,10 @@
     l.setAttribute(attr, "1");
     document.head.appendChild(l);
   }
-  addSkin("css/narde-studio.css?v=266", "data-narde-studio", "nardeStudio");
-  addSkin("css/narde-skin-c.css?v=266", "data-narde-skin", "nardeSkin");
-  addSkin("css/narde-pieces-bw.css?v=266", "data-narde-pieces", "nardePieces");
-  addSkin("css/narde-hud-place.css?v=266", "data-narde-hud-place", "nardeHudPlace");
+  addSkin("css/narde-studio.css?v=267", "data-narde-studio", "nardeStudio");
+  addSkin("css/narde-skin-c.css?v=267", "data-narde-skin", "nardeSkin");
+  addSkin("css/narde-pieces-bw.css?v=267", "data-narde-pieces", "nardePieces");
+  addSkin("css/narde-hud-place.css?v=269", "data-narde-hud-place", "nardeHudPlace");
 })();
 
 /* روی گوشیِ ایستاده، تخته ۹۰ درجه می‌چرخد و نوار ابزار هم با آن می‌چرخد.
@@ -107,5 +107,24 @@
   window.addEventListener("orientationchange", function () { setTimeout(place, 250); });
   if (window.MutationObserver) {
     new MutationObserver(place).observe(root, { attributes: true, attributeFilter: ["class"] });
+  }
+})();
+
+/* پیام راهنما باید بیرون از .narde-app بماند؛ وگرنه در حالت ایستاده
+   با تخته ۹۰° می‌چرخد و متنش کج دیده می‌شود. */
+(function () {
+  var page = document.getElementById("narde");
+  if (!page) return;
+
+  function detach() {
+    var msg = document.getElementById("nardeMsg");
+    if (!msg || msg.parentNode === page) return;
+    page.appendChild(msg);
+  }
+
+  detach();
+  window.addEventListener("load", function () { setTimeout(detach, 0); });
+  if (window.MutationObserver) {
+    new MutationObserver(detach).observe(page, { childList: true, subtree: true });
   }
 })();
