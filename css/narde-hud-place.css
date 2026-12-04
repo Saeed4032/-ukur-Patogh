@@ -1,0 +1,22 @@
+/* پاتوق · تب تخته — جای نوار ابزار (کامپیوتر / دونفره / بازی جدید / برگشت)
+   وسطِ پایین روی خانه‌های تخته می‌افتاد؛ حالا در نوار بالا، بالای میز.
+   جای دقیقِ حالتِ چرخیده (گوشیِ ایستاده) را js/bottom-nav.js با اندازه‌گیری می‌گذارد. */
+
+#narde .narde-hud-tools {
+  top: 8px !important;
+  bottom: auto !important;
+  left: 50% !important;
+  transform: translateX(-50%) !important;
+}
+
+html.narde-need-rotate #narde .narde-hud-tools {
+  padding: 3px !important;
+  gap: 2px !important;
+}
+
+html.narde-need-rotate #narde .narde-mode,
+html.narde-need-rotate #narde .narde-new,
+html.narde-need-rotate #narde .narde-undo {
+  font-size: 0.76rem !important;
+  padding: 5px 8px !important;
+}

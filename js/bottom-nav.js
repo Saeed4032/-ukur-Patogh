@@ -59,7 +59,53 @@
     l.setAttribute(attr, "1");
     document.head.appendChild(l);
   }
-  addSkin("css/narde-studio.css?v=265", "data-narde-studio", "nardeStudio");
-  addSkin("css/narde-skin-c.css?v=265", "data-narde-skin", "nardeSkin");
-  addSkin("css/narde-pieces-bw.css?v=265", "data-narde-pieces", "nardePieces");
+  addSkin("css/narde-studio.css?v=266", "data-narde-studio", "nardeStudio");
+  addSkin("css/narde-skin-c.css?v=266", "data-narde-skin", "nardeSkin");
+  addSkin("css/narde-pieces-bw.css?v=266", "data-narde-pieces", "nardePieces");
+  addSkin("css/narde-hud-place.css?v=266", "data-narde-hud-place", "nardeHudPlace");
+})();
+
+/* روی گوشیِ ایستاده، تخته ۹۰ درجه می‌چرخد و نوار ابزار هم با آن می‌چرخد.
+   اینجا جای نوار را می‌سنجیم تا افقی و خوانا در بالای صفحه بنشیند. */
+(function () {
+  var root = document.documentElement;
+  var tools = document.querySelector("#narde .narde-hud-tools");
+  if (!tools) return;
+
+  function set(k, v) { tools.style.setProperty(k, v, "important"); }
+
+  function place() {
+    ["transform", "left", "top", "right", "bottom"].forEach(function (k) {
+      tools.style.removeProperty(k);
+    });
+    if (!root.classList.contains("narde-need-rotate")) return;
+
+    set("right", "auto");
+    set("bottom", "auto");
+    set("transform", "rotate(-90deg)");
+    set("left", "0px");
+    set("top", "0px");
+    var base = tools.getBoundingClientRect();
+    set("left", "60px");
+    var shiftLeft = tools.getBoundingClientRect();
+    set("left", "0px");
+    set("top", "60px");
+    var shiftTop = tools.getBoundingClientRect();
+
+    var perLeft = shiftLeft.top - base.top;  // left چه‌قدر روی محور عمودی اثر دارد
+    var perTop = shiftTop.left - base.left;  // top چه‌قدر روی محور افقی اثر دارد
+    if (!perLeft || !perTop) return;
+
+    var wantX = (window.innerWidth - base.width) / 2;
+    var wantY = 10;
+    set("left", Math.round((wantY - base.top) * 60 / perLeft) + "px");
+    set("top", Math.round((wantX - base.left) * 60 / perTop) + "px");
+  }
+
+  place();
+  window.addEventListener("resize", place);
+  window.addEventListener("orientationchange", function () { setTimeout(place, 250); });
+  if (window.MutationObserver) {
+    new MutationObserver(place).observe(root, { attributes: true, attributeFilter: ["class"] });
+  }
 })();
