@@ -128,3 +128,20 @@
     new MutationObserver(detach).observe(page, { childList: true, subtree: true });
   }
 })();
+
+/* تب «ثبت بازی» اسکرول صفحه را قفل می‌کند. برگه «بازی‌ها» روی همان تب باز
+   می‌شود و باید خودش اسکرول بخورد؛ پس رخداد چرخ را در فاز capture می‌گیریم
+   و نگذاریم به قفل‌کننده برسد (خودِ اسکرول مرورگر به propagation کاری ندارد). */
+(function () {
+  function inHistorySheet(e) {
+    var h = document.getElementById("history");
+    if (!h || !h.classList.contains("is-sheet")) return false;
+    var t = e.target;
+    return t === h || (t && h.contains(t));
+  }
+  function letThrough(e) {
+    if (inHistorySheet(e)) e.stopPropagation();
+  }
+  document.addEventListener("wheel", letThrough, { capture: true, passive: false });
+  document.addEventListener("touchmove", letThrough, { capture: true, passive: true });
+})();
