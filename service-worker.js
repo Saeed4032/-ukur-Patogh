@@ -2,15 +2,17 @@
    - صفحه و کدهای برنامه (html/js/css): اول شبکه (با timeout)، اگه نشد از کش.
      این‌طوری نسخه‌ی جدید با اولین رفرش دیده می‌شه.
    - فونت، آیکون و supabase.js: اول کش، پشت‌صحنه تازه می‌شن. */
-var VERSION = 'v267';
+var VERSION = 'v269';
 var CACHE = 'patogh-' + VERSION;
 var CORE = [
   './',
   './index.html',
   './css/style.css',
+  './css/narde.css',
   './css/login.css',
   './js/app.js',
-  './js/narde.js',
+  './js/narde-core.js',
+  './js/narde-board.js',
   './js/local-mode.js',
   './js/config.js',
   './js/sync.js',
@@ -33,8 +35,6 @@ var CORE = [
   './img/logo-crane.jpg',
   './img/fs-club-bg.jpg',
   './img/versus-board.jpg',
-  './img/narde-room.jpg',
-  './img/narde-board.jpg',
   './img/versus-plaque.jpg',
   './img/register/win-ring.png',
   './img/register/win-bow.png',
