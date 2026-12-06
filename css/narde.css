@@ -1,0 +1,746 @@
+/* پاتوق — تخته‌ی نرد (نسخه‌ی تازه)
+   صفحه‌ی تمام‌صفحه، میز چوبی با ترمه‌ی طلایی، مهره‌های کرم و گردویی. */
+
+#board.page {
+  padding: 0;
+  margin: 0;
+  border-radius: 0;
+}
+
+#board.page.active {
+  display: flex;
+  flex-direction: column;
+  position: fixed;
+  inset: 0;
+  z-index: 110;
+  background:
+    radial-gradient(120% 70% at 50% -10%, rgba(212, 175, 55, 0.16), transparent 60%),
+    radial-gradient(90% 60% at 50% 110%, rgba(212, 175, 55, 0.08), transparent 65%),
+    #07070c;
+  padding: calc(var(--safe-t, 0px) + 6px) 6px calc(var(--nav-h, 58px) + var(--safe-b, 0px) + 6px);
+  animation: none;
+}
+
+.bg-app {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-family: "Parastoo", system-ui, sans-serif;
+  color: var(--text, #f8f0d8);
+}
+
+/* ---------- نوار بالا ---------- */
+.bg-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 4px;
+}
+
+.bg-close {
+  flex: 0 0 auto;
+  width: 34px;
+  height: 34px;
+  border-radius: 12px;
+  border: 1px solid var(--border, rgba(212, 175, 55, 0.22));
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--text, #f8f0d8);
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.bg-close:active {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.bg-title {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--accent, #f4cf6a);
+  margin-inline-end: auto;
+}
+
+.bg-modes {
+  display: flex;
+  gap: 2px;
+  padding: 2px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--border, rgba(212, 175, 55, 0.22));
+}
+
+.bg-mode {
+  border: 0;
+  border-radius: 9px;
+  padding: 5px 9px;
+  font: inherit;
+  font-size: 0.72rem;
+  color: var(--muted, #9c9078);
+  background: transparent;
+  cursor: pointer;
+}
+
+.bg-mode.is-on {
+  background: linear-gradient(180deg, #d4af37, #a3801f);
+  color: #1a1206;
+  font-weight: 700;
+}
+
+/* ---------- نوار بازیکنان و تاس ---------- */
+.bg-hud {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px;
+  border-radius: 14px;
+  background: linear-gradient(180deg, rgba(24, 24, 36, 0.95), rgba(12, 12, 20, 0.95));
+  border: 1px solid var(--border, rgba(212, 175, 55, 0.22));
+}
+
+.bg-seat {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+
+.bg-seat-foe {
+  justify-content: flex-start;
+}
+
+.bg-seat-you {
+  justify-content: flex-end;
+  text-align: end;
+}
+
+.bg-seat-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.15;
+}
+
+.bg-seat-text b {
+  font-size: 0.82rem;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.bg-seat-text small {
+  font-size: 0.66rem;
+  color: var(--muted, #9c9078);
+  white-space: nowrap;
+}
+
+.bg-chip {
+  flex: 0 0 auto;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 34% 30%, #fffdf6, #e6cf9f 62%, #b8945c);
+  box-shadow: 0 0 0 1px rgba(212, 175, 55, 0.6);
+}
+
+.bg-chip.is-p1 {
+  background: radial-gradient(circle at 34% 30%, #6d4a34, #3a2317 65%, #20120b);
+  box-shadow: 0 0 0 1px rgba(212, 175, 55, 0.35);
+}
+
+.bg-mid {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  min-width: 84px;
+}
+
+.bg-dice {
+  display: flex;
+  gap: 6px;
+  min-height: 32px;
+  align-items: center;
+}
+
+.bg-die {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  padding: 5px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(3, 1fr);
+  gap: 1px;
+  background: linear-gradient(180deg, #fdf8ea, #e7dcc0);
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.35), inset 0 0 0 1px rgba(0, 0, 0, 0.06);
+  transition: opacity 0.2s, transform 0.2s;
+}
+
+.bg-die i {
+  border-radius: 50%;
+  background: transparent;
+}
+
+.bg-die i.on {
+  background: radial-gradient(circle at 35% 30%, #4a3421, #1b1109);
+  box-shadow: inset 0 0 1px rgba(0, 0, 0, 0.6);
+}
+
+.bg-die.is-used {
+  opacity: 0.3;
+  transform: scale(0.86);
+}
+
+.bg-dice-x {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--accent, #f4cf6a);
+}
+
+.bg-die.is-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: rgba(0, 0, 0, 0.28);
+  font-size: 15px;
+  font-weight: 700;
+  background: transparent;
+  border: 1.5px dashed rgba(212, 175, 55, 0.4);
+  box-shadow: none;
+}
+
+.bg-dice.is-roll {
+  animation: bgToss 0.42s ease;
+}
+
+@keyframes bgToss {
+  0% { transform: translateY(-8px) rotate(-12deg); opacity: 0.4; }
+  55% { transform: translateY(2px) rotate(5deg); opacity: 1; }
+  100% { transform: none; }
+}
+
+.bg-turn {
+  font-size: 0.66rem;
+  color: var(--muted, #9c9078);
+  white-space: nowrap;
+}
+
+.bg-turn.is-you {
+  color: var(--accent, #f4cf6a);
+}
+
+/* ---------- میز ---------- */
+.bg-arena {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.bg-board {
+  position: absolute;
+  border-radius: 14px;
+  background:
+    linear-gradient(180deg, rgba(255, 240, 200, 0.06), transparent 30%),
+    linear-gradient(120deg, #6b4428 0%, #4d2d19 45%, #5e3a22 100%);
+  box-shadow:
+    inset 0 0 0 2px rgba(212, 175, 55, 0.55),
+    inset 0 0 0 6px rgba(0, 0, 0, 0.25),
+    inset 0 0 70px rgba(0, 0, 0, 0.5),
+    0 16px 34px rgba(0, 0, 0, 0.6);
+  transform-origin: center center;
+}
+
+.bg-board.is-rot {
+  transform: rotate(90deg);
+}
+
+/* سطح بازی */
+.bg-board::before {
+  content: "";
+  position: absolute;
+  inset: 1.6%;
+  border-radius: 9px;
+  background:
+    radial-gradient(80% 60% at 50% 50%, rgba(255, 220, 150, 0.06), transparent 70%),
+    linear-gradient(180deg, #2a1a10, #1d1109);
+  box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.65);
+}
+
+.bg-field {
+  position: absolute;
+  inset: 0;
+}
+
+/* ---------- خانه‌ها ---------- */
+.bg-pt {
+  position: absolute;
+  top: 3%;
+  height: 44%;
+  width: 7%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.bg-pt:not(.is-top) {
+  top: 53%;
+}
+
+.bg-tri {
+  position: absolute;
+  inset: 2% 7%;
+  clip-path: polygon(0 0, 100% 0, 50% 94%);
+  background: linear-gradient(180deg, #e9d3ab, #c9a877);
+  opacity: 0.9;
+  transition: filter 0.15s;
+}
+
+.bg-pt:not(.is-top) .bg-tri {
+  clip-path: polygon(0 100%, 100% 100%, 50% 6%);
+}
+
+.bg-pt:nth-child(even) .bg-tri {
+  background: linear-gradient(180deg, #8a5133, #5d3420);
+}
+
+.bg-pt.is-movable .bg-tri {
+  filter: brightness(1.14);
+}
+
+.bg-num {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 8px;
+  color: rgba(248, 240, 216, 0.4);
+  pointer-events: none;
+}
+
+.bg-pt.is-top .bg-num {
+  bottom: 1px;
+}
+
+.bg-pt:not(.is-top) .bg-num {
+  top: 1px;
+}
+
+.bg-board.is-rot .bg-num {
+  transform: translateX(-50%) rotate(-90deg);
+}
+
+/* ---------- مهره‌ها ---------- */
+.bg-stack {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.bg-man {
+  position: absolute;
+  left: 7.5%;
+  width: 85%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.bg-pt.is-top .bg-man {
+  top: 2%;
+}
+
+.bg-pt:not(.is-top) .bg-man {
+  bottom: 2%;
+}
+
+.bg-man.is-p0 {
+  background: radial-gradient(circle at 34% 28%, #fffdf4 0%, #f0dfb6 45%, #c9a86a 78%, #a5844a 100%);
+  box-shadow:
+    inset 0 -2px 3px rgba(120, 85, 30, 0.45),
+    inset 0 2px 2px rgba(255, 255, 255, 0.7),
+    0 2px 3px rgba(0, 0, 0, 0.45);
+}
+
+.bg-man.is-p1 {
+  background: radial-gradient(circle at 34% 28%, #7a5238 0%, #4a2c1b 45%, #2d1a0f 78%, #180d06 100%);
+  box-shadow:
+    inset 0 -2px 3px rgba(0, 0, 0, 0.6),
+    inset 0 2px 2px rgba(255, 210, 150, 0.18),
+    0 2px 3px rgba(0, 0, 0, 0.5);
+}
+
+.bg-pt.is-sel .bg-man {
+  box-shadow:
+    0 0 0 2px #f4cf6a,
+    0 0 12px rgba(244, 207, 106, 0.65);
+}
+
+.bg-count {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  min-width: 17px;
+  padding: 0 3px;
+  border-radius: 8px;
+  background: rgba(7, 7, 12, 0.85);
+  color: var(--accent, #f4cf6a);
+  font-size: 10px;
+  line-height: 16px;
+  text-align: center;
+  pointer-events: none;
+  z-index: 4;
+}
+
+/* نشانه‌ی مقصد */
+.bg-pt.is-target::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  width: 38%;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: rgba(244, 207, 106, 0.6);
+  border: 2px solid rgba(255, 240, 190, 0.95);
+  box-shadow: 0 0 10px rgba(244, 207, 106, 0.7);
+  z-index: 5;
+  animation: bgPulse 1.4s ease-in-out infinite;
+}
+
+.bg-pt.is-top.is-target::before {
+  top: 62%;
+}
+
+.bg-pt:not(.is-top).is-target::before {
+  bottom: 62%;
+}
+
+.bg-pt.is-hit.is-target::before {
+  background: rgba(226, 84, 74, 0.75);
+  border-color: #ffd2c8;
+  box-shadow: 0 0 10px rgba(226, 84, 74, 0.8);
+}
+
+@keyframes bgPulse {
+  50% { transform: translate(-50%, -50%) scale(1.16); }
+}
+
+/* ---------- بار ---------- */
+.bg-bar {
+  position: absolute;
+  left: 47.5%;
+  width: 5%;
+  top: 3%;
+  bottom: 3%;
+  display: flex;
+  flex-direction: column;
+  border-radius: 4px;
+  background: linear-gradient(90deg, rgba(0, 0, 0, 0.45), rgba(120, 80, 40, 0.35), rgba(0, 0, 0, 0.45));
+  box-shadow: inset 0 0 0 1px rgba(212, 175, 55, 0.25);
+  cursor: pointer;
+}
+
+.bg-bar-side {
+  position: relative;
+  flex: 1;
+}
+
+.bg-bar-side + .bg-bar-side {
+  border-top: 1px solid rgba(212, 175, 55, 0.25);
+}
+
+.bg-bar-side .bg-man {
+  left: 10%;
+  width: 80%;
+}
+
+.bg-bar-side[data-side="1"] .bg-man {
+  top: 2%;
+}
+
+.bg-bar-side[data-side="0"] .bg-man {
+  bottom: 2%;
+}
+
+.bg-bar-side.is-movable::after {
+  content: "";
+  position: absolute;
+  inset: 6% 8%;
+  border-radius: 6px;
+  border: 1px dashed rgba(244, 207, 106, 0.55);
+}
+
+.bg-bar-side.is-sel .bg-man {
+  box-shadow: 0 0 0 2px #f4cf6a, 0 0 12px rgba(244, 207, 106, 0.6);
+}
+
+.bg-bar .bg-count {
+  top: auto;
+  bottom: 6px;
+}
+
+/* ---------- سینی‌های بیرون‌بردن ---------- */
+.bg-tray {
+  position: absolute;
+  top: 3.5%;
+  bottom: 3.5%;
+  width: 5.4%;
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.28);
+  box-shadow: inset 0 0 0 1px rgba(212, 175, 55, 0.2);
+  cursor: pointer;
+}
+
+.bg-tray.is-left {
+  left: 0.7%;
+}
+
+.bg-tray.is-right {
+  right: 0.7%;
+}
+
+.bg-tray-in {
+  position: absolute;
+  inset: 6% 8%;
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-end;
+  justify-content: center;
+  gap: 6%;
+}
+
+.bg-tray .bg-man {
+  position: static;
+  width: 24%;
+  transform: none;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+}
+
+.bg-tray-lab {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 2px;
+  text-align: center;
+  font-size: 9px;
+  color: var(--accent, #f4cf6a);
+}
+
+.bg-tray.is-target {
+  background: rgba(244, 207, 106, 0.18);
+  box-shadow: inset 0 0 0 2px rgba(244, 207, 106, 0.7);
+  animation: bgTrayPulse 1.4s ease-in-out infinite;
+}
+
+@keyframes bgTrayPulse {
+  50% { box-shadow: inset 0 0 0 2px rgba(244, 207, 106, 1), 0 0 14px rgba(244, 207, 106, 0.45); }
+}
+
+/* ---------- ابزارها ---------- */
+.bg-tools {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  padding: 0 2px;
+}
+
+.bg-btn {
+  flex: 1;
+  min-width: 0;
+  border-radius: 12px;
+  border: 1px solid var(--border, rgba(212, 175, 55, 0.22));
+  background: rgba(24, 24, 36, 0.9);
+  color: var(--text, #f8f0d8);
+  font: inherit;
+  font-size: 0.82rem;
+  padding: 9px 6px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.bg-btn:active {
+  background: rgba(40, 40, 56, 0.95);
+}
+
+.bg-btn[disabled] {
+  opacity: 0.42;
+  cursor: default;
+}
+
+.bg-btn.is-primary {
+  flex: 1.4;
+  background: linear-gradient(180deg, #f4cf6a, #c8a02e);
+  border-color: rgba(255, 240, 190, 0.6);
+  color: #1b1205;
+  font-weight: 700;
+}
+
+.bg-btn.is-primary.is-wait {
+  animation: bgGlow 1.6s ease-in-out infinite;
+}
+
+@keyframes bgGlow {
+  50% { box-shadow: 0 0 16px rgba(244, 207, 106, 0.55); }
+}
+
+.bg-msg {
+  min-height: 17px;
+  margin: 0;
+  text-align: center;
+  font-size: 0.72rem;
+  color: var(--muted, #9c9078);
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+
+.bg-msg.is-on {
+  opacity: 1;
+  color: var(--accent, #f4cf6a);
+}
+
+/* ---------- پایان بازی ---------- */
+.bg-over {
+  position: fixed;
+  inset: 0;
+  z-index: 130;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(5, 4, 3, 0.72);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+}
+
+.bg-over[hidden] {
+  display: none;
+}
+
+.bg-over-card {
+  width: min(320px, 92vw);
+  text-align: center;
+  padding: 22px 18px;
+  border-radius: 20px;
+  background: linear-gradient(180deg, #181824, #0c0c14);
+  border: 1px solid rgba(212, 175, 55, 0.4);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.6);
+}
+
+.bg-over-card h3 {
+  margin: 0 0 6px;
+  font-size: 1.25rem;
+  color: var(--accent, #f4cf6a);
+}
+
+.bg-over-card p {
+  margin: 0 0 16px;
+  font-size: 0.86rem;
+  color: var(--muted, #9c9078);
+}
+
+.bg-over-card .bg-btn {
+  width: 100%;
+  flex: none;
+}
+
+/* ---------- گوشیِ افقی: پنل کنترل کنارِ تخته ---------- */
+@media (orientation: landscape) and (max-height: 560px) {
+  #board.page.active {
+    padding: 4px 6px calc(var(--nav-h, 58px) + var(--safe-b, 0px) + 4px);
+  }
+  .bg-app {
+    display: grid;
+    grid-template-columns: 150px minmax(0, 1fr);
+    grid-template-rows: auto auto minmax(0, 1fr) auto;
+    grid-template-areas:
+      "top arena"
+      "hud arena"
+      "tools arena"
+      "msg arena";
+    gap: 6px;
+  }
+  .bg-top {
+    grid-area: top;
+  }
+  .bg-title {
+    display: none;
+  }
+  .bg-hud {
+    grid-area: hud;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 5px;
+    padding: 5px 7px;
+  }
+  .bg-seat-foe,
+  .bg-seat-you {
+    justify-content: flex-start;
+    text-align: start;
+  }
+  .bg-seat-you {
+    flex-direction: row-reverse;
+  }
+  .bg-mid {
+    flex-direction: row;
+    justify-content: center;
+    gap: 8px;
+  }
+  .bg-arena {
+    grid-area: arena;
+  }
+  .bg-tools {
+    grid-area: tools;
+    flex-wrap: wrap;
+  }
+  .bg-btn {
+    flex: 1 1 42%;
+  }
+  .bg-msg {
+    grid-area: msg;
+  }
+  .bg-turn {
+    white-space: normal;
+    text-align: center;
+    font-size: 0.62rem;
+    line-height: 1.2;
+  }
+}
+
+/* در عرض‌های بزرگ نوار پایین پنهان است، پس جای آن را نمی‌گیریم */
+@media (min-width: 768px) {
+  #board.page.active {
+    padding-bottom: 8px;
+  }
+}
+
+/* ---------- گوشی‌های کوتاه ---------- */
+@media (max-height: 540px) {
+  .bg-hud {
+    padding: 3px 6px;
+  }
+  .bg-seat-text small {
+    display: none;
+  }
+  .bg-die {
+    width: 25px;
+    height: 25px;
+    padding: 4px;
+  }
+  .bg-btn {
+    padding: 6px 5px;
+    font-size: 0.76rem;
+  }
+  .bg-msg {
+    min-height: 14px;
+    font-size: 0.68rem;
+  }
+}
