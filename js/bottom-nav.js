@@ -1,3 +1,153 @@
+/* تب «بازی» (تخته‌نرد) — تب، بخش و بارگذاری تنبل موتور بازی.
+   این بخش عمداً اینجاست تا صفحه‌ی اصلی (index.html) دست‌نخورده بماند و
+   فایل‌های بازی فقط وقتی لازم شد دانلود شوند. */
+(function () {
+  if (document.getElementById("narde")) return;
+
+  var SECTION =
+    '<div class="nb-app" id="nbApp">' +
+      '<div class="nb-top">' +
+        '<button type="button" id="nbClose" class="nb-icon" aria-label="بستن تخته">✕</button>' +
+        '<div id="nbTurn" class="nb-turn">نوبت تو</div>' +
+        '<div class="nb-seg" id="nbModes" role="group" aria-label="حالت بازی">' +
+          '<button type="button" data-mode="hotseat" class="is-on">دونفره</button>' +
+          '<button type="button" data-mode="cpu">با کامپیوتر</button>' +
+        '</div>' +
+        '<div class="nb-seg" id="nbRules" role="group" aria-label="قواعد بازی">' +
+          '<button type="button" data-rules="iranian" class="is-on">ایرانی</button>' +
+          '<button type="button" data-rules="standard">استاندارد</button>' +
+        '</div>' +
+      '</div>' +
+      '<div class="nb-hint">برای تجربهٔ بهتر، گوشی را افقی بگیرید.</div>' +
+      '<div class="nb-arena" id="nbArena">' +
+        '<div class="nb-board" id="nbBoard">' +
+          '<div class="nb-field" id="nbField"></div>' +
+          '<div class="nb-bar" id="nbBar">' +
+            '<button type="button" class="nb-bar-slot" data-side="1" aria-label="بار سیاه"></button>' +
+            '<button type="button" class="nb-bar-slot" data-side="0" aria-label="بار سفید"></button>' +
+          '</div>' +
+          '<div class="nb-tray" id="nbTray">' +
+            '<button type="button" class="nb-tray-half is-top" data-side="1" aria-label="مهره‌های بیرون‌رفتهٔ سیاه"></button>' +
+            '<button type="button" class="nb-tray-half is-bot" data-side="0" aria-label="مهره‌های بیرون‌رفتهٔ سفید"></button>' +
+          '</div>' +
+          '<div class="nb-msg" id="nbMsg" role="status" aria-live="polite"></div>' +
+          '<div class="nb-over" id="nbOver" hidden>' +
+            '<div class="nb-over-title" id="nbOverTitle"></div>' +
+            '<div class="nb-over-text" id="nbOverText"></div>' +
+            '<button type="button" id="nbOverNew" class="nb-btn is-primary">بازی تازه</button>' +
+          '</div>' +
+        '</div>' +
+      '</div>' +
+      '<div class="nb-foot">' +
+        '<div class="nb-dice" id="nbDice" aria-live="polite"></div>' +
+        '<div class="nb-actions">' +
+          '<button type="button" id="nbUndo" class="nb-btn">↶ برگشت</button>' +
+          '<button type="button" id="nbRoll" class="nb-btn is-primary">🎲 تاس</button>' +
+          '<button type="button" id="nbNew" class="nb-btn">بازی تازه</button>' +
+        '</div>' +
+        '<div class="nb-meta" id="nbMeta"></div>' +
+      '</div>' +
+    '</div>';
+
+  var TAB_ICON =
+    '<svg class="tab-rank-icon" viewBox="0 0 36 36" aria-hidden="true">' +
+      '<rect x="3" y="7" width="30" height="22" rx="4" fill="none" stroke="currentColor" stroke-width="2.4"/>' +
+      '<path d="M18 7v22" stroke="currentColor" stroke-width="2.4"/>' +
+      '<path d="M9 11h6l-6 6h6" fill="none" stroke="currentColor" stroke-width="2"/>' +
+      '<circle cx="25" cy="21" r="3.1" fill="currentColor"/>' +
+      '<circle cx="25" cy="27" r="3.1" fill="currentColor"/>' +
+    '</svg>';
+
+  function el(tag, cls, html) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (html != null) n.innerHTML = html;
+    return n;
+  }
+
+  /* استایل */
+  if (!document.querySelector('link[href^="css/narde.css"]')) {
+    var css = el("link");
+    css.rel = "stylesheet";
+    css.href = "css/narde.css?v=1";
+    document.head.appendChild(css);
+  }
+
+  /* بخش بازی، پیش از تب «جدول» */
+  var section = el("section", "page", SECTION);
+  section.id = "narde";
+  section.setAttribute("role", "tabpanel");
+  section.setAttribute("aria-labelledby", "tab-narde");
+  section.tabIndex = 0;
+  var ranking = document.getElementById("ranking");
+  if (ranking && ranking.parentNode) ranking.parentNode.insertBefore(section, ranking);
+  else (document.querySelector("main.app") || document.body).appendChild(section);
+
+  /* تب بالا */
+  var tab = el("button", "tab", TAB_ICON + " بازی");
+  tab.id = "tab-narde";
+  tab.type = "button";
+  tab.setAttribute("data-page", "narde");
+  tab.setAttribute("role", "tab");
+  tab.setAttribute("aria-selected", "false");
+  tab.setAttribute("aria-controls", "narde");
+
+  /* آیتم نوار پایین */
+  var nav = document.getElementById("bottomNav");
+  var navItem = el("button", "nav-item", '<span class="nav-icon" aria-hidden="true">' + TAB_ICON + "</span><span>بازی</span>");
+  navItem.type = "button";
+  navItem.setAttribute("data-page", "narde");
+  navItem.setAttribute("role", "tab");
+  navItem.setAttribute("aria-selected", "false");
+  navItem.setAttribute("aria-label", "بازی");
+
+  var topTabs = document.querySelector(".tabs");
+  if (topTabs) {
+    var rankTab = topTabs.querySelector('.tab[data-page="ranking"]');
+    if (rankTab) topTabs.insertBefore(tab, rankTab);
+    else topTabs.appendChild(tab);
+  }
+  if (nav) {
+    var rankItem = nav.querySelector('.nav-item[data-page="ranking"]');
+    if (rankItem) nav.insertBefore(navItem, rankItem);
+    else nav.appendChild(navItem);
+  }
+
+  /* بارگذاری تنبل موتور و تخته، فقط بار اول */
+  var loading = false;
+  var loaded = false;
+  function loadNarde() {
+    if (loading || loaded) return;
+    loading = true;
+    var files = ["js/narde-core.js", "js/narde-board.js"];
+    (function next(i) {
+      if (i >= files.length) {
+        loaded = true;
+        loading = false;
+        if (window.Narde && window.Narde.onShow && section.classList.contains("active")) window.Narde.onShow();
+        return;
+      }
+      var s = el("script");
+      s.src = files[i];
+      s.onload = function () { next(i + 1); };
+      s.onerror = function () { loading = false; };
+      document.body.appendChild(s);
+    })(0);
+  }
+
+  tab.onclick = function () {
+    [].forEach.call(document.querySelectorAll(".tab"), function (x) {
+      var on = x === tab;
+      x.classList.toggle("active", on);
+      x.setAttribute("aria-selected", on ? "true" : "false");
+    });
+    var gear = document.getElementById("settingsGear");
+    if (gear) gear.classList.remove("active");
+    if (typeof window.gotoPage === "function") window.gotoPage("narde");
+    loadNarde();
+  };
+})();
+
 /* هم‌گام‌سازی ناوبری پایین با تب‌های بالا
    کلیک روی آیتم پایین == کلیک برنامه‌ای روی همان تب بالا؛
    پس gotoPage / renderPage / aria-selected دست‌نخورده کار می‌کنند. */
