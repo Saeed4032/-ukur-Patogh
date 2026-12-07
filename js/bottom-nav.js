@@ -148,6 +148,121 @@
   };
 })();
 
+/* چرخش خودکار صفحه به افقی وقتی تب «بازی» باز می‌شود.
+   قفل چرخش در مرورگرهای موبایل فقط داخل تمام‌صفحه (یا اپ نصب‌شده) کار می‌کند،
+   پس همان را درخواست می‌کنیم؛ اگر مرورگر پشتیبانی نکند (مثل سافاری آیفون)
+   بی‌صدا رد می‌شود و دکمهٔ «↔» در نوار بالا همان کار را دستی می‌کند. */
+(function () {
+  var full = null;
+
+  function isPortrait() {
+    return window.innerHeight > window.innerWidth;
+  }
+  function inFullscreen() {
+    return !!(document.fullscreenElement || document.webkitFullscreenElement);
+  }
+  function lockLandscape() {
+    try {
+      var o = screen.orientation || screen.mozOrientation || screen.msOrientation;
+      if (o && typeof o.lock === "function") {
+        var p = o.lock("landscape");
+        if (p && p.catch) p.catch(function () {});
+        return true;
+      }
+    } catch (e) {}
+    return false;
+  }
+  function unlock() {
+    try {
+      if (screen.orientation && typeof screen.orientation.unlock === "function") screen.orientation.unlock();
+      else if (screen.unlockOrientation) screen.unlockOrientation();
+    } catch (e) {}
+  }
+  function goFull() {
+    if (inFullscreen()) return;
+    var d = document.documentElement;
+    var fn = d.requestFullscreen || d.webkitRequestFullscreen;
+    if (!fn) return;
+    try {
+      var p = fn.call(d);
+      if (p && p.then) p.then(function () { lockLandscape(); }, function () {});
+      else lockLandscape();
+    } catch (e) {}
+  }
+  function leaveFull() {
+    if (!inFullscreen()) return;
+    var fn = document.exitFullscreen || document.webkitExitFullscreen;
+    try {
+      if (fn) {
+        var p = fn.call(document);
+        if (p && p.catch) p.catch(function () {});
+      }
+    } catch (e) {}
+  }
+
+  function onFs() {
+    if (full) full.setAttribute("aria-pressed", inFullscreen() ? "true" : "false");
+    if (!inFullscreen()) unlock();
+    if (window.Narde && window.Narde.onShow) window.Narde.onShow();
+  }
+
+  function arm() {
+    var sec = document.getElementById("narde");
+    var top = sec && sec.querySelector(".nb-top");
+    if (!top) return;
+    full = document.getElementById("nbFull");
+    if (!full) {
+      full = document.createElement("button");
+      full.type = "button";
+      full.id = "nbFull";
+      full.className = "nb-icon";
+      full.setAttribute("aria-label", "تمام‌صفحهٔ افقی");
+      full.textContent = "\u2194";
+      var close = document.getElementById("nbClose");
+      if (close && close.parentNode === top) top.insertBefore(full, close);
+      else top.appendChild(full);
+    }
+    full.addEventListener("click", function () {
+      if (inFullscreen()) {
+        unlock();
+        leaveFull();
+      } else {
+        lockLandscape();
+        goFull();
+      }
+    });
+    document.addEventListener("fullscreenchange", onFs);
+    document.addEventListener("webkitfullscreenchange", onFs);
+
+    var tries = 0;
+    var t = setInterval(function () {
+      if (++tries > 300) { clearInterval(t); return; }
+      var N = window.Narde;
+      if (!N || !N.enterPlay) return;
+      clearInterval(t);
+      if (N.__rot) return;
+      var enter = N.enterPlay;
+      var leave = N.leavePlay;
+      N.enterPlay = function () {
+        enter.apply(N, arguments);
+        if (inFullscreen()) lockLandscape();
+        else {
+          lockLandscape();
+          if (isPortrait()) goFull();
+        }
+      };
+      N.leavePlay = function () {
+        leave.apply(N, arguments);
+        unlock();
+        leaveFull();
+      };
+      N.__rot = true;
+    }, 120);
+  }
+
+  if (document.getElementById("narde")) arm();
+})();
+
 /* هم‌گام‌سازی ناوبری پایین با تب‌های بالا
    کلیک روی آیتم پایین == کلیک برنامه‌ای روی همان تب بالا؛
    پس gotoPage / renderPage / aria-selected دست‌نخورده کار می‌کنند. */
