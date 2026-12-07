@@ -1,0 +1,633 @@
+/* پاتوق — صفحهٔ بازی تخته‌نرد: چیدمان، لمس و نوبت‌ها.
+   قواعد در js/narde-core.js است؛ این فایل هیچ قانونی از خودش ندارد. */
+(function () {
+  "use strict";
+
+  var N = window.NardeCore;
+  if (!N) return;
+
+  var FA = "۰۱۲۳۴۵۶۷۸۹";
+  function fa(n) {
+    return String(n).replace(/\d/g, function (d) { return FA[+d]; });
+  }
+  function $(id) { return document.getElementById(id); }
+
+  var PIPS = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] };
+  var KEY = "patogh.narde.cfg";
+  var el = {};
+  var S = null;
+  var C = null;
+
+  /* ---------- تنظیمات ذخیره‌شده ---------- */
+  function readCfg() {
+    try {
+      var o = JSON.parse(localStorage.getItem(KEY) || "{}");
+      return {
+        mode: o.mode === "cpu" ? "cpu" : "hotseat",
+        rules: o.rules === "standard" ? "standard" : "iranian"
+      };
+    } catch (e) {
+      return { mode: "hotseat", rules: "iranian" };
+    }
+  }
+  function saveCfg() {
+    try {
+      localStorage.setItem(KEY, JSON.stringify({ mode: S.mode, rules: S.rules }));
+    } catch (e) {}
+  }
+
+  /* ---------- چیدمان تخته ----------
+     ردیف بالا: ۱۳..۱۸ (چپِ بار) و ۱۹..۲۴ (راستِ بار)
+     ردیف پایین: ۱۲..۷ (چپِ بار) و ۶..۱ (راستِ بار)
+     هر دو بازیکن سمت راست بیرون می‌برند. */
+  function geo() {
+    var out = {};
+    var W = 6.9;
+    var i;
+    for (i = 13; i <= 18; i++) out[i] = { left: 0.8 + (i - 13) * W, top: true };
+    for (i = 7; i <= 12; i++) out[i] = { left: 0.8 + (12 - i) * W, top: false };
+    for (i = 19; i <= 24; i++) out[i] = { left: 51.5 + (i - 19) * W, top: true };
+    for (i = 1; i <= 6; i++) out[i] = { left: 51.5 + (6 - i) * W, top: false };
+    return out;
+  }
+
+  /* ---------- ساخت اسکلت ---------- */
+  function build() {
+    if (el.__built) return true;
+    el.page = $("narde");
+    if (!el.page) return false;
+    el.__built = true;
+
+    el.app = $("nbApp");
+    el.arena = $("nbArena");
+    el.board = $("nbBoard");
+    el.field = $("nbField");
+    el.bar = $("nbBar");
+    el.tray = $("nbTray");
+    el.dice = $("nbDice");
+    el.turn = $("nbTurn");
+    el.msg = $("nbMsg");
+    el.meta = $("nbMeta");
+    el.over = $("nbOver");
+    el.overTitle = $("nbOverTitle");
+    el.overText = $("nbOverText");
+    el.roll = $("nbRoll");
+    el.undo = $("nbUndo");
+    el.newBtn = $("nbNew");
+    el.close = $("nbClose");
+    el.modes = $("nbModes");
+    el.rules = $("nbRules");
+
+    var G = geo();
+    var i, p, node, stack;
+    for (i = 1; i <= 24; i++) {
+      p = document.createElement("button");
+      p.type = "button";
+      p.className = "nb-pt " + (G[i].top ? "is-top" : "is-bot") + (i % 2 ? " tone-a" : " tone-b");
+      p.setAttribute("data-pt", String(i));
+      p.style.left = G[i].left + "%";
+      p.innerHTML =
+        '<span class="nb-tri" aria-hidden="true"></span>' +
+        '<span class="nb-stack" aria-hidden="true"></span>' +
+        '<span class="nb-num" aria-hidden="true">' + fa(i) + "</span>";
+      p.addEventListener("click", onPoint);
+      el.field.appendChild(p);
+    }
+
+    if (el.bar) {
+      el.bar.querySelectorAll(".nb-bar-slot").forEach(function (b) {
+        b.innerHTML = '<span class="nb-stack" aria-hidden="true"></span>';
+        b.addEventListener("click", onBar);
+      });
+    }
+    if (el.tray) {
+      el.tray.querySelectorAll(".nb-tray-half").forEach(function (b) {
+        b.addEventListener("click", onTray);
+      });
+    }
+    if (el.roll) el.roll.addEventListener("click", roll);
+    if (el.undo) el.undo.addEventListener("click", undo);
+    if (el.newBtn) el.newBtn.addEventListener("click", function () { newGame(); });
+    if ($("nbOverNew")) $("nbOverNew").addEventListener("click", function () { newGame(); });
+    if (el.close) el.close.addEventListener("click", function () { close(); });
+
+    if (el.modes) {
+      el.modes.querySelectorAll("button").forEach(function (b) {
+        b.addEventListener("click", function () {
+          var m = b.getAttribute("data-mode");
+          if (S && S.mode === m) return;
+          newGame({ mode: m });
+        });
+      });
+    }
+    if (el.rules) {
+      el.rules.querySelectorAll("button").forEach(function (b) {
+        b.addEventListener("click", function () {
+          var r = b.getAttribute("data-rules");
+          if (S && S.rules === r) return;
+          newGame({ rules: r });
+        });
+      });
+    }
+
+    window.addEventListener("resize", function () {
+      clearTimeout(el.__fitT);
+      el.__fitT = setTimeout(fit, 80);
+    });
+    window.addEventListener("orientationchange", function () {
+      setTimeout(fit, 260);
+    });
+
+    fit();
+    return true;
+  }
+
+  /* ---------- بازی تازه ---------- */
+  function newGame(opts) {
+    if (!build()) return;
+    var cfg = readCfg();
+    var mode = (opts && opts.mode) || cfg.mode;
+    var rules = (opts && opts.rules) || cfg.rules;
+
+    clearTimers();
+    C = N.create(rules);
+    S = {
+      state: C.start(),
+      dice: [],
+      remaining: [],
+      mode: mode,
+      rules: rules,
+      sel: null,
+      legal: [],
+      history: [],
+      busy: false,
+      over: false,
+      timers: []
+    };
+    saveCfg();
+    hideOver();
+    msg(mode === "cpu" ? "بازی تازه — تو سفیدی. تاس بریز." : "بازی دونفره — هر کس به نوبت تاس می‌ریزد.");
+    render();
+    fit();
+  }
+
+  function later(fn, ms) {
+    if (!S) return;
+    var id = setTimeout(function () {
+      var k = S.timers.indexOf(id);
+      if (k >= 0) S.timers.splice(k, 1);
+      if (S) fn();
+    }, ms);
+    S.timers.push(id);
+  }
+  function clearTimers() {
+    if (!S) return;
+    S.timers.forEach(function (id) { clearTimeout(id); });
+    S.timers = [];
+  }
+
+  function msg(text) {
+    if (!el.msg) return;
+    el.msg.textContent = text || "";
+    el.msg.classList.toggle("is-on", !!text);
+  }
+
+  /* ---------- نوبت ---------- */
+  function isHuman() {
+    return !!S && (S.mode === "hotseat" || S.state.turn === 0);
+  }
+  function canPlay() {
+    return !!S && !S.over && !S.busy && isHuman();
+  }
+
+  function historyPush() {
+    if (!S) return;
+    S.history.push({ state: C.clone(S.state), dice: S.dice.slice(), remaining: S.remaining.slice() });
+    if (S.history.length > 60) S.history.shift();
+  }
+
+  /* ---------- تاس ---------- */
+  function roll() {
+    if (!canPlay() || S.remaining.length) return;
+    historyPush();
+    var d = C.rollDice();
+    S.dice = d;
+    S.remaining = C.expand(d);
+    S.sel = null;
+    S.legal = C.legalMoves(S.state, S.remaining);
+    if (!S.legal.length) {
+      msg("تاس " + fa(d[0]) + " و " + fa(d[1]) + " — حرکتی نیست، نوبت رد می‌شود.");
+      render();
+      later(endTurn, 950);
+      return;
+    }
+    msg("");
+    render();
+  }
+
+  /* ---------- حرکت ---------- */
+  function findMove(from, to) {
+    for (var i = 0; i < S.legal.length; i++) {
+      var m = S.legal[i];
+      if (m.from === from && m.to === to) return m;
+    }
+    return null;
+  }
+  function movesFrom(from) {
+    var out = [];
+    for (var i = 0; i < S.legal.length; i++) if (S.legal[i].from === from) out.push(S.legal[i]);
+    return out;
+  }
+  function dropOne(arr, v) {
+    var out = arr.slice();
+    for (var i = 0; i < out.length; i++) {
+      if (out[i] === v) { out.splice(i, 1); break; }
+    }
+    return out;
+  }
+
+  function play(mv) {
+    historyPush();
+    S.state = C.apply(S.state, mv);
+    S.remaining = dropOne(S.remaining, mv.die);
+    S.sel = null;
+
+    var res = C.result(S.state);
+    if (res) { render(); finish(res); return; }
+
+    S.legal = S.remaining.length ? C.legalMoves(S.state, S.remaining) : [];
+    if (!S.remaining.length) {
+      msg("");
+      render();
+      later(endTurn, 380);
+      return;
+    }
+    if (!S.legal.length) {
+      msg("ادامهٔ تاس ممکن نیست.");
+      render();
+      later(endTurn, 800);
+      return;
+    }
+    msg(mv.to === 0 ? "مهره بیرون رفت." : "");
+    render();
+  }
+
+  function endTurn() {
+    if (!S || S.over) return;
+    S.remaining = [];
+    S.dice = [];
+    S.sel = null;
+    S.legal = [];
+    S.history = [];
+    S.state = C.endTurn(S.state);
+    render();
+    if (S.mode === "cpu" && S.state.turn === 1) later(cpuTurn, 450);
+  }
+
+  /* ---------- کامپیوتر ---------- */
+  function cpuTurn() {
+    if (!S || S.over) return;
+    S.busy = true;
+    var d = C.rollDice();
+    S.dice = d;
+    S.remaining = C.expand(d);
+    S.sel = null;
+    S.legal = [];
+    render();
+
+    var pick = C.best(S.state, S.remaining, 1);
+    var moves = pick.moves.slice();
+    var k = 0;
+
+    if (!moves.length) {
+      S.busy = false;
+      msg("کامپیوتر حرکتی نداشت.");
+      render();
+      later(endTurn, 850);
+      return;
+    }
+
+    (function step() {
+      if (!S || S.over) return;
+      if (k >= moves.length) {
+        S.busy = false;
+        render();
+        later(endTurn, 340);
+        return;
+      }
+      var mv = moves[k++];
+      S.state = C.apply(S.state, mv);
+      S.remaining = dropOne(S.remaining, mv.die);
+
+      var res = C.result(S.state);
+      if (res) { S.busy = false; render(); finish(res); return; }
+
+      render();
+      later(step, 340);
+    })();
+  }
+
+  /* ---------- برگشت ---------- */
+  function undo() {
+    if (!S || S.busy || S.over || !S.history.length || !isHuman()) return;
+    var h = S.history.pop();
+    S.state = h.state;
+    S.dice = h.dice;
+    S.remaining = h.remaining;
+    S.sel = null;
+    S.legal = S.remaining.length ? C.legalMoves(S.state, S.remaining) : [];
+    render();
+    msg("حرکت برگشت خورد.");
+  }
+
+  /* ---------- پایان ---------- */
+  function finish(res) {
+    S.over = true;
+    S.busy = false;
+    S.legal = [];
+    clearTimers();
+
+    var w = res.winner;
+    var kindText = res.kind === 3 ? "مارس سیاه — ۳ برابر" : res.kind === 2 ? "مارس — ۲ برابر" : "برد ساده — ۱ برابر";
+    var title;
+    if (S.mode === "cpu") title = w === 0 ? "بردی! 🎉" : "کامپیوتر برد";
+    else title = (w === 0 ? "سفید" : "سیاه") + " برد! 🎉";
+
+    if (el.overTitle) el.overTitle.textContent = title;
+    if (el.overText) el.overText.textContent = kindText;
+    if (el.over) el.over.hidden = false;
+    render();
+  }
+  function hideOver() {
+    if (el.over) el.over.hidden = true;
+  }
+
+  function close() {
+    clearTimers();
+    if (typeof window.gotoPage === "function") window.gotoPage("register");
+  }
+
+  /* ---------- رسم ---------- */
+  function manEl(player) {
+    var d = document.createElement("span");
+    d.className = "nb-man p" + player;
+    return d;
+  }
+
+  function renderPoint(i, targets, hits, movable) {
+    var node = el.field.querySelector('[data-pt="' + i + '"]');
+    if (!node) return;
+    var b = S.state.pts[i];
+    var stack = node.querySelector(".nb-stack");
+    var shown = b ? Math.min(b.n, 5) : 0;
+    var key = b ? b.o + ":" + b.n : "";
+    if (node.__k !== key) {
+      node.__k = key;
+      stack.innerHTML = "";
+      for (var k = 0; k < shown; k++) stack.appendChild(manEl(b.o));
+    }
+    var cnt = node.querySelector(".nb-count");
+    if (b && b.n > 5) {
+      if (!cnt) {
+        cnt = document.createElement("span");
+        cnt.className = "nb-count";
+        node.appendChild(cnt);
+      }
+      cnt.textContent = fa(b.n);
+    } else if (cnt) {
+      cnt.parentNode.removeChild(cnt);
+    }
+    var sel = !!(S.sel && S.sel.from === i);
+    node.classList.toggle("is-sel", sel);
+    node.classList.toggle("is-target", !!targets[i]);
+    node.classList.toggle("is-movable", !sel && !!movable[i]);
+    node.setAttribute("aria-label", "خانهٔ " + fa(i) + (b ? "، " + fa(b.n) + " مهره" : "، خالی"));
+  }
+
+  function renderBar(targets, movable) {
+    if (!el.bar) return;
+    [1, 0].forEach(function (p) {
+      var box = el.bar.querySelector('[data-side="' + p + '"]');
+      if (!box) return;
+      var stack = box.querySelector(".nb-stack");
+      var n = S.state.bar[p];
+      if (box.__n !== n) {
+        box.__n = n;
+        stack.innerHTML = "";
+        for (var k = 0; k < Math.min(n, 5); k++) stack.appendChild(manEl(p));
+      }
+      var cnt = box.querySelector(".nb-count");
+      if (n > 5) {
+        if (!cnt) {
+          cnt = document.createElement("span");
+          cnt.className = "nb-count";
+          box.appendChild(cnt);
+        }
+        cnt.textContent = fa(n);
+      } else if (cnt) cnt.parentNode.removeChild(cnt);
+
+      var isTurn = S.state.turn === p;
+      box.classList.toggle("is-sel", !!(S.sel && S.sel.from === 0 && isTurn));
+      box.classList.toggle("is-target", !!(targets[0] && isTurn && n > 0));
+      box.classList.toggle("is-movable", !!(movable[0] && isTurn && n > 0));
+    });
+  }
+
+  function renderTray(targets) {
+    if (!el.tray) return;
+    [1, 0].forEach(function (p) {
+      var box = el.tray.querySelector('[data-side="' + p + '"]');
+      if (!box) return;
+      var n = S.state.off[p];
+      var key = n + ":" + S.state.turn;
+      if (box.__k !== key) {
+        box.__k = key;
+        box.innerHTML = "";
+        var show = Math.min(n, 4);
+        for (var k = 0; k < show; k++) box.appendChild(manEl(p));
+        if (n) {
+          var c = document.createElement("span");
+          c.className = "nb-tray-count";
+          c.textContent = fa(n);
+          box.appendChild(c);
+        }
+      }
+      box.classList.toggle("is-target", !!(targets[0] && S.state.turn === p));
+    });
+  }
+
+  function dieEl(v, used) {
+    var d = document.createElement("div");
+    d.className = "nb-die" + (used ? " is-used" : "");
+    d.setAttribute("aria-label", "تاس " + fa(v));
+    var spots = PIPS[v] || [];
+    for (var i = 0; i < 9; i++) {
+      var s = document.createElement("i");
+      if (spots.indexOf(i) >= 0) s.className = "on";
+      d.appendChild(s);
+    }
+    return d;
+  }
+
+  function dieUsedCount(v) {
+    var a = 0, b = 0;
+    S.dice.forEach(function (x) { if (x === v) a++; });
+    S.remaining.forEach(function (x) { if (x === v) b++; });
+    return a - b;
+  }
+
+  function renderDice() {
+    if (!el.dice) return;
+    el.dice.innerHTML = "";
+    if (!S.dice.length) {
+      var e1 = document.createElement("div");
+      e1.className = "nb-die is-empty";
+      el.dice.appendChild(e1);
+      el.dice.appendChild(e1.cloneNode(true));
+      return;
+    }
+    if (S.dice[0] === S.dice[1]) {
+      el.dice.appendChild(dieEl(S.dice[0], false));
+      var x = document.createElement("span");
+      x.className = "nb-x";
+      x.textContent = "×" + fa(S.remaining.length || 0);
+      el.dice.appendChild(x);
+      return;
+    }
+    var seen = {};
+    S.dice.forEach(function (v) {
+      var used = dieUsedCount(v);
+      seen[v] = (seen[v] || 0) + 1;
+      el.dice.appendChild(dieEl(v, seen[v] <= used));
+    });
+  }
+
+  function render() {
+    if (!S) return;
+    var targets = {}, hits = {}, movable = {};
+    var selFrom = S.sel ? S.sel.from : null;
+    var i;
+    for (i = 0; i < S.legal.length; i++) {
+      var m = S.legal[i];
+      movable[m.from] = true;
+      if (selFrom !== null && m.from === selFrom) {
+        targets[m.to] = true;
+        if (m.hit) hits[m.to] = true;
+      }
+    }
+    for (i = 1; i <= 24; i++) renderPoint(i, targets, hits, movable);
+    renderBar(targets, movable);
+    renderTray(targets);
+    renderDice();
+
+    if (el.turn) {
+      var t;
+      if (S.over) t = "پایان بازی";
+      else if (S.busy || (S.mode === "cpu" && S.state.turn === 1)) t = "کامپیوتر…";
+      else if (S.mode === "hotseat") t = "نوبت " + (S.state.turn === 0 ? "سفید" : "سیاه");
+      else t = "نوبت تو";
+      el.turn.textContent = t;
+    }
+    if (el.meta) {
+      el.meta.textContent = "سفید " + fa(C.pipCount(S.state, 0)) + " · سیاه " + fa(C.pipCount(S.state, 1));
+    }
+    if (el.roll) el.roll.disabled = !canPlay() || !!S.remaining.length;
+    if (el.undo) el.undo.disabled = !!S.busy || S.over || !S.history.length || !isHuman();
+    if (el.modes) {
+      el.modes.querySelectorAll("button").forEach(function (b) {
+        b.classList.toggle("is-on", b.getAttribute("data-mode") === S.mode);
+      });
+    }
+    if (el.rules) {
+      el.rules.querySelectorAll("button").forEach(function (b) {
+        b.classList.toggle("is-on", b.getAttribute("data-rules") === S.rules);
+      });
+    }
+  }
+
+  /* ---------- لمس ---------- */
+  function onPoint() {
+    if (!canPlay()) return;
+    var pt = +this.getAttribute("data-pt");
+    if (!S.remaining.length) { msg("اول تاس بریز."); return; }
+    if (S.state.bar[S.state.turn] > 0) { msg("اول مهرهٔ روی بار را وارد کن."); return; }
+
+    if (S.sel) {
+      var mv = findMove(S.sel.from, pt);
+      if (mv) { play(mv); return; }
+      if (S.sel.from === pt) { S.sel = null; render(); return; }
+    }
+    if (movesFrom(pt).length) {
+      S.sel = { from: pt };
+      msg("");
+      render();
+    } else {
+      msg("این مهره راهی ندارد.");
+    }
+  }
+
+  function onBar() {
+    if (!canPlay()) return;
+    if (!S.remaining.length) { msg("اول تاس بریز."); return; }
+    var p = S.state.turn;
+    if (S.state.bar[p] > 0 && movesFrom(0).length) {
+      S.sel = { from: 0 };
+      msg("");
+      render();
+    } else if (S.state.bar[p] > 0) {
+      msg("مهرهٔ روی بار راهی ندارد.");
+    }
+  }
+
+  function onTray() {
+    if (!canPlay()) return;
+    var side = +this.getAttribute("data-side");
+    if (!S.sel || S.state.turn !== side) return;
+    var mv = findMove(S.sel.from, 0);
+    if (mv) play(mv);
+    else msg("این مهره را نمی‌شود بیرون برد.");
+  }
+
+  /* ---------- اندازه ---------- */
+  function fit() {
+    if (!el.arena || !el.board) return;
+    var W = el.arena.clientWidth;
+    var H = el.arena.clientHeight;
+    if (!W || !H) return;
+    var ratio = 1.5;
+    var w = Math.min(W, H * ratio);
+    var h = w / ratio;
+    if (h > H) { h = H; w = h * ratio; }
+    el.board.style.width = Math.round(w) + "px";
+    el.board.style.height = Math.round(h) + "px";
+  }
+
+  /* ---------- ورود/خروج از صفحه ---------- */
+  function onShow() {
+    if (!build()) return;
+    if (!S) newGame();
+    else render();
+    fit();
+    setTimeout(fit, 60);
+  }
+
+  function enterPlay() {
+    onShow();
+    setTimeout(fit, 120);
+  }
+
+  function leavePlay() {
+    clearTimers();
+    if (S) { S.busy = false; S.sel = null; }
+  }
+
+  window.Narde = { onShow: onShow, enterPlay: enterPlay, leavePlay: leavePlay };
+
+  function init() {
+    if (!build()) return;
+    if (el.page.classList.contains("active")) enterPlay();
+  }
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
+  else init();
+})();
