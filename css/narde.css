@@ -1,0 +1,471 @@
+/* پاتوق — صفحهٔ بازی تخته‌نرد (تمام‌صفحه، طراحی برای گوشی افقی)
+   فقط داخل #narde کار می‌کند و به استایل‌های قدیمی تب تخته دست نمی‌زند. */
+
+html.narde-on .hero,
+html.narde-on .tabs {
+  display: none !important;
+}
+
+#narde.page.active {
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+}
+
+#narde .nb-app {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  gap: 6px;
+  padding: max(6px, env(safe-area-inset-top)) 8px max(6px, env(safe-area-inset-bottom));
+  direction: rtl;
+  font-family: var(--font);
+  color: var(--text);
+  background:
+    radial-gradient(120% 90% at 50% -10%, #241a10 0%, #0b0806 55%, #060403 100%);
+}
+
+/* ---------- نوار بالا ---------- */
+#narde .nb-top {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+#narde .nb-icon {
+  width: 30px;
+  height: 30px;
+  flex-shrink: 0;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--card);
+  color: var(--text);
+  font-size: 0.9rem;
+  line-height: 1;
+  cursor: pointer;
+}
+#narde .nb-turn {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 0.78rem;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#narde .nb-seg {
+  display: flex;
+  gap: 2px;
+  flex-shrink: 0;
+  padding: 2px;
+  border: 1px solid var(--soft);
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.35);
+}
+#narde .nb-seg button {
+  border: 0;
+  border-radius: 999px;
+  padding: 4px 9px;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.66rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+#narde .nb-seg button.is-on {
+  color: var(--contrast);
+  background: linear-gradient(145deg, var(--primary), var(--dark));
+}
+
+/* ---------- زمین بازی ---------- */
+#narde .nb-arena {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+#narde .nb-board {
+  position: relative;
+  border-radius: 14px;
+  background:
+    linear-gradient(180deg, #2b1a11 0%, #1d110b 45%, #170d09 100%);
+  box-shadow:
+    0 0 0 1px rgba(212, 175, 55, 0.42),
+    0 0 0 5px rgba(20, 12, 8, 0.9),
+    0 18px 40px rgba(0, 0, 0, 0.6),
+    inset 0 0 70px rgba(0, 0, 0, 0.55);
+  overflow: hidden;
+  touch-action: manipulation;
+}
+
+/* خط وسط تخته */
+#narde .nb-board::before {
+  content: "";
+  position: absolute;
+  left: 43%;
+  width: 8.5%;
+  top: 0;
+  bottom: 0;
+  background: linear-gradient(90deg, rgba(0, 0, 0, 0.55), rgba(255, 255, 255, 0.05), rgba(0, 0, 0, 0.55));
+  border-inline: 1px solid rgba(212, 175, 55, 0.18);
+}
+
+/* ---------- خانه‌ها ---------- */
+#narde .nb-field {
+  position: absolute;
+  inset: 0;
+}
+#narde .nb-pt {
+  position: absolute;
+  width: 6.9%;
+  height: 50%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+#narde .nb-pt.is-top { top: 0; }
+#narde .nb-pt.is-bot { bottom: 0; }
+
+#narde .nb-tri {
+  position: absolute;
+  inset: 0 4% 0 4%;
+  opacity: 0.9;
+  transition: filter 0.15s ease, opacity 0.15s ease;
+}
+#narde .nb-pt.is-top .nb-tri {
+  clip-path: polygon(50% 100%, 3% 0, 97% 0);
+}
+#narde .nb-pt.is-bot .nb-tri {
+  clip-path: polygon(50% 0, 3% 100%, 97% 100%);
+}
+#narde .nb-pt.tone-a .nb-tri {
+  background: linear-gradient(180deg, #6d1f2b, #47131c);
+}
+#narde .nb-pt.is-bot.tone-a .nb-tri {
+  background: linear-gradient(0deg, #6d1f2b, #47131c);
+}
+#narde .nb-pt.tone-b .nb-tri {
+  background: linear-gradient(180deg, #e2ceA2, #b9a071);
+}
+#narde .nb-pt.is-bot.tone-b .nb-tri {
+  background: linear-gradient(0deg, #e2ceA2, #b9a071);
+}
+
+#narde .nb-pt.is-movable .nb-tri {
+  filter: brightness(1.25) saturate(1.1);
+}
+#narde .nb-pt.is-sel .nb-tri {
+  filter: brightness(1.55);
+}
+#narde .nb-pt.is-target .nb-tri {
+  filter: brightness(1.4);
+  opacity: 1;
+}
+#narde .nb-pt.is-target::after {
+  content: "";
+  position: absolute;
+  left: 22%;
+  right: 22%;
+  height: 10%;
+  border-radius: 999px;
+  background: var(--accent);
+  box-shadow: 0 0 10px rgba(244, 207, 106, 0.85);
+  opacity: 0.9;
+}
+#narde .nb-pt.is-top.is-target::after { bottom: 3%; }
+#narde .nb-pt.is-bot.is-target::after { top: 3%; }
+
+#narde .nb-num {
+  position: absolute;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-size: 0.5rem;
+  font-weight: 700;
+  color: rgba(0, 0, 0, 0.45);
+  pointer-events: none;
+}
+#narde .nb-pt.is-top .nb-num { bottom: 2%; }
+#narde .nb-pt.is-bot .nb-num { top: 2%; }
+
+/* ---------- مهره‌ها ---------- */
+#narde .nb-stack {
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  z-index: 2;
+  pointer-events: none;
+}
+#narde .nb-pt.is-top .nb-stack { top: 3%; }
+#narde .nb-pt.is-bot .nb-stack { bottom: 3%; flex-direction: column-reverse; }
+
+#narde .nb-man {
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+}
+#narde .nb-man.p0 {
+  background: radial-gradient(circle at 35% 28%, #fffaf0 0%, #e9d9b2 42%, #c4ad7d 72%, #8d7648 100%);
+  box-shadow: inset 0 -1px 2px rgba(0, 0, 0, 0.35), 0 1px 2px rgba(0, 0, 0, 0.5);
+}
+#narde .nb-man.p1 {
+  background: radial-gradient(circle at 35% 28%, #5b5a63 0%, #2b2a31 45%, #16151a 78%, #0a0a0d 100%);
+  box-shadow: inset 0 -1px 2px rgba(0, 0, 0, 0.8), 0 1px 2px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(212, 175, 55, 0.35);
+}
+#narde .nb-count {
+  position: absolute;
+  inset-inline-end: 2%;
+  z-index: 3;
+  font-size: 0.52rem;
+  font-weight: 700;
+  color: var(--accent);
+  text-shadow: 0 1px 2px #000;
+  pointer-events: none;
+}
+#narde .nb-pt.is-top .nb-count { bottom: 2%; }
+#narde .nb-pt.is-bot .nb-count { top: 2%; }
+
+/* ---------- بار ---------- */
+#narde .nb-bar {
+  position: absolute;
+  left: 43%;
+  width: 8.5%;
+  top: 0;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  z-index: 4;
+}
+#narde .nb-bar-slot {
+  flex: 1 1 50%;
+  position: relative;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+#narde .nb-bar-slot .nb-stack {
+  left: 10%;
+  right: 10%;
+}
+#narde .nb-bar-slot[data-side="1"] .nb-stack {
+  top: 4%;
+  bottom: auto;
+}
+#narde .nb-bar-slot[data-side="0"] .nb-stack {
+  bottom: 4%;
+  top: auto;
+  flex-direction: column-reverse;
+}
+#narde .nb-bar-slot.is-target {
+  background: rgba(212, 175, 55, 0.14);
+  box-shadow: inset 0 0 0 2px rgba(244, 207, 106, 0.55);
+}
+#narde .nb-bar-slot.is-sel {
+  background: rgba(212, 175, 55, 0.22);
+}
+#narde .nb-bar-slot.is-movable .nb-count {
+  color: var(--accent);
+}
+
+/* ---------- خروجی‌ها ---------- */
+#narde .nb-tray {
+  position: absolute;
+  right: 0;
+  width: 6.4%;
+  top: 0;
+  bottom: 0;
+  z-index: 4;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.45), rgba(0, 0, 0, 0.2));
+  border-inline-start: 1px solid rgba(212, 175, 55, 0.16);
+}
+#narde .nb-tray-half {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  padding: 4px 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+#narde .nb-tray-half.is-top { top: 0; flex-direction: column-reverse; }
+#narde .nb-tray-half.is-bot { bottom: 0; }
+#narde .nb-tray-half .nb-man {
+  width: 78%;
+  flex: 0 0 auto;
+}
+#narde .nb-tray-half.is-target {
+  background: rgba(212, 175, 55, 0.16);
+  box-shadow: inset 0 0 0 2px rgba(244, 207, 106, 0.6);
+}
+#narde .nb-tray-count {
+  font-size: 0.55rem;
+  font-weight: 700;
+  color: var(--accent);
+  text-shadow: 0 1px 2px #000;
+}
+
+/* ---------- پیام ---------- */
+#narde .nb-msg {
+  position: absolute;
+  left: 50%;
+  bottom: 6px;
+  transform: translate(-50%, 6px);
+  z-index: 6;
+  max-width: 80%;
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: rgba(8, 6, 4, 0.85);
+  color: var(--text);
+  font-size: 0.7rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  opacity: 0;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+  pointer-events: none;
+}
+#narde .nb-msg.is-on {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+/* ---------- نوار پایین ---------- */
+#narde .nb-foot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+  flex-wrap: nowrap;
+}
+#narde .nb-dice {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 66px;
+  flex-shrink: 0;
+}
+#narde .nb-die {
+  width: 26px;
+  height: 26px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(3, 1fr);
+  padding: 3px;
+  border-radius: 7px;
+  background: linear-gradient(160deg, #fdf4dd, #e7d6b1);
+  box-shadow: inset 0 -1px 2px rgba(0, 0, 0, 0.3), 0 2px 5px rgba(0, 0, 0, 0.5);
+}
+#narde .nb-die i {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #24180f;
+  align-self: center;
+  justify-self: center;
+  opacity: 0;
+}
+#narde .nb-die i.on { opacity: 1; }
+#narde .nb-die.is-empty {
+  background: rgba(255, 255, 255, 0.06);
+  box-shadow: inset 0 0 0 1px rgba(212, 175, 55, 0.25);
+}
+#narde .nb-die.is-empty i { display: none; }
+#narde .nb-x {
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--muted);
+}
+#narde .nb-actions {
+  display: flex;
+  gap: 6px;
+  flex: 1 1 auto;
+  justify-content: flex-end;
+}
+#narde .nb-btn {
+  padding: 8px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--card);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.72rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+#narde .nb-btn.is-primary {
+  color: var(--contrast);
+  border-color: var(--primary);
+  background: linear-gradient(145deg, var(--primary), var(--dark));
+}
+#narde .nb-btn[disabled] {
+  opacity: 0.42;
+  cursor: default;
+}
+#narde .nb-meta {
+  flex-shrink: 0;
+  font-size: 0.62rem;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+/* ---------- پایان بازی ---------- */
+#narde .nb-over {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 16px;
+  background: rgba(5, 3, 2, 0.82);
+  backdrop-filter: blur(4px);
+  text-align: center;
+}
+#narde .nb-over[hidden] { display: none; }
+#narde .nb-over-title {
+  font-size: 1.15rem;
+  font-weight: 900;
+  color: var(--accent);
+}
+#narde .nb-over-text {
+  font-size: 0.8rem;
+  color: var(--text);
+  opacity: 0.85;
+}
+
+/* ---------- راهنمای چرخش ---------- */
+#narde .nb-hint {
+  display: none;
+  flex-shrink: 0;
+  text-align: center;
+  font-size: 0.66rem;
+  color: var(--muted);
+}
+@media (orientation: portrait) {
+  #narde .nb-hint { display: block; }
+}
+
+@media (max-height: 380px) {
+  #narde .nb-btn { padding: 6px 9px; font-size: 0.66rem; }
+  #narde .nb-die { width: 22px; height: 22px; }
+}
