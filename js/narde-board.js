@@ -18,6 +18,134 @@
   var S = null;
   var C = null;
 
+  /* ---------- صدا و انیمیشن ----------
+     صداها از js/sounds.js (window.PatoghSfx) می‌آیند تا با بقیهٔ سایت یکی باشند:
+     صدای تلنگر تاس و گذاشتن مهره روی میز چوبی. انیمیشن‌ها با Web Animations
+     ساخته می‌شوند و اگر کاربر در سیستمش «کاهش حرکت» را روشن کرده باشد،
+     هیچ‌کدام اجرا نمی‌شوند (فقط صدا می‌ماند). */
+  var reduceMotion = false;
+  try {
+    reduceMotion = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  } catch (e) {}
+
+  function sfx(name, arg) {
+    var s = window.PatoghSfx;
+    if (!s || typeof s[name] !== "function") return;
+    try { s[name](arg); } catch (e) {}
+  }
+
+  function anim(node, frames, opts) {
+    if (!node || reduceMotion || typeof node.animate !== "function") return null;
+    try { return node.animate(frames, opts); } catch (e) { return null; }
+  }
+
+  /* تکان خوردن و تلنگر تاس‌ها */
+  function diceSounds() {
+    if (!window.PatoghSfx) return;
+    sfx("shake");
+    setTimeout(function () { sfx("bounce", 0.13); }, 190);
+    setTimeout(function () { sfx("clack", 0.09); }, 430);
+    setTimeout(function () { sfx("thud", 0.06); }, 610);
+  }
+
+  function shakeDice() {
+    anim(el.dice, [
+      { transform: "rotate(0deg) translateY(0) scale(1)" },
+      { transform: "rotate(-9deg) translateY(-5px) scale(1.07)", offset: 0.18 },
+      { transform: "rotate(11deg) translateY(2px) scale(0.96)", offset: 0.38 },
+      { transform: "rotate(-7deg) translateY(-3px) scale(1.05)", offset: 0.58 },
+      { transform: "rotate(5deg) translateY(1px) scale(0.99)", offset: 0.76 },
+      { transform: "rotate(0deg) translateY(0) scale(1)" }
+    ], { duration: 620, easing: "ease-out" });
+  }
+
+  /* جا افتادن مهره در خانهٔ مقصد */
+  function popStack(node) {
+    var stack = (node && node.querySelector ? node.querySelector(".nb-stack") : null) || node;
+    anim(stack, [
+      { transform: "scale(0.84)" },
+      { transform: "scale(1.07)", offset: 0.55 },
+      { transform: "scale(1)" }
+    ], { duration: 170, easing: "ease-out" });
+  }
+
+  /* لرزش کوتاه بار/سینی وقتی مهره می‌خورد */
+  function bumpBox(node) {
+    anim(node, [
+      { transform: "scale(1)" },
+      { transform: "scale(1.09)" },
+      { transform: "scale(0.97)" },
+      { transform: "scale(1)" }
+    ], { duration: 240, easing: "ease-in-out" });
+  }
+
+  /* مرکز یک خانه/بار/سینی در مختصات تخته */
+  function spot(node, size) {
+    var b = el.board.getBoundingClientRect();
+    var r = node.getBoundingClientRect();
+    var top = node.classList.contains("is-top");
+    var men = node.querySelectorAll(".nb-man");
+    var cy;
+    if (men.length) {
+      var mr = (top ? men[0] : men[men.length - 1]).getBoundingClientRect();
+      cy = mr.top + mr.height / 2 - b.top;
+      if (mr.width) size = mr.width;
+    } else {
+      cy = top
+        ? r.top + r.height * 0.08 + size / 2 - b.top
+        : r.bottom - r.height * 0.08 - size / 2 - b.top;
+    }
+    return { x: r.left + r.width / 2 - b.left, y: cy, size: size };
+  }
+
+  function nodeOf(kind, index, player) {
+    if (kind === "bar") return el.bar && el.bar.querySelector('.nb-bar-slot[data-side="' + player + '"]');
+    if (kind === "tray") return el.tray && el.tray.querySelector('.nb-tray-half[data-side="' + player + '"]');
+    return el.field && el.field.querySelector('[data-pt="' + index + '"]');
+  }
+
+  /* مهره‌ای که از مبدأ به مقصد پرواز می‌کند، بعد تغییر واقعی تخته */
+  function flyPiece(mv, player, done) {
+    if (reduceMotion || !el.board || !el.field) { done(); return; }
+    var fromN = mv.from === 0 ? nodeOf("bar", 0, player) : nodeOf("pt", mv.from, player);
+    var toN = mv.to === 0 ? nodeOf("tray", 0, player) : nodeOf("pt", mv.to, player);
+    if (!fromN || !toN) { done(); return; }
+
+    var stack = fromN.querySelector(".nb-stack") || fromN;
+    var size = Math.round(stack.getBoundingClientRect().width) || 20;
+    var a = spot(fromN, size);
+    var b = spot(toN, a.size);
+    size = Math.round(a.size) || 18;
+
+    var ghost = document.createElement("div");
+    ghost.className = "nb-man p" + player;
+    ghost.style.position = "absolute";
+    ghost.style.left = "0px";
+    ghost.style.top = "0px";
+    ghost.style.width = size + "px";
+    ghost.style.pointerEvents = "none";
+    ghost.style.zIndex = "6";
+    el.board.appendChild(ghost);
+
+    var mid = { x: (a.x + b.x) / 2, y: Math.min(a.y, b.y) - Math.max(14, size * 0.8) };
+    var half = size / 2;
+    var run = anim(ghost, [
+      { transform: "translate(" + (a.x - half) + "px," + (a.y - half) + "px) scale(0.92)", opacity: 0.9 },
+      { transform: "translate(" + (mid.x - half) + "px," + (mid.y - half) + "px) scale(1.1)", opacity: 1, offset: 0.55 },
+      { transform: "translate(" + (b.x - half) + "px," + (b.y - half) + "px) scale(1)", opacity: 1 }
+    ], { duration: 240, easing: "cubic-bezier(.34,.72,.4,1)" });
+
+    var finished = false;
+    function end() {
+      if (finished) return;
+      finished = true;
+      if (ghost.parentNode) ghost.parentNode.removeChild(ghost);
+      done();
+    }
+    if (run) run.onfinish = end;
+    setTimeout(end, 380);
+  }
+
   /* ---------- تنظیمات ذخیره‌شده ---------- */
   function readCfg() {
     try {
@@ -211,17 +339,32 @@
     if (!canPlay() || S.remaining.length) return;
     historyPush();
     var d = C.rollDice();
+    S.busy = true;
+    S.sel = null;
+    S.dice = [];
+    S.remaining = [];
+    S.legal = [];
+    msg("");
+    shakeDice();
+    diceSounds();
+    render();
+    later(function () { applyRoll(d); }, reduceMotion ? 0 : 640);
+  }
+
+  function applyRoll(d) {
+    if (!S) return;
+    S.busy = false;
     S.dice = d;
     S.remaining = C.expand(d);
     S.sel = null;
     S.legal = C.legalMoves(S.state, S.remaining);
+    popStack(el.dice);
     if (!S.legal.length) {
       msg("تاس " + fa(d[0]) + " و " + fa(d[1]) + " — حرکتی نیست، نوبت رد می‌شود.");
       render();
       later(endTurn, 950);
       return;
     }
-    msg("");
     render();
   }
 
@@ -247,10 +390,26 @@
   }
 
   function play(mv) {
+    if (!S || S.busy || S.over) return;
     historyPush();
+    var player = S.state.turn;
+    S.busy = true;
+    sfx("pick");
+    flyPiece(mv, player, function () {
+      S.busy = false;
+      commitMove(mv);
+      if (mv.to) popStack(nodeOf("pt", mv.to, player));
+      if (mv.hit) bumpBox(nodeOf("bar", 0, 1 - player));
+      else if (mv.to === 0) bumpBox(nodeOf("tray", 0, player));
+    });
+  }
+
+  function commitMove(mv) {
     S.state = C.apply(S.state, mv);
     S.remaining = dropOne(S.remaining, mv.die);
     S.sel = null;
+    sfx("place", !!mv.hit);
+    if (mv.hit) sfx("capture");
 
     var res = C.result(S.state);
     if (res) { render(); finish(res); return; }
@@ -288,11 +447,24 @@
   function cpuTurn() {
     if (!S || S.over) return;
     S.busy = true;
+    S.sel = null;
+    S.dice = [];
+    S.remaining = [];
+    S.legal = [];
+    shakeDice();
+    diceSounds();
+    render();
+    later(cpuRoll, reduceMotion ? 0 : 640);
+  }
+
+  function cpuRoll() {
+    if (!S || S.over) return;
     var d = C.rollDice();
     S.dice = d;
     S.remaining = C.expand(d);
     S.sel = null;
     S.legal = [];
+    popStack(el.dice);
     render();
 
     var pick = C.best(S.state, S.remaining, 1);
@@ -316,14 +488,21 @@
         return;
       }
       var mv = moves[k++];
-      S.state = C.apply(S.state, mv);
-      S.remaining = dropOne(S.remaining, mv.die);
+      var me = S.state.turn;
+      flyPiece(mv, me, function () {
+        S.state = C.apply(S.state, mv);
+        S.remaining = dropOne(S.remaining, mv.die);
+        sfx("place", !!mv.hit);
+        if (mv.hit) sfx("capture");
 
-      var res = C.result(S.state);
-      if (res) { S.busy = false; render(); finish(res); return; }
+        var res = C.result(S.state);
+        if (res) { S.busy = false; render(); finish(res); return; }
 
-      render();
-      later(step, 340);
+        render();
+        if (mv.to) popStack(nodeOf("pt", mv.to, me));
+        else bumpBox(nodeOf("tray", 0, me));
+        later(step, 340);
+      });
     })();
   }
 
@@ -357,6 +536,12 @@
     if (el.overText) el.overText.textContent = kindText;
     if (el.over) el.over.hidden = false;
     render();
+    sfx("bounce", 0.16);
+    later(function () { sfx("thud", 0.08); }, 260);
+    anim(el.over, [
+      { opacity: 0, transform: "scale(0.92)" },
+      { opacity: 1, transform: "scale(1)" }
+    ], { duration: 260, easing: "ease-out" });
   }
   function hideOver() {
     if (el.over) el.over.hidden = true;
