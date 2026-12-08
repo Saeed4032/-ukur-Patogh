@@ -225,3 +225,10 @@ html.narde-need-rotate #narde .nb-hint {
 /* تاسی که روی تخته می‌افتد */
 #narde .nb-fall{position:absolute;left:0;top:0;z-index:6;border-radius:18%;background:linear-gradient(145deg,#fffdf5,#e6d5a8);box-shadow:0 6px 10px rgba(0,0,0,.55),inset 0 -3px 0 rgba(0,0,0,.14),inset 0 2px 0 rgba(255,255,255,.7);pointer-events:none;will-change:transform;}
 #narde .nb-fall i{position:absolute;width:16%;height:16%;margin:-8% 0 0 -8%;border-radius:50%;background:radial-gradient(circle at 35% 30%,#4a3a2a,#120c08 70%);}
+
+/* فشرده‌تر برای تخته بزرگ‌تر */
+#narde .nb-app{gap:0;padding-top:0;padding-bottom:0;}
+#narde .nb-top{padding:0 2px;}
+#narde .nb-seg button{padding:2px 7px;}
+#narde .nb-foot{gap:0;padding-top:0;}
+#narde .nb-btn{padding:3px 8px;}
