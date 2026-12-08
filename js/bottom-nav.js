@@ -3,7 +3,7 @@
    فایل‌های بازی فقط وقتی لازم شد دانلود شوند. */
 (function () {
   /* تب بازی فعلاً غیرفعال است. برای برگرداندن، این مقدار را true کنید. */
-  var NARDE_TAB_ON = false;
+  var NARDE_TAB_ON = true;
   if (!NARDE_TAB_ON || document.getElementById("narde")) return;
 
   var SECTION =
@@ -75,6 +75,13 @@
     document.head.appendChild(css);
   }
 
+  if (!document.querySelector('link[href^="css/narde-night.css"]')) {
+    var nightCss = el("link");
+    nightCss.rel = "stylesheet";
+    nightCss.href = "css/narde-night.css?v=1";
+    document.head.appendChild(nightCss);
+  }
+
   /* بخش بازی، پیش از تب «جدول» */
   var section = el("section", "page", SECTION);
   section.id = "narde";
@@ -86,7 +93,7 @@
   else (document.querySelector("main.app") || document.body).appendChild(section);
 
   /* تب بالا */
-  var tab = el("button", "tab", TAB_ICON + " بازی");
+  var tab = el("button", "tab", TAB_ICON + " بازی آنلاین");
   tab.id = "tab-narde";
   tab.type = "button";
   tab.setAttribute("data-page", "narde");
@@ -96,12 +103,12 @@
 
   /* آیتم نوار پایین */
   var nav = document.getElementById("bottomNav");
-  var navItem = el("button", "nav-item", '<span class="nav-icon" aria-hidden="true">' + TAB_ICON + "</span><span>بازی</span>");
+  var navItem = el("button", "nav-item", '<span class="nav-icon" aria-hidden="true">' + TAB_ICON + "</span><span>بازی آنلاین</span>");
   navItem.type = "button";
   navItem.setAttribute("data-page", "narde");
   navItem.setAttribute("role", "tab");
   navItem.setAttribute("aria-selected", "false");
-  navItem.setAttribute("aria-label", "بازی");
+  navItem.setAttribute("aria-label", "بازی آنلاین");
 
   var topTabs = document.querySelector(".tabs");
   if (topTabs) {
