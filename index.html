@@ -17,40 +17,6 @@
 <link rel="preload" href="fonts/Parastoo.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/Parastoo-Bold.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/IranNastaliq.woff2" as="font" type="font/woff2" crossorigin>
-<script>
-(function () {
-  var V = "v258";
-  try {
-    if (localStorage.getItem("patoghNuke") === V) return;
-    localStorage.setItem("patoghNuke", V);
-  } catch (e) {
-    return;
-  }
-  var reload = function () {
-    location.reload();
-  };
-  var p = Promise.resolve();
-  if (navigator.serviceWorker && navigator.serviceWorker.getRegistrations) {
-    p = navigator.serviceWorker.getRegistrations().then(function (regs) {
-      return Promise.all(
-        regs.map(function (r) {
-          return r.unregister();
-        })
-      );
-    });
-  }
-  p.then(function () {
-    if (!window.caches || !caches.keys) return;
-    return caches.keys().then(function (keys) {
-      return Promise.all(
-        keys.map(function (k) {
-          return caches.delete(k);
-        })
-      );
-    });
-  }).then(reload, reload);
-})();
-</script>
 <link rel="stylesheet" href="css/style.css?v=250">
 <link rel="stylesheet" href="css/login.css">
 <style id="rankPodiumFix"></style>
