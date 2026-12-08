@@ -210,3 +210,18 @@ html.narde-need-rotate #narde .nb-hint {
 #narde .nb-pt.tone-b .nb-tri,#narde .nb-pt.is-bot.tone-b .nb-tri{background:linear-gradient(180deg,#f7ead0,#dcc394)!important;}
 #narde .nb-man.p0{background:radial-gradient(circle at 35% 28%,#fffdf6,#efe3c4 55%,#b9a77d)!important;}
 #narde .nb-man.p1{background:radial-gradient(circle at 35% 28%,#4a4745,#171513 60%,#050505)!important;}
+
+/* تخته بزرگ‌تر: نوار بالا و پایین فشرده‌تر */
+#narde .nb-app{gap:2px;padding-top:2px;padding-bottom:2px;}
+#narde .nb-top{padding-bottom:3px;}
+#narde .nb-icon{width:26px;height:26px;}
+#narde .nb-seg button{padding:3px 8px;}
+#narde .nb-btn{padding:5px 10px;font-size:.66rem;}
+#narde .nb-die{width:24px;height:24px;}
+
+/* شماره‌های خانه‌ها نمایش داده نمی‌شوند */
+#narde .nb-num{display:none!important;}
+
+/* تاسی که روی تخته می‌افتد */
+#narde .nb-fall{position:absolute;left:0;top:0;z-index:6;border-radius:18%;background:linear-gradient(145deg,#fffdf5,#e6d5a8);box-shadow:0 6px 10px rgba(0,0,0,.55),inset 0 -3px 0 rgba(0,0,0,.14),inset 0 2px 0 rgba(255,255,255,.7);pointer-events:none;will-change:transform;}
+#narde .nb-fall i{position:absolute;width:16%;height:16%;margin:-8% 0 0 -8%;border-radius:50%;background:radial-gradient(circle at 35% 30%,#4a3a2a,#120c08 70%);}
