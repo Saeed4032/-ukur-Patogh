@@ -272,6 +272,22 @@
   if (document.getElementById("narde")) arm();
 })();
 
+/* تب بازی همیشه افقی است: کلاس narde-need-rotate را فقط وقتی می‌گذاریم که
+   صفحه عمودی است و تب بازی باز است. CSS (narde-night.css) همان صفحه را می‌چرخاند،
+   پس روی مرورگرهایی که قفل چرخش ندارند (مثل سافاری آیفون) هم افقی دیده می‌شود. */
+(function () {
+  var html = document.documentElement;
+  function sync() {
+    var want = html.classList.contains("narde-on") && window.innerHeight > window.innerWidth;
+    var has = html.classList.contains("narde-need-rotate");
+    if (want !== has) html.classList.toggle("narde-need-rotate", want);
+  }
+  window.addEventListener("resize", sync);
+  window.addEventListener("orientationchange", function () { setTimeout(sync, 150); });
+  new MutationObserver(sync).observe(html, { attributes: true, attributeFilter: ["class"] });
+  sync();
+})();
+
 /* هم‌گام‌سازی ناوبری پایین با تب‌های بالا
    کلیک روی آیتم پایین == کلیک برنامه‌ای روی همان تب بالا؛
    پس gotoPage / renderPage / aria-selected دست‌نخورده کار می‌کنند. */
