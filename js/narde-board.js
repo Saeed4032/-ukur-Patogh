@@ -753,7 +753,7 @@
     if (el.turn) {
       var t;
       if (S.over) t = "پایان بازی";
-      else if (S.busy || (S.mode === "cpu" && S.state.turn === 1)) t = "کامپیوتر…";
+      else if (S.busy || (S.mode === "cpu" && S.state.turn === 1)) t = S.mode === "cpu" ? "کامپیوتر…" : "تاس…";
       else if (S.mode === "hotseat") t = "نوبت " + (S.state.turn === 0 ? "سفید" : "سیاه");
       else t = "نوبت تو";
       el.turn.textContent = t;
