@@ -63,3 +63,17 @@
 @media (prefers-reduced-motion: reduce) {
   #narde .nb-board::after { animation: none; }
 }
+
+/* تب بازی همیشه افقی: وقتی گوشی عمودی است، کل صفحه می‌چرخد (بدون دکمه). */
+html.narde-need-rotate #narde .nb-app {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 100dvh;
+  height: 100dvw;
+  transform: translate(-50%, -50%) rotate(90deg);
+  transform-origin: center center;
+}
+html.narde-need-rotate #narde .nb-hint {
+  display: none;
+}
