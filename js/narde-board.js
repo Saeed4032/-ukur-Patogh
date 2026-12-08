@@ -335,6 +335,49 @@
   }
 
   /* ---------- تاس ---------- */
+  function pipsHtml(v) {
+    var P = { 1: [[50, 50]], 2: [[28, 28], [72, 72]], 3: [[28, 28], [50, 50], [72, 72]], 4: [[28, 28], [72, 28], [28, 72], [72, 72]], 5: [[28, 28], [72, 28], [50, 50], [28, 72], [72, 72]], 6: [[28, 28], [72, 28], [28, 50], [72, 50], [28, 72], [72, 72]] }[v] || [];
+    return P.map(function (p) { return '<i style="left:' + p[0] + '%;top:' + p[1] + '%"></i>'; }).join('');
+  }
+
+  /* تاس‌ها از بالای تخته داخلش می‌افتند، چند بار می‌پرند و با صدا می‌نشینند */
+  function dropDice(vals) {
+    var board = el.board;
+    if (!board || !board.clientWidth || reduceMotion) return;
+    board.querySelectorAll(".nb-fall").forEach(function (n) { n.parentNode.removeChild(n); });
+    var W = board.clientWidth, H = board.clientHeight;
+    var size = Math.max(28, Math.round(H * 0.11));
+    var dur = 760;
+    [0, 1].forEach(function (k) {
+      var node = document.createElement("div");
+      node.className = "nb-fall";
+      node.style.width = size + "px";
+      node.style.height = size + "px";
+      node.innerHTML = pipsHtml(vals[k]);
+      board.appendChild(node);
+      var x = Math.round(W * (0.36 + Math.random() * 0.2) + k * size * 1.5 - size * 0.75);
+      var y = Math.round(H * (0.4 + Math.random() * 0.2) - size / 2);
+      var r = Math.round(Math.random() * 60 - 30);
+      anim(node, [
+        { transform: "translate(" + x + "px," + (-size * 2) + "px) rotate(" + (r - 120) + "deg)", offset: 0, easing: "cubic-bezier(.55,0,1,.45)" },
+        { transform: "translate(" + x + "px," + y + "px) rotate(" + r + "deg) scale(1.04,.94)", offset: .5, easing: "ease-out" },
+        { transform: "translate(" + x + "px," + (y - size * .32) + "px) rotate(" + (r + 22) + "deg)", offset: .7, easing: "ease-in" },
+        { transform: "translate(" + x + "px," + y + "px) rotate(" + (r + 34) + "deg)", offset: .85, easing: "ease-out" },
+        { transform: "translate(" + x + "px," + (y - size * .08) + "px) rotate(" + (r + 40) + "deg)", offset: .93, easing: "ease-in" },
+        { transform: "translate(" + x + "px," + y + "px) rotate(" + (r + 40) + "deg)", offset: 1 }
+      ], { duration: dur, fill: "forwards" });
+      if (k === 0) {
+        setTimeout(function () { sfx("bounce", 0.14); }, dur * 0.5);
+        setTimeout(function () { sfx("clack", 0.1); }, dur * 0.7);
+        setTimeout(function () { sfx("thud", 0.07); }, dur * 0.85);
+      }
+      setTimeout(function () {
+        var out = anim(node, [{ opacity: 1 }, { opacity: 0 }], { duration: 420, fill: "forwards" });
+        if (out) out.onfinish = function () { if (node.parentNode) node.parentNode.removeChild(node); };
+        else if (node.parentNode) node.parentNode.removeChild(node);
+      }, dur + 1700);
+    });
+  }
   function roll() {
     if (!canPlay() || S.remaining.length) return;
     historyPush();
@@ -346,7 +389,8 @@
     S.legal = [];
     msg("");
     shakeDice();
-    diceSounds();
+    sfx("shake");
+    dropDice(d);
     render();
     later(function () { applyRoll(d); }, reduceMotion ? 0 : 640);
   }
@@ -452,7 +496,7 @@
     S.remaining = [];
     S.legal = [];
     shakeDice();
-    diceSounds();
+    sfx("shake");
     render();
     later(cpuRoll, reduceMotion ? 0 : 640);
   }
@@ -460,6 +504,7 @@
   function cpuRoll() {
     if (!S || S.over) return;
     var d = C.rollDice();
+    dropDice(d);
     S.dice = d;
     S.remaining = C.expand(d);
     S.sel = null;
