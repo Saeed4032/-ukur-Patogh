@@ -2,7 +2,9 @@
    این بخش عمداً اینجاست تا صفحه‌ی اصلی (index.html) دست‌نخورده بماند و
    فایل‌های بازی فقط وقتی لازم شد دانلود شوند. */
 (function () {
-  if (document.getElementById("narde")) return;
+  /* تب بازی فعلاً غیرفعال است. برای برگرداندن، این مقدار را true کنید. */
+  var NARDE_TAB_ON = false;
+  if (!NARDE_TAB_ON || document.getElementById("narde")) return;
 
   var SECTION =
     '<div class="nb-app" id="nbApp">' +
