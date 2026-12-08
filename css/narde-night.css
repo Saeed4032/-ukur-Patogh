@@ -202,3 +202,11 @@ html.narde-need-rotate #narde .nb-app {
 html.narde-need-rotate #narde .nb-hint {
   display: none;
 }
+
+/* تخته به سبک مدل ۴: افرای روشن و آبنوس، مهره‌های عاجی و آبنوسی. فقط خود تخته. */
+#narde .nb-board{background:linear-gradient(180deg,#f2dfb6 0%,#e4c58f 55%,#d6b378 100%)!important;}
+#narde .nb-board::before{background:linear-gradient(90deg,rgba(0,0,0,.22),rgba(255,255,255,.12),rgba(0,0,0,.22))!important;}
+#narde .nb-pt.tone-a .nb-tri,#narde .nb-pt.is-bot.tone-a .nb-tri{background:linear-gradient(180deg,#2a2521,#0d0b0a)!important;}
+#narde .nb-pt.tone-b .nb-tri,#narde .nb-pt.is-bot.tone-b .nb-tri{background:linear-gradient(180deg,#f7ead0,#dcc394)!important;}
+#narde .nb-man.p0{background:radial-gradient(circle at 35% 28%,#fffdf6,#efe3c4 55%,#b9a77d)!important;}
+#narde .nb-man.p1{background:radial-gradient(circle at 35% 28%,#4a4745,#171513 60%,#050505)!important;}
