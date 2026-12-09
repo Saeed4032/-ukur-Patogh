@@ -232,3 +232,15 @@ html.narde-need-rotate #narde .nb-hint {
 #narde .nb-seg button{padding:2px 7px;}
 #narde .nb-foot{gap:0;padding-top:0;}
 #narde .nb-btn{padding:3px 8px;}
+
+/* چیدمان: کنترل‌ها کنار تخته، تخته پهن‌تر */
+#narde .nb-app{display:grid!important;grid-template-columns:minmax(0,1fr) 138px;grid-template-rows:auto minmax(0,1fr);column-gap:8px;row-gap:2px;}
+#narde .nb-top{grid-column:1 / -1;grid-row:1;}
+#narde .nb-hint{display:none!important;}
+#narde .nb-arena{grid-column:1;grid-row:2;min-width:0;min-height:0;}
+#narde .nb-foot{grid-column:2;grid-row:2;display:flex!important;flex-direction:column;justify-content:center;align-items:stretch;gap:8px;min-height:0;}
+#narde .nb-foot::before{display:none!important;}
+#narde .nb-dice{justify-content:center;}
+#narde .nb-actions{display:flex!important;flex-direction:column;gap:6px;}
+#narde .nb-actions .nb-btn{width:100%;padding:8px 6px;font-size:.72rem;}
+#narde .nb-meta{text-align:center;font-size:.62rem;}
