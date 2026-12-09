@@ -32,7 +32,7 @@
 }
 
 /* ناوبری پایین: کپسول طلایی که بین تب‌ها سر می‌خورد، حلقهٔ درخشش هنگام انتخاب */
-.bottom-nav { position: relative; }
+/* nav stays fixed from style.css */
 .bottom-nav .nav-pill {
   position: absolute;
   top: 6px;
