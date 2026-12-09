@@ -78,7 +78,7 @@
   if (!document.querySelector('link[href^="css/narde-night.css"]')) {
     var nightCss = el("link");
     nightCss.rel = "stylesheet";
-    nightCss.href = "css/narde-night.css?v=2";
+    nightCss.href = "css/narde-night.css?v=3";
     document.head.appendChild(nightCss);
   }
 
