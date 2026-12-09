@@ -1,0 +1,6 @@
+/* ثبت بازی: وسط همهٔ تب‌ها و کمی بزرگ‌تر از بقیه */
+.tabs .tab[data-page="narde"],#bottomNav .nav-item[data-page="narde"]{order:1;}
+.tabs .tab[data-page="ranking"],#bottomNav .nav-item[data-page="ranking"]{order:2;}
+.tabs .tab[data-page="register"],#bottomNav .nav-item[data-page="register"]{order:3;flex:1.5 1 0;transform:scale(1.1);position:relative;z-index:1;}
+.tabs .tab[data-page="versus"],#bottomNav .nav-item[data-page="versus"]{order:4;}
+.tabs .tab[data-page="analytics"],#bottomNav .nav-item[data-page="analytics"]{order:5;}
