@@ -824,7 +824,7 @@
     var W = el.arena.clientWidth;
     var H = el.arena.clientHeight;
     if (!W || !H) return;
-    var ratio = 1.5;
+    var ratio = 1.9;
     var w = Math.min(W, H * ratio);
     var h = w / ratio;
     if (h > H) { h = H; w = h * ratio; }
