@@ -780,7 +780,7 @@
     if (!canPlay()) return;
     var pt = +this.getAttribute("data-pt");
     if (!S.remaining.length) { msg("اول تاس بریز."); return; }
-    if (S.state.bar[S.state.turn] > 0) { msg("اول مهرهٔ روی بار را وارد کن."); return; }
+    if (S.state.bar[S.state.turn] > 0 && !(S.sel && S.sel.from === 0)) { msg("اول مهرهٔ روی بار را وارد کن."); return; }
 
     if (S.sel) {
       var mv = findMove(S.sel.from, pt);
