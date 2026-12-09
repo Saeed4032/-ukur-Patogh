@@ -30,3 +30,45 @@
   .tab.active .tab-rank-icon,
   .nav-item.active .tab-rank-icon { animation: none; }
 }
+
+/* ناوبری پایین: کپسول طلایی که بین تب‌ها سر می‌خورد، حلقهٔ درخشش هنگام انتخاب */
+.bottom-nav { position: relative; }
+.bottom-nav .nav-pill {
+  position: absolute;
+  top: 6px;
+  bottom: 6px;
+  left: 0;
+  width: 0;
+  border-radius: 18px;
+  background: linear-gradient(180deg, rgba(244, 207, 106, 0.26), rgba(244, 207, 106, 0.07));
+  border: 1px solid rgba(244, 207, 106, 0.45);
+  box-shadow: 0 0 16px rgba(244, 207, 106, 0.22), inset 0 1px 0 rgba(255, 244, 200, 0.25);
+  pointer-events: none;
+  z-index: 0;
+  transition: transform 0.42s cubic-bezier(0.22, 0.9, 0.3, 1), width 0.42s cubic-bezier(0.22, 0.9, 0.3, 1);
+}
+.bottom-nav .nav-item { position: relative; z-index: 1; background: transparent; }
+.nav-item.active::after { display: none; }
+.nav-item .nav-icon > svg { width: 22px; height: 22px; }
+.nav-item .nav-icon { position: relative; }
+.nav-item.active .nav-icon::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 30px;
+  height: 30px;
+  margin: -15px 0 0 -15px;
+  border-radius: 50%;
+  border: 2px solid rgba(244, 207, 106, 0.85);
+  pointer-events: none;
+  animation: navRing 0.7s ease-out 1;
+}
+@keyframes navRing {
+  0% { transform: scale(0.4); opacity: 0.9; }
+  100% { transform: scale(1.9); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bottom-nav .nav-pill { transition: none; }
+  .nav-item.active .nav-icon::after { animation: none; display: none; }
+}
