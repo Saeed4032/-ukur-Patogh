@@ -53,11 +53,11 @@
 
   var TAB_ICON =
     '<svg class="tab-rank-icon" viewBox="0 0 36 36" aria-hidden="true">' +
-      '<rect x="3" y="7" width="30" height="22" rx="4" fill="none" stroke="currentColor" stroke-width="2.4"/>' +
-      '<path d="M18 7v22" stroke="currentColor" stroke-width="2.4"/>' +
-      '<path d="M9 11h6l-6 6h6" fill="none" stroke="currentColor" stroke-width="2"/>' +
-      '<circle cx="25" cy="21" r="3.1" fill="currentColor"/>' +
-      '<circle cx="25" cy="27" r="3.1" fill="currentColor"/>' +
+      '<defs><linearGradient id="navBrdG" x1="0" y1="4" x2="36" y2="32" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="var(--accent)"/><stop offset="1" stop-color="var(--dark)"/></linearGradient></defs>' +
+      '<rect x="3" y="7" width="30" height="22" rx="4" fill="none" stroke="url(#navBrdG)" stroke-width="2.2"/>' +
+      '<path d="M8.5 9.5l3.6 10.5 3.6-10.5z M18.5 9.5l3.6 10.5 3.6-10.5z" fill="url(#navBrdG)" opacity=".85"/>' +
+      '<path d="M8.5 26.5l3.6-10.5 3.6 10.5z M18.5 26.5l3.6-10.5 3.6 10.5z" fill="url(#navBrdG)" opacity=".45"/>' +
+      '<circle cx="28.4" cy="15.6" r="2.4" fill="var(--accent)"/><circle cx="28.4" cy="21.4" r="2.4" fill="var(--text)"/>' +
     '</svg>';
 
   function el(tag, cls, html) {
