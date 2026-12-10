@@ -6,6 +6,7 @@
   pill.setAttribute("aria-hidden", "true");
   nav.insertBefore(pill, nav.firstChild);
   var inset = 6;
+  var sheenTimer = null;
   function place() {
     var a = nav.querySelector(".nav-item.active");
     if (!a) return;
@@ -13,6 +14,9 @@
     var r = a.getBoundingClientRect();
     pill.style.width = Math.max(0, r.width - inset * 2) + "px";
     pill.style.transform = "translateX(" + (r.left - nr.left + inset) + "px)";
+    pill.classList.add("moving");
+    clearTimeout(sheenTimer);
+    sheenTimer = setTimeout(function () { pill.classList.remove("moving"); }, 700);
   }
   new MutationObserver(place).observe(nav, { attributes: true, subtree: true, attributeFilter: ["class"] });
   window.addEventListener("resize", place);
