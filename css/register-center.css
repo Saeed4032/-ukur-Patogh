@@ -72,3 +72,64 @@
   .bottom-nav .nav-pill { transition: none; }
   .nav-item.active .nav-icon::after { animation: none; display: none; }
 }
+
+/* طلایی لوکس: هاله، فلش نور، برچسب درخشان، کپسول با جهش فنری و برق کشیدن */
+.nav-item .nav-icon {
+  opacity: 0.55;
+  transition: opacity 0.4s ease, transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.nav-item.active .nav-icon { opacity: 1; transform: translateY(-2px) scale(1.12); }
+.nav-item .nav-icon::before {
+  content: "";
+  position: absolute;
+  inset: -12px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(244, 207, 106, 0.55), rgba(244, 207, 106, 0) 62%);
+  opacity: 0;
+  transform: scale(0.5);
+  pointer-events: none;
+  z-index: -1;
+}
+.nav-item.active .nav-icon::before { animation: luxHalo 0.9s cubic-bezier(0.22, 0.9, 0.3, 1) 1 forwards; }
+@keyframes luxHalo {
+  0% { opacity: 0; transform: scale(0.5); }
+  60% { opacity: 1; transform: scale(1.15); }
+  100% { opacity: 0.5; transform: scale(1); }
+}
+.nav-item.active .nav-icon { animation: luxFlash 0.9s ease-out 1; }
+@keyframes luxFlash {
+  0% { filter: brightness(1) drop-shadow(0 0 0 rgba(244, 207, 106, 0)); }
+  35% { filter: brightness(1.55) drop-shadow(0 0 9px rgba(255, 224, 140, 0.95)); }
+  100% { filter: brightness(1) drop-shadow(0 0 3px rgba(244, 207, 106, 0.55)); }
+}
+.nav-item.active > span:not(.nav-icon) {
+  color: #f4cf6a;
+  text-shadow: 0 0 10px rgba(244, 207, 106, 0.45);
+  transition: color 0.3s ease, text-shadow 0.3s ease;
+}
+.bottom-nav .nav-pill {
+  overflow: hidden;
+  transition: transform 0.6s cubic-bezier(0.34, 1.4, 0.64, 1), width 0.6s cubic-bezier(0.34, 1.4, 0.64, 1);
+}
+.bottom-nav .nav-pill::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -60%;
+  width: 50%;
+  background: linear-gradient(100deg, transparent, rgba(255, 244, 210, 0.38), transparent);
+  opacity: 0;
+}
+.bottom-nav .nav-pill.moving::after { animation: pillSheen 0.7s ease-out 1; }
+@keyframes pillSheen {
+  0% { left: -60%; opacity: 0; }
+  20% { opacity: 1; }
+  100% { left: 120%; opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nav-item.active .nav-icon,
+  .nav-item.active .nav-icon::before,
+  .bottom-nav .nav-pill.moving::after { animation: none; }
+  .bottom-nav .nav-pill { transition: none; }
+}
