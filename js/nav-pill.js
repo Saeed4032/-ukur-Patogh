@@ -18,7 +18,11 @@
     clearTimeout(sheenTimer);
     sheenTimer = setTimeout(function () { pill.classList.remove("moving"); }, 700);
   }
-  new MutationObserver(place).observe(nav, { attributes: true, subtree: true, attributeFilter: ["class"] });
+  new MutationObserver(function (records) {
+    for (var i = 0; i < records.length; i++) {
+      if (records[i].target !== pill) { place(); return; }
+    }
+  }).observe(nav, { attributes: true, subtree: true, attributeFilter: ["class"] });
   window.addEventListener("resize", place);
   window.addEventListener("load", place);
   setTimeout(place, 300);
