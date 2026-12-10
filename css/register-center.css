@@ -168,3 +168,6 @@
 .nav-item.active .tab-rank-icon {
   animation: rankPop 0.9s cubic-bezier(0.22, 0.8, 0.28, 1) 1, rankIdle 2.2s ease-in-out 0.9s infinite;
 }
+
+/* حلقهٔ دور آیکون حذف شد: کپسول و هاله انتخاب را کافی نشان می‌دهند */
+.nav-item.active .nav-icon::after { display: none; animation: none; }
