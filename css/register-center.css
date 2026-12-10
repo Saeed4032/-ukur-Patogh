@@ -161,3 +161,10 @@
   opacity: 0;
   pointer-events: none;
 }
+
+/* انیمیشن‌های سبک‌تر: فقط transform و opacity، بدون فیلتر روی آیکون‌ها */
+.nav-item.active .nav-icon { animation: none; }
+.tab.active .tab-rank-icon,
+.nav-item.active .tab-rank-icon {
+  animation: rankPop 0.9s cubic-bezier(0.22, 0.8, 0.28, 1) 1, rankIdle 2.2s ease-in-out 0.9s infinite;
+}
