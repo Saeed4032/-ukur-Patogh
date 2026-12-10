@@ -133,3 +133,19 @@
   .bottom-nav .nav-pill.moving::after { animation: none; }
   .bottom-nav .nav-pill { transition: none; }
 }
+
+/* حلقهٔ انتخاب: هم‌اندازهٔ آیکون، با موج کوتاه و بدون زدن به تب‌های کناری */
+.nav-item.active .nav-icon::after {
+  width: 26px;
+  height: 26px;
+  margin: -13px 0 0 -13px;
+  border-width: 1.5px;
+  animation: navRingFit 0.7s ease-out 1;
+}
+@keyframes navRingFit {
+  0% { transform: scale(0.9); opacity: 0.9; }
+  100% { transform: scale(1.4); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nav-item.active .nav-icon::after { animation: none; display: none; }
+}
