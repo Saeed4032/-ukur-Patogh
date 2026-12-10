@@ -3450,7 +3450,11 @@
       else if (p === "ranking") renderRanking();
       else if (p === "versus" || p === "tournament") renderVersus();
       else if (p === "history") renderHistory();
-      else if (p === "analytics") renderAnalytics();
+      else if (p === "analytics") {
+        setTimeout(function () {
+          if (activePageId() === "analytics") renderAnalytics();
+        }, 180);
+      }
       else if (p === "narde") {
         if (window.Narde && window.Narde.onShow) window.Narde.onShow();
       } else if (p === "settings") {
