@@ -189,3 +189,7 @@ html:has(#register.page.active) body {
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
 }
+
+#register .player-pool.picked {
+  overflow-y: auto;
+}
