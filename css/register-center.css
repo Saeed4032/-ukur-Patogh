@@ -171,3 +171,6 @@
 
 /* حلقهٔ دور آیکون حذف شد: کپسول و هاله انتخاب را کافی نشان می‌دهند */
 .nav-item.active .nav-icon::after { display: none; animation: none; }
+
+/* کارت‌های بازی‌ها صاف و رو‌به‌رو باشند */
+#history .game-cinema { transform: none; }
