@@ -197,7 +197,7 @@ html:has(#register.page.active) body {
 
 /* جای بازیکنان انتخاب‌شده ثابت است: انتخاب اسم چیدمان تب را جابه‌جا نمی‌کند */
 #register #vsSlots {
-  min-height: 82px;
+  min-height: 170px;
 }
 #register .vs-slot {
   animation: slotIn 0.45s cubic-bezier(0.22, 0.9, 0.3, 1) 1;
