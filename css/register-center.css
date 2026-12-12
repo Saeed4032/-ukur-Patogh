@@ -210,3 +210,11 @@ html:has(#register.page.active) body {
 @media (prefers-reduced-motion: reduce) {
   #register .vs-slot { animation: none; }
 }
+
+/* حتی وقتی هنوز کسی انتخاب نشده، جای بازیکنان خالی و رزرو است */
+#register #vsSlots.idle {
+  display: flex;
+  min-height: 170px;
+  margin-bottom: 14px;
+  visibility: hidden;
+}
