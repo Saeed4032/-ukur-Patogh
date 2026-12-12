@@ -194,3 +194,19 @@ html:has(#register.page.active) body {
   overflow-y: auto;
 }
 
+
+/* جای بازیکنان انتخاب‌شده ثابت است: انتخاب اسم چیدمان تب را جابه‌جا نمی‌کند */
+#register #vsSlots {
+  min-height: 82px;
+}
+#register .vs-slot {
+  animation: slotIn 0.45s cubic-bezier(0.22, 0.9, 0.3, 1) 1;
+}
+@keyframes slotIn {
+  0% { opacity: 0; transform: translateY(8px) scale(0.96); box-shadow: 0 0 0 rgba(244, 207, 106, 0); }
+  60% { opacity: 1; box-shadow: 0 0 16px rgba(244, 207, 106, 0.55); }
+  100% { opacity: 1; transform: none; box-shadow: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #register .vs-slot { animation: none; }
+}
