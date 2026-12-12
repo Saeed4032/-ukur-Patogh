@@ -194,5 +194,3 @@ html:has(#register.page.active) body {
   overflow-y: auto;
 }
 
-/* تب ثبت بلند می‌شود تا دکمهٔ بازی‌ها همیشه با اسکرول قابل رسیدن باشد */
-#register.page > .card { min-height: 0; }
