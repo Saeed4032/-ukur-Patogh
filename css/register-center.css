@@ -218,3 +218,9 @@ html:has(#register.page.active) body {
   margin-bottom: 14px;
   visibility: hidden;
 }
+
+/* لیست بازیکنان کمی کوتاه‌تر شد تا دکمهٔ بازی‌ها زیر نوار پایین نرود */
+#register .player-pool,
+#register .player-pool.picked {
+  max-height: 48vh;
+}
