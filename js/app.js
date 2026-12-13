@@ -805,6 +805,7 @@
           '<strong class="vs-slot-name">' +
           esc(name) +
           "</strong>" +
+          '<span class="vs-slot-remove" aria-hidden="true">✕</span>' +
           "</button>"
         );
       }
