@@ -244,3 +244,13 @@ html:has(#register.page.active) body {
   box-shadow: 0 0 10px rgba(244, 207, 106, 0.35);
   pointer-events: none;
 }
+
+/* نوع برد زیر نام برنده‌ها می‌آید و آن‌ها را نمی‌پوشاند */
+#register .reg-dock {
+  position: static;
+  background: none;
+  padding-top: 0;
+}
+#register:has(#typeArea:not(.hidden)) {
+  padding-bottom: 96px;
+}
