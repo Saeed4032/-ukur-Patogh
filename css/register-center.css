@@ -224,3 +224,23 @@ html:has(#register.page.active) body {
 #register .player-pool.picked {
   max-height: 48vh;
 }
+
+/* بازیکن انتخاب‌شده با یک ✕ قابل حذف است؛ اشتباه انتخاب را می‌شود برگرداند */
+#register .vs-slot.filled { position: relative; }
+#register .vs-slot-remove {
+  display: flex !important;
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  align-items: center;
+  justify-content: center;
+  background: rgba(10, 8, 6, 0.88);
+  border: 1.5px solid #f4cf6a;
+  color: #f4cf6a;
+  font-size: 14px;
+  box-shadow: 0 0 10px rgba(244, 207, 106, 0.35);
+  pointer-events: none;
+}
