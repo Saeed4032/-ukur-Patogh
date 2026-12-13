@@ -805,7 +805,6 @@
           '<strong class="vs-slot-name">' +
           esc(name) +
           "</strong>" +
-          '<span class="vs-slot-remove" aria-hidden="true">✕</span>' +
           "</button>"
         );
       }
@@ -3989,6 +3988,8 @@
         if (!registerTabActive()) return;
         e.preventDefault();
       }
+      document.addEventListener("touchmove", stopRegisterScroll, { passive: false });
+      document.addEventListener("wheel", stopRegisterScroll, { passive: false });
     }
     function setupPWA() {
       /* مانیفست دیگر با blob ساخته نمی‌شود: Chrome برای «نصب» مانیفست
