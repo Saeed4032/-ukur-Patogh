@@ -1,0 +1,83 @@
+/* تب آمار: گروه‌بندی تمیز، کارت‌های شیشه‌ای طلایی، و انیمیشن کشیدن نمودار */
+#analytics { display: flex; flex-direction: column; gap: 22px; }
+#analytics .an-group { display: flex; flex-direction: column; gap: 14px; }
+#analytics .an-kicker {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 6px 4px 0;
+  font-size: 12px;
+  letter-spacing: 2px;
+  color: #d9b56a;
+  text-transform: uppercase;
+}
+#analytics .an-kicker::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, rgba(244, 207, 106, 0.6), transparent);
+}
+#analytics .card,
+#analytics .chart {
+  position: relative;
+  border-radius: 22px;
+  border: 1px solid rgba(244, 207, 106, 0.22);
+  background: linear-gradient(165deg, rgba(28, 24, 18, 0.78), rgba(10, 9, 8, 0.86));
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  backdrop-filter: blur(18px) saturate(160%);
+  box-shadow: inset 0 1px 0 rgba(255, 240, 200, 0.08), 0 18px 36px rgba(0, 0, 0, 0.45);
+  transition: transform 0.35s cubic-bezier(0.22, 0.9, 0.3, 1), border-color 0.35s ease, box-shadow 0.35s ease;
+}
+#analytics .chart:hover,
+#analytics .card:hover {
+  border-color: rgba(244, 207, 106, 0.45);
+  box-shadow: inset 0 1px 0 rgba(255, 240, 200, 0.12), 0 22px 44px rgba(0, 0, 0, 0.55), 0 0 32px rgba(244, 207, 106, 0.08);
+  transform: translateY(-2px);
+}
+#analytics h2,
+#analytics h3 {
+  background: linear-gradient(90deg, #fff1c2, #f4cf6a 45%, #b8892a);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  letter-spacing: 0.3px;
+}
+#analytics .an-note { font-size: 0.78rem; margin: 0 0 10px; opacity: 0.85; }
+#analytics select {
+  border-radius: 12px;
+  border: 1px solid rgba(244, 207, 106, 0.35);
+  background: rgba(8, 7, 6, 0.8);
+  color: #f8f0d8;
+}
+#analytics .legend span {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(244, 207, 106, 0.08);
+  border: 1px solid rgba(244, 207, 106, 0.18);
+}
+#analytics .legend .dot { box-shadow: 0 0 10px currentColor; }
+#analytics .chartbox polyline {
+  stroke-dasharray: 1400;
+  stroke-dashoffset: 0;
+  animation: anDraw 1.6s cubic-bezier(0.22, 0.9, 0.3, 1) both;
+  filter: drop-shadow(0 0 4px rgba(244, 207, 106, 0.35));
+}
+#analytics .chartbox rect {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: anGrow 0.9s cubic-bezier(0.22, 0.9, 0.3, 1) both;
+}
+@keyframes anDraw {
+  from { stroke-dashoffset: 1400; }
+  to { stroke-dashoffset: 0; }
+}
+@keyframes anGrow {
+  from { transform: scaleY(0); opacity: 0; }
+  to { transform: scaleY(1); opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #analytics .chartbox polyline,
+  #analytics .chartbox rect { animation: none; }
+  #analytics .chart:hover,
+  #analytics .card:hover { transform: none; }
+}
