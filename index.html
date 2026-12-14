@@ -21,6 +21,7 @@
 <link rel="stylesheet" href="css/login.css">
 <style id="rankPodiumFix"></style>
 <link rel="stylesheet" href="css/register-center.css?v=4">
+<link rel="stylesheet" href="css/analytics-lux.css?v=1">
 </head>
 <body>
 <div id="loadingScreen" class="loading-screen hide">
@@ -204,25 +205,32 @@
 </section>
 
 <section id="analytics" class="page" role="tabpanel" aria-labelledby="tab-analytics" tabindex="0">
-  <div class="card"><h2>آمار و رکوردها</h2><div id="records" class="records"></div></div>
-  <div class="chart"><h3>روند امتیاز تجمعی</h3><div id="pointsChart" class="chartbox"></div><div id="pointsLegend" class="legend"></div></div>
-  <div class="chart"><h3>درصد برد اخیر</h3>
-    <label>بازه<select id="recentRange">
-      <option value="5">۵ بازی اخیر هر بازیکن</option><option value="10">۱۰ بازی اخیر هر بازیکن</option><option value="all">کل بازی‌های هر بازیکن</option>
-    </select></label>
-    <div id="rateChart" class="chartbox"></div>
+  <div class="an-group">
+    <h4 class="an-kicker">خلاصه</h4>
+    <div class="card"><h2>آمار و رکوردها</h2><div id="records" class="records"></div></div>
   </div>
-  <div class="chart"><h3>انواع برد</h3><div id="typesChart" class="chartbox"></div></div>
-  <div class="chart"><h3>فعالیت ۱۴ روز اخیر</h3><div id="activityChart" class="chartbox"></div></div>
-  <div class="chart"><h3>📉 روند درصد برد</h3>
-    <p class="muted" style="font-size:.78rem;margin:0 0 10px">درصد برد تجمعی هر بازیکن در طول بازی‌ها (بالا = بهتر، پایین = افت)</p>
-    <div id="winRateTrendChart" class="chartbox"></div>
-    <div id="winRateTrendLegend" class="legend"></div>
+  <div class="an-group">
+    <h4 class="an-kicker">روند</h4>
+    <div class="chart"><h3>روند امتیاز تجمعی</h3><div id="pointsChart" class="chartbox"></div><div id="pointsLegend" class="legend"></div></div>
+    <div class="chart"><h3>روند درصد برد</h3>
+      <p class="muted an-note">درصد برد تجمعی هر بازیکن در طول بازی‌ها (بالا = بهتر، پایین = افت)</p>
+      <div id="winRateTrendChart" class="chartbox"></div>
+      <div id="winRateTrendLegend" class="legend"></div>
+    </div>
+    <div class="chart"><h3>پیشرفت نسبی رودررو</h3>
+      <label>زوج بازیکنان<select id="progressSelect"></select></label>
+      <div id="progressChart" class="chartbox"></div>
+    </div>
   </div>
-  <div class="chart"><h3>🔥 نقشه حرارتی فعالیت (روز هفته × ساعت)</h3><div id="heatmap" class="chartbox"></div></div>
-  <div class="chart"><h3>📈 پیشرفت نسبی (امتیاز تجمعی رودررو)</h3>
-    <label>زوج بازیکنان<select id="progressSelect"></select></label>
-    <div id="progressChart" class="chartbox"></div>
+  <div class="an-group">
+    <h4 class="an-kicker">تحلیل</h4>
+    <div class="chart"><h3>درصد برد اخیر</h3>
+      <label>بازه<select id="recentRange"><option value="5">۵ بازی اخیر هر بازیکن</option><option value="10">۱۰ بازی اخیر هر بازیکن</option><option value="all">کل بازی‌های هر بازیکن</option></select></label>
+      <div id="rateChart" class="chartbox"></div>
+    </div>
+    <div class="chart"><h3>انواع برد</h3><div id="typesChart" class="chartbox"></div></div>
+    <div class="chart"><h3>فعالیت ۱۴ روز اخیر</h3><div id="activityChart" class="chartbox"></div></div>
+    <div class="chart"><h3>نقشه حرارتی (روز هفته × ساعت)</h3><div id="heatmap" class="chartbox"></div></div>
   </div>
 </section>
 
