@@ -81,3 +81,134 @@
   #analytics .chart:hover,
   #analytics .card:hover { transform: none; }
 }
+
+/* ===== نسخهٔ دوم: اونیکس و طلا ===== */
+#analytics.page.active::before {
+  content: "";
+  position: absolute;
+  left: -10px;
+  right: -10px;
+  top: -24px;
+  height: 380px;
+  background: radial-gradient(ellipse at 50% 0%, rgba(244, 207, 106, 0.2), transparent 70%);
+  pointer-events: none;
+  z-index: -1;
+}
+#analytics.page.active { position: relative; padding-bottom: 110px; }
+#analytics .an-group:first-child .card {
+  padding: 22px 16px 18px;
+  background: linear-gradient(160deg, rgba(64, 48, 18, 0.6), rgba(10, 9, 8, 0.92));
+}
+#analytics .an-group:first-child h2 {
+  font-size: 1.45rem;
+  text-align: center;
+  margin-bottom: 14px;
+}
+#analytics #records {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 10px;
+}
+#analytics .record {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.025);
+  border: 1px solid rgba(244, 207, 106, 0.14);
+  transition: border-color 0.3s ease, background 0.3s ease;
+}
+#analytics .record:hover {
+  border-color: rgba(244, 207, 106, 0.42);
+  background: rgba(244, 207, 106, 0.05);
+}
+#analytics .record small {
+  font-size: 0.72rem;
+  color: #c9b07a;
+  letter-spacing: 0.3px;
+  line-height: 1.6;
+}
+#analytics .record strong {
+  font-size: 0.95rem;
+  color: #fff1c2;
+  font-weight: 700;
+  line-height: 1.7;
+}
+#analytics .rchips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+#analytics .rchip {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(244, 207, 106, 0.1);
+  border: 1px solid rgba(244, 207, 106, 0.24);
+  font-size: 0.78rem;
+  color: #f8e7b0;
+  font-weight: 600;
+}
+#analytics .chart {
+  padding: 18px 16px 16px;
+}
+#analytics .chart h3 {
+  font-size: 1.05rem;
+  margin: 0 0 10px;
+}
+#analytics label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 0.82rem;
+  color: #c9b07a;
+  margin-bottom: 10px;
+}
+#analytics select {
+  appearance: none;
+  -webkit-appearance: none;
+  padding: 8px 16px;
+  border-radius: 999px;
+  min-width: 58%;
+  font-size: 0.85rem;
+}
+#analytics .chartbox svg {
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+#analytics .chartbox svg line {
+  stroke: rgba(244, 207, 106, 0.22);
+}
+#analytics .chartbox svg text {
+  fill: #c9b07a;
+}
+#analytics .legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+  font-size: 0.8rem;
+}
+#analytics .legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(244, 207, 106, 0.07);
+  border: 1px solid rgba(244, 207, 106, 0.16);
+}
+#analytics .legend .dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  display: inline-block;
+}
+#analytics .empty {
+  color: #a8987a;
+  padding: 18px 8px;
+  text-align: center;
+  font-size: 0.85rem;
+}
