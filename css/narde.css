@@ -93,7 +93,9 @@ html.narde-on .tabs {
   position: relative;
   border-radius: 14px;
   background:
-    linear-gradient(180deg, #2b1a11 0%, #1d110b 45%, #170d09 100%);
+    linear-gradient(180deg, rgba(20, 12, 8, 0.55) 0%, rgba(14, 9, 6, 0.7) 100%),
+    url("../img/narde-wood.jpg") center / cover no-repeat,
+    #1d110b;
   box-shadow:
     0 0 0 1px rgba(212, 175, 55, 0.42),
     0 0 0 5px rgba(20, 12, 8, 0.9),
