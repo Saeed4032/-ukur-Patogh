@@ -221,3 +221,55 @@
   box-shadow: none;
   padding: 0 0 110px;
 }
+
+/* کم‌کردن طلایی و کرم: بیشتر سطح‌ها خاکستری زغالی و خنثی، طلا فقط تأکید کوچک */
+#analytics.page.active::before { background: radial-gradient(ellipse at 50% 0%, rgba(255, 255, 255, 0.03), transparent 70%); }
+#analytics .an-group:first-child .card { background: linear-gradient(160deg, rgba(34, 34, 36, 0.9), rgba(14, 14, 16, 0.94)); }
+#analytics .card,
+#analytics .chart {
+  border-color: rgba(255, 255, 255, 0.08);
+  background: linear-gradient(165deg, rgba(26, 26, 28, 0.9), rgba(12, 12, 14, 0.92));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 14px 30px rgba(0, 0, 0, 0.4);
+}
+#analytics .chart:hover,
+#analytics .card:hover {
+  border-color: rgba(255, 255, 255, 0.14);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 18px 36px rgba(0, 0, 0, 0.5);
+}
+#analytics h2,
+#analytics h3 {
+  background: none;
+  -webkit-background-clip: border-box;
+  background-clip: border-box;
+  color: #e9e9e6;
+}
+#analytics .an-kicker { color: #8c8c8c; }
+#analytics .an-kicker::after { background: linear-gradient(90deg, rgba(255, 255, 255, 0.18), transparent); }
+#analytics .record {
+  background: rgba(255, 255, 255, 0.02);
+  border-color: rgba(255, 255, 255, 0.08);
+}
+#analytics .record:hover {
+  border-color: rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.04);
+}
+#analytics .record small { color: #8f8f8f; }
+#analytics .record strong { color: #ececea; }
+#analytics .rchip {
+  background: rgba(255, 255, 255, 0.05);
+  border-color: rgba(255, 255, 255, 0.1);
+  color: #d8d8d4;
+}
+#analytics label { color: #8f8f8f; }
+#analytics select {
+  background: rgba(10, 10, 12, 0.85);
+  border-color: rgba(255, 255, 255, 0.12);
+  color: #d8d8d4;
+}
+#analytics .chartbox svg line { stroke: rgba(255, 255, 255, 0.12); }
+#analytics .chartbox svg text { fill: #8f8f8f; }
+#analytics .legend span {
+  background: rgba(255, 255, 255, 0.04);
+  border-color: rgba(255, 255, 255, 0.1);
+}
+#analytics .empty { color: #8f8f8f; }
