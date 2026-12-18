@@ -1,5 +1,5 @@
 /* تب آمار: گروه‌بندی تمیز، کارت‌های شیشه‌ای طلایی، و انیمیشن کشیدن نمودار */
-#analytics { display: flex; flex-direction: column; gap: 22px; }
+#analytics.page.active { display: flex; flex-direction: column; gap: 22px; }
 #analytics .an-group { display: flex; flex-direction: column; gap: 14px; }
 #analytics .an-kicker {
   display: flex;
