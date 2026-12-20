@@ -1,0 +1,233 @@
+/* Patogh — Pro UI layer
+   Loaded LAST in index.html. Only uses the theme tokens that app.js sets
+   (--primary, --accent, --dark, --card, --soft, --border, --hover, ...),
+   so it follows the theme and never hard-codes the palette. */
+
+:root {
+  /* extra tokens (not touched by app.js) */
+  --pro-ease: cubic-bezier(0.22, 0.8, 0.28, 1);
+  --pro-hairline: rgba(255, 255, 255, 0.06);
+  --pro-lift: 0 1px 0 rgba(255, 255, 255, 0.06) inset, 0 -1px 0 rgba(0, 0, 0, 0.35) inset;
+  --pro-shadow-1: 0 2px 6px rgba(0, 0, 0, 0.35), 0 10px 24px rgba(0, 0, 0, 0.28);
+  --pro-shadow-2: 0 4px 10px rgba(0, 0, 0, 0.4), 0 22px 48px rgba(0, 0, 0, 0.38);
+  --pro-r-card: 20px;
+  --pro-r-ctrl: 14px;
+}
+
+/* ---------- Surfaces: cards & pages ---------- */
+.page,
+.card {
+  position: relative;
+  border: 1px solid var(--soft);
+  box-shadow: var(--pro-lift), var(--pro-shadow-1);
+}
+.page {
+  border-radius: 26px;
+}
+.card {
+  border-radius: var(--pro-r-card);
+}
+/* thin gold hairline along the top edge, fades out to the sides */
+.card:not(.subsection)::before {
+  content: "";
+  position: absolute;
+  inset: 0 18px auto 18px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--border), transparent);
+  pointer-events: none;
+}
+.card:hover {
+  box-shadow: var(--pro-lift), var(--pro-shadow-2);
+}
+.card.subsection,
+.card.subsection:hover {
+  box-shadow: none;
+}
+.card.subsection::before {
+  content: none;
+}
+
+/* ---------- Headings ---------- */
+h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+h2::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(270deg, transparent, var(--border));
+  opacity: 0.8;
+}
+
+/* ---------- Tabs: segmented rail ---------- */
+.tabs {
+  gap: 6px;
+  padding: 8px 0 12px;
+}
+.tab {
+  border-radius: var(--pro-r-ctrl);
+  background: linear-gradient(180deg, var(--card2), var(--card));
+  box-shadow: var(--pro-lift);
+  transition:
+    background 0.3s var(--pro-ease),
+    color 0.25s,
+    transform 0.25s var(--pro-ease),
+    box-shadow 0.3s var(--pro-ease),
+    border-color 0.25s;
+}
+.tab:active {
+  transform: scale(0.97);
+}
+.tab.active {
+  background: linear-gradient(160deg, var(--accent) 0%, var(--primary) 55%, var(--dark) 130%);
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.45) inset,
+    0 -2px 0 rgba(0, 0, 0, 0.18) inset,
+    0 8px 22px var(--hover);
+}
+
+/* ---------- Buttons ---------- */
+.btn {
+  position: relative;
+  border-radius: var(--btnradius, var(--pro-r-ctrl));
+  letter-spacing: 0;
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.4) inset,
+    0 -2px 0 rgba(0, 0, 0, 0.2) inset,
+    0 6px 16px rgba(0, 0, 0, 0.35);
+  transition:
+    transform 0.2s var(--pro-ease),
+    box-shadow 0.25s var(--pro-ease),
+    filter 0.2s;
+}
+.btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+  filter: brightness(1.07) saturate(1.05);
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.5) inset,
+    0 -2px 0 rgba(0, 0, 0, 0.2) inset,
+    0 12px 26px rgba(0, 0, 0, 0.42);
+}
+.btn:active:not(:disabled) {
+  transform: translateY(1px) scale(0.985);
+  filter: brightness(0.96);
+  box-shadow:
+    0 2px 6px rgba(0, 0, 0, 0.4) inset,
+    0 2px 6px rgba(0, 0, 0, 0.25);
+}
+.btn.secondary {
+  background: rgba(255, 255, 255, 0.025);
+  box-shadow: var(--pro-lift);
+}
+.btn.secondary:hover:not(:disabled) {
+  background: var(--hover);
+  border-color: var(--primary);
+  box-shadow: var(--pro-lift);
+}
+.btn.success {
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.28) inset,
+    0 -2px 0 rgba(0, 0, 0, 0.25) inset,
+    0 6px 16px rgba(0, 0, 0, 0.35);
+}
+.btn:disabled {
+  opacity: 0.45;
+  filter: grayscale(0.35);
+  box-shadow: none;
+}
+
+/* ---------- Inputs ---------- */
+input,
+select,
+textarea {
+  border-radius: var(--pro-r-ctrl);
+  border: 1.5px solid var(--soft);
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.28), var(--input));
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35) inset;
+  transition:
+    border-color 0.2s,
+    box-shadow 0.25s var(--pro-ease),
+    background 0.2s;
+}
+input:hover:not(:focus),
+select:hover:not(:focus),
+textarea:hover:not(:focus) {
+  border-color: var(--border);
+}
+input:focus,
+select:focus,
+textarea:focus {
+  border-color: var(--primary);
+  box-shadow:
+    0 2px 6px rgba(0, 0, 0, 0.35) inset,
+    0 0 0 4px var(--hover);
+}
+::placeholder {
+  color: var(--muted);
+  opacity: 0.7;
+}
+
+/* ---------- Keyboard focus (visible everywhere) ---------- */
+.tab:focus-visible,
+.btn:focus-visible,
+.gearbtn:focus-visible,
+#top:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+/* ---------- Modal & toast ---------- */
+.modalbg {
+  backdrop-filter: blur(8px) saturate(1.1);
+  -webkit-backdrop-filter: blur(8px) saturate(1.1);
+}
+.modal {
+  border-radius: 26px;
+  border: 1px solid var(--border);
+  background: linear-gradient(160deg, var(--card2), var(--card));
+  box-shadow: var(--pro-lift), 0 30px 80px rgba(0, 0, 0, 0.55);
+}
+.toast {
+  border-radius: 16px;
+  border: 1px solid var(--border);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow: var(--pro-shadow-2);
+}
+
+/* ---------- Hero ---------- */
+.hero {
+  border: 1px solid var(--border);
+  box-shadow: var(--pro-lift), var(--pro-shadow-1);
+}
+h1 {
+  text-shadow: 0 2px 18px var(--hover);
+}
+
+/* ---------- Scrollbar (desktop) ---------- */
+@media (hover: hover) {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--dark) transparent;
+  }
+}
+
+/* ---------- Respect reduced motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .tab,
+  .btn,
+  .card,
+  input,
+  select,
+  textarea {
+    transition: none;
+  }
+  .btn:hover:not(:disabled),
+  .tab:hover:not(.active),
+  .tab:active,
+  .btn:active:not(:disabled) {
+    transform: none;
+  }
+}
