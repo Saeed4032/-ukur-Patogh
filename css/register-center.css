@@ -182,3 +182,11 @@
 #register #typeArea {
   scroll-margin-bottom: 150px;
 }
+
+/* کل تب ثبت بازی قابل اسکرول باشد */
+html:has(#register.page.active),
+body:has(#register.page.active) {
+  overflow-y: auto !important;
+  height: auto !important;
+  min-height: 100%;
+}
