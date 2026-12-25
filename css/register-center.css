@@ -190,3 +190,15 @@ body:has(#register.page.active) {
   height: auto !important;
   min-height: 100%;
 }
+
+/* بعد از انتخاب برنده نام بازیکن‌ها دیده شود تا بشود بازیکن را عوض کرد */
+#register .vs-slots.has-winner .vs-slot.filled {
+  flex: 0 0 auto;
+  width: auto;
+  min-width: 84px;
+  gap: 4px;
+}
+#register .vs-slots.has-winner .vs-slot-name {
+  display: block !important;
+  font-size: 0.8rem;
+}
