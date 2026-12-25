@@ -947,11 +947,7 @@
       selected.winner = null;
       selected.type = null;
       renderRegister();
-      if (selected.slot1 && selected.slot2) {
-        requestAnimationFrame(function () {
-          smartScroll($("winnerArea"));
-        });
-      }
+      
     }
     function clearSlot(num) {
       if (num === "1") selected.slot1 = null;
