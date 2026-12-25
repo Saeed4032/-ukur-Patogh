@@ -214,3 +214,29 @@ body:has(#register.page.active) {
   font-size: 0.8rem;
   cursor: pointer;
 }
+
+/* وقتی برنده انتخاب شده، بخش نوع برد بالاتر بیاید و بدون اسکرول دیده شود */
+#register:has(.winner-side.active) #poolSearch,
+#register:has(.winner-side.active) #playerPool {
+  display: none;
+}
+#register:has(.winner-side.active) #winnerArena {
+  padding: 4px 0 0;
+}
+#register:has(.winner-side.active) .winner-arena {
+  padding: 6px 0 0;
+}
+#register:has(.winner-side.active) .winner-side.active .avatar {
+  width: 104px !important;
+  height: 104px !important;
+  font-size: 44px !important;
+}
+#register:has(.winner-side.active) .win-ring {
+  width: 170px;
+  height: 170px;
+  margin-left: -85px;
+  top: -18px;
+}
+#register:has(.winner-side.active) #typeArea {
+  margin-top: 6px;
+}
