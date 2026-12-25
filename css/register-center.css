@@ -306,3 +306,27 @@ body:has(#register.page.active) {
     padding: 10px;
   }
 }
+
+/* گوشی: حلقهٔ طلایی هنگام انتخاب برنده تند می‌چرخد و بعد آرام ادامه می‌دهد */
+@keyframes winRingSpin {
+  from { rotate: 0deg; }
+  to { rotate: 360deg; }
+}
+@keyframes winRingIn {
+  from { scale: 0.7; opacity: 0; }
+  to { scale: 1; opacity: 1; }
+}
+@media (max-width: 767px) {
+  #register .winner-side.active .win-ring {
+    transform-origin: 50% 50%;
+    animation:
+      winRingIn 0.5s ease-out 1 both,
+      winRingSpin 1.4s cubic-bezier(0.2, 0.7, 0.3, 1) 1,
+      winRingSpin 14s linear 1.4s infinite;
+  }
+}
+@media (max-width: 767px) and (prefers-reduced-motion: reduce) {
+  #register .winner-side.active .win-ring {
+    animation: none;
+  }
+}
