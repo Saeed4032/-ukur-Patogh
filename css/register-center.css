@@ -290,3 +290,13 @@ body:has(#register.page.active) {
     margin-bottom: 6px;
   }
 }
+
+@media (max-width: 767px) {
+  #register:has(.winner-side.active) #typeButtons .choice {
+    width: 88px;
+    height: 88px;
+  }
+  #register:has(.winner-side.active) #typeButtons {
+    row-gap: 4px;
+  }
+}
