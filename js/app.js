@@ -1044,7 +1044,7 @@
       if (wasHidden) {
         revealCard(ta);
         setTimeout(function () {
-          ta.scrollIntoView({ block: "center", behavior: "smooth" });
+          ta.scrollIntoView({ block: "nearest", behavior: "smooth" });
         }, 150);
       }
       if (tb.dataset.skin !== "casino-3d") {
