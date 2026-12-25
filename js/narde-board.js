@@ -44,10 +44,11 @@
      با CSS می‌چرخد، هیچ جایی از getBoundingClientRect استفاده نمی‌کنیم. */
   var U = 3;
   var MAN = 9;
-  var G = geo();
+  var G = geo(false);
+  var flip = false;
 
   function place(kind, index, player, i) {
-    var top = kind === "pt" ? G[index].top : player === 1;
+    var top = kind === "pt" ? G[index].top : (player === 1) !== flip;
     var x = kind === "pt" ? G[index].left + 5.925 : kind === "bar" ? 78.7 : 160.9;
     var y = kind === "tray" ? 5.4 + 2.95 * i : 8.5 + MAN * i;
     return { x: x, y: top ? y : 100 - y };
@@ -105,13 +106,13 @@
     el.board.appendChild(man);
 
     var dist = Math.sqrt((b.x - a.x) * (b.x - a.x) + (b.y - a.y) * (b.y - a.y));
-    var ms = Math.round(Math.min(640, 300 + dist * 3.2));
+    var ms = opts.low ? Math.round(Math.min(300, 110 + dist * 3)) : Math.round(Math.min(640, 300 + dist * 3.2));
     var high = Math.min(1, 0.55 + dist / 160);
     var fm = [], fs = [], steps = 16;
     for (var k = 0; k <= steps; k++) {
       var t = k / steps;
       var e = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
-      var lift = Math.pow(Math.sin(Math.PI * t), 0.8) * high;
+      var lift = opts.low ? 0.7 * (1 - t) : Math.pow(Math.sin(Math.PI * t), 0.8) * high;
       var x = a.x + (b.x - a.x) * e, y = a.y + (b.y - a.y) * e;
       var sc = 1 + 0.2 * lift;
       var flat = opts.tray && t > 0.7 ? 1 - 0.69 * (t - 0.7) / 0.3 : 1;
@@ -138,7 +139,7 @@
   }
 
   /* یک حرکت کامل: برداشتن، نشاندن، و اگر مهره خورد رفتنش روی لولا */
-  function flyPiece(mv, player, done) {
+  function flyPiece(mv, player, done, start) {
     var game = S;
     var st = S.state;
     var fromKey = mv.from === 0 ? "b" + player : "p" + mv.from;
@@ -166,7 +167,7 @@
     if (reduceMotion) { land(); return; }
 
     paintStack(stackOf(mv.from, player), fromKey, player, nFrom - 1);
-    glide(player, skin, a, b, { tray: mv.to === 0 }, function () {
+    glide(player, skin, start || a, b, { tray: mv.to === 0, low: !!start }, function () {
       land();
       if (S !== game || !mv.hit) return;
       var top = stackOf(0, foe).lastChild;
@@ -180,19 +181,18 @@
 
   /* ---------- تنظیمات ذخیره‌شده ---------- */
   function readCfg() {
-    try {
-      var o = JSON.parse(localStorage.getItem(KEY) || "{}");
-      return {
-        mode: o.mode === "cpu" ? "cpu" : "hotseat",
-        rules: o.rules === "standard" ? "standard" : "iranian"
-      };
-    } catch (e) {
-      return { mode: "hotseat", rules: "iranian" };
-    }
+    var o = {};
+    try { o = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) {}
+    var pl = Array.isArray(o.players) ? o.players : [];
+    return {
+      mode: o.mode === "cpu" ? "cpu" : "hotseat",
+      rules: o.rules === "standard" ? "standard" : "iranian",
+      players: [0, 1].map(function (i) { return typeof pl[i] === "string" ? pl[i] : ""; })
+    };
   }
   function saveCfg() {
     try {
-      localStorage.setItem(KEY, JSON.stringify({ mode: S.mode, rules: S.rules }));
+      localStorage.setItem(KEY, JSON.stringify({ mode: S.mode, rules: S.rules, players: S.mode === "hotseat" ? S.names : readCfg().players }));
     } catch (e) {}
   }
 
@@ -200,7 +200,7 @@
      ردیف بالا: ۱۳..۱۸ (چپِ بار) و ۱۹..۲۴ (راستِ بار)
      ردیف پایین: ۱۲..۷ (چپِ بار) و ۶..۱ (راستِ بار)
      هر دو بازیکن سمت راست بیرون می‌برند. */
-  function geo() {
+  function geo(f) {
     var out = {};
     var W = 11.85, L = 3.6, R = 82.7;
     var i;
@@ -208,7 +208,20 @@
     for (i = 7; i <= 12; i++) out[i] = { left: L + (12 - i) * W, top: false };
     for (i = 19; i <= 24; i++) out[i] = { left: R + (i - 19) * W, top: true };
     for (i = 1; i <= 6; i++) out[i] = { left: R + (6 - i) * W, top: false };
+    if (f) for (i = 1; i <= 24; i++) out[i].top = !out[i].top;
     return out;
+  }
+
+  /* در بازی آنلاین هر کس تخته را از سمت خودش می‌بیند: خانهٔ خودش پایین */
+  function setFlip(f) {
+    flip = !!f;
+    G = geo(flip);
+    function side(n, top) { n.classList.toggle("is-top", top); n.classList.toggle("is-bot", !top); }
+    for (var i = 1; i <= 24; i++) side(el.field.querySelector('[data-pt="' + i + '"]'), G[i].top);
+    [0, 1].forEach(function (p) {
+      side(el.bar.querySelector('[data-side="' + p + '"]'), (p === 1) !== flip);
+      side(el.tray.querySelector('[data-side="' + p + '"]'), (p === 1) !== flip);
+    });
   }
 
   /* ---------- ساخت اسکلت ---------- */
@@ -225,9 +238,9 @@
     el.bar = $("nbBar");
     el.tray = $("nbTray");
     el.dice = $("nbDice");
-    el.turn = $("nbTurn");
+    el.seats = { top: $("nbSeatTop"), bot: $("nbSeatBot") };
+    el.sheet = $("nbSheet");
     el.msg = $("nbMsg");
-    el.meta = $("nbMeta");
     el.over = $("nbOver");
     el.overTitle = $("nbOverTitle");
     el.overText = $("nbOverText");
@@ -235,8 +248,6 @@
     el.undo = $("nbUndo");
     el.newBtn = $("nbNew");
     el.close = $("nbClose");
-    el.modes = $("nbModes");
-    el.rules = $("nbRules");
 
     var i, p;
     for (i = 1; i <= 24; i++) {
@@ -262,30 +273,19 @@
         b.addEventListener("click", onTray);
       });
     }
-    if (el.roll) el.roll.addEventListener("click", roll);
+    if (el.roll) el.roll.addEventListener("click", function () { if (S && S.mode === "online" && S.ready) send(); else roll(); });
     if (el.undo) el.undo.addEventListener("click", undo);
-    if (el.newBtn) el.newBtn.addEventListener("click", function () { newGame(); });
-    if ($("nbOverNew")) $("nbOverNew").addEventListener("click", function () { newGame(); });
+    if (el.newBtn) el.newBtn.addEventListener("click", function () { openSheet(); });
+    if ($("nbOverNew")) $("nbOverNew").addEventListener("click", function () {
+      if (S && S.mode === "online") { rematch(); return; }
+      newGame({ mode: S.mode, rules: S.rules, players: S.names });
+    });
+    if ($("nbOverSet")) $("nbOverSet").addEventListener("click", function () { openSheet(); });
     if (el.close) el.close.addEventListener("click", function () { close(); });
 
-    if (el.modes) {
-      el.modes.querySelectorAll("button").forEach(function (b) {
-        b.addEventListener("click", function () {
-          var m = b.getAttribute("data-mode");
-          if (S && S.mode === m) return;
-          newGame({ mode: m });
-        });
-      });
-    }
-    if (el.rules) {
-      el.rules.querySelectorAll("button").forEach(function (b) {
-        b.addEventListener("click", function () {
-          var r = b.getAttribute("data-rules");
-          if (S && S.rules === r) return;
-          newGame({ rules: r });
-        });
-      });
-    }
+    armDrag();
+    armSheet();
+    if (window.NardeOnline) window.NardeOnline.on(onNet);
 
     window.addEventListener("resize", function () {
       clearTimeout(el.__fitT);
@@ -300,35 +300,55 @@
   }
 
   /* ---------- بازی تازه ---------- */
-  function newGame(opts) {
-    if (!build()) return;
-    var cfg = readCfg();
-    var mode = (opts && opts.mode) || cfg.mode;
-    var rules = (opts && opts.rules) || cfg.rules;
-
+  function reset(g) {
     clearTimers();
+    dropDrag();
     skins = {};
     clearDice();
     el.board.querySelectorAll(".is-fly, .nb-fly-sh").forEach(function (n) { n.parentNode.removeChild(n); });
-    C = N.create(rules);
+    C = N.create(g.rules);
     S = {
       state: C.start(),
       dice: [],
       remaining: [],
-      mode: mode,
-      rules: rules,
+      mode: g.mode,
+      rules: g.rules,
+      names: g.names || ["", ""],
       sel: null,
       legal: [],
       history: [],
+      moves: [],
       busy: false,
       over: false,
       timers: []
     };
-    saveCfg();
+    setFlip(!!g.flip);
     hideOver();
-    msg(mode === "cpu" ? "بازی تازه، تو سفیدی. تاس بریز." : "بازی دونفره، سفید شروع می‌کند.");
+  }
+
+  function newGame(opts) {
+    if (!build()) return;
+    var cfg = readCfg();
+    var mode = (opts && opts.mode) || cfg.mode;
+    if (mode === "online") mode = "hotseat";
+    var names = (opts && opts.players) || (mode === "hotseat" ? cfg.players : null);
+    if (mode === "cpu") names = [myName(), "کامپیوتر"];
+    reset({ mode: mode, rules: (opts && opts.rules) || cfg.rules, names: names });
+    saveCfg();
+    msg(mode === "cpu" ? "تو سفیدی. تاس بریز." : label(0) + " سفید است و شروع می‌کند.");
     render();
     fit();
+  }
+
+  function myName() {
+    var o = window.NardeOnline;
+    return (o && o.me && o.me.name) || "";
+  }
+  /* اسمی که روی صفحه می‌آید */
+  function label(p) {
+    if (S.names[p]) return S.names[p];
+    if (S.mode === "cpu" && p === 0) return "تو";
+    return p ? "سیاه" : "سفید";
   }
 
   function later(fn, ms) {
@@ -356,7 +376,9 @@
 
   /* ---------- نوبت ---------- */
   function isHuman() {
-    return !!S && (S.mode === "hotseat" || S.state.turn === 0);
+    if (!S) return false;
+    if (S.mode === "online") return S.state.turn === S.me;
+    return S.mode === "hotseat" || S.state.turn === 0;
   }
   function canPlay() {
     return !!S && !S.over && !S.busy && isHuman();
@@ -364,7 +386,7 @@
 
   function historyPush() {
     if (!S) return;
-    S.history.push({ state: C.clone(S.state), dice: S.dice.slice(), remaining: S.remaining.slice() });
+    S.history.push({ state: C.clone(S.state), dice: S.dice.slice(), remaining: S.remaining.slice(), moves: S.moves.slice() });
     if (S.history.length > 60) S.history.shift();
   }
 
@@ -434,7 +456,7 @@
   var THROW = 1150;
 
   /* پرتاب واقعی: از سمت بازیکن می‌آیند، می‌غلتند، سه بار می‌پرند و می‌ایستند */
-  function throwDice(vals, player) {
+  function throwDice(vals, player, still) {
     clearDice();
     var u = U;
     var rest = restSpots();
@@ -463,11 +485,12 @@
       el.board.appendChild(sh);
       el.board.appendChild(node);
       cubes.push({ node: node, sh: sh, val: vals[k] });
-      if (reduceMotion) return;
+      if (reduceMotion || still) return;
 
       var sx = p.x + (p.x > 78 ? 1 : -1) * (24 + k * 12);
-      var sy = player === 1 ? -22 : 122;
-      var spinX = (player === 1 ? -1 : 1) * (720 + Math.random() * 200);
+      var far = (player === 1) !== flip;
+      var sy = far ? -22 : 122;
+      var spinX = (far ? -1 : 1) * (720 + Math.random() * 200);
       var spinY = (p.x > sx ? 1 : -1) * (360 + Math.random() * 260);
       var spinZ = Math.random() * 160 - 80;
       var fm = [], fi = [], fs = [], steps = 36;
@@ -514,6 +537,7 @@
 
   function roll() {
     if (!canPlay() || S.remaining.length || S.dice.length) return;
+    if (S.mode === "online") { netRoll(); return; }
     var d = C.rollDice();
     S.busy = true;
     S.sel = null;
@@ -568,7 +592,7 @@
     return out;
   }
 
-  function play(mv) {
+  function play(mv, start) {
     if (!S || S.busy || S.over) return;
     historyPush();
     var player = S.state.turn;
@@ -579,20 +603,28 @@
     flyPiece(mv, player, function () {
       S.busy = false;
       commitMove(mv);
-    });
+    }, start);
   }
 
   function commitMove(mv) {
     S.state = C.apply(S.state, mv);
     S.remaining = dropOne(S.remaining, mv.die);
+    S.moves.push({ from: mv.from, to: mv.to, die: mv.die });
     S.sel = null;
     sfx("place", !!mv.hit);
     if (mv.hit) sfx("capture");
 
     var res = C.result(S.state);
+    if (res && S.mode === "online") { S.legal = []; S.ready = true; render(); send(); return; }
     if (res) { render(); finish(res); return; }
 
     S.legal = S.remaining.length ? C.legalMoves(S.state, S.remaining) : [];
+    if (S.mode === "online" && !S.legal.length) {
+      S.ready = true;
+      msg(S.remaining.length ? "ادامهٔ تاس ممکن نیست. «تمام» را بزن." : "");
+      render();
+      return;
+    }
     if (!S.remaining.length) {
       msg("");
       render();
@@ -617,6 +649,8 @@
     S.sel = null;
     S.legal = [];
     S.history = [];
+    S.moves = [];
+    S.ready = false;
     liftDice();
     S.state = C.endTurn(S.state);
     render();
@@ -688,6 +722,8 @@
     S.state = h.state;
     S.dice = h.dice;
     S.remaining = h.remaining;
+    S.moves = h.moves;
+    S.ready = false;
     S.sel = null;
     S.legal = S.remaining.length ? C.legalMoves(S.state, S.remaining) : [];
     autoBar();
@@ -705,11 +741,14 @@
     var w = res.winner;
     var kindText = res.kind === 3 ? "مارس سیاه، ۳ برابر" : res.kind === 2 ? "مارس، ۲ برابر" : "برد ساده، ۱ برابر";
     var title;
-    if (S.mode === "cpu") title = w === 0 ? "بردی! 🎉" : "کامپیوتر برد";
-    else title = (w === 0 ? "سفید" : "سیاه") + " برد! 🎉";
+    if (S.mode === "cpu") title = w === 0 ? "بردی!" : "کامپیوتر برد";
+    else if (S.mode === "online") title = w === S.me ? "بردی!" : label(w) + " برد";
+    else title = label(w) + " برد!";
+    if (res.left) kindText = res.left === "me" ? "بازی را ترک کردی." : label(w === 0 ? 1 : 0) + " بازی را ترک کرد.";
 
     if (el.overTitle) el.overTitle.textContent = title;
     if (el.overText) el.overText.textContent = kindText;
+    if ($("nbOverNew")) $("nbOverNew").textContent = S.mode === "online" ? "یک دست دیگر" : "دوباره";
     render();
     later(function () { if (el.over) el.over.hidden = false; showOver(); }, 700);
   }
@@ -809,8 +848,7 @@
     var targets = {}, hits = {}, movable = {};
     var selFrom = S.sel ? S.sel.from : null;
     var i;
-    if (el.app) el.app.setAttribute("data-turn", S.state.turn);
-    for (i = 0; i < S.legal.length && !S.busy; i++) {
+        for (i = 0; i < S.legal.length && !S.busy; i++) {
       var m = S.legal[i];
       movable[m.from] = true;
       if (selFrom !== null && m.from === selFrom) {
@@ -823,36 +861,44 @@
     renderTray(targets);
     renderDice();
 
-    if (el.turn) {
-      var t;
-      if (S.over) t = "پایان بازی";
-      else if (S.mode === "cpu" && S.state.turn === 1) t = "کامپیوتر";
-      else if (S.mode === "hotseat") t = "نوبت " + (S.state.turn === 0 ? "سفید" : "سیاه");
-      else t = "نوبت تو";
-      el.turn.textContent = t;
+    renderSeats();
+    if (el.roll) {
+      var send_ = S.mode === "online" && S.ready && !S.over;
+      el.roll.disabled = send_ ? S.busy : !canPlay() || !!S.remaining.length || !!S.dice.length;
+      el.roll.textContent = send_ ? "تمام" :
+        S.over ? "پایان بازی" :
+        !isHuman() ? "نوبت " + label(S.state.turn) : "تاس بریز";
     }
-    if (el.meta) {
-      el.meta.textContent = "سفید " + fa(C.pipCount(S.state, 0)) + " · سیاه " + fa(C.pipCount(S.state, 1));
-    }
-    if (el.roll) el.roll.disabled = !canPlay() || !!S.remaining.length || !!S.dice.length;
     if (el.undo) el.undo.disabled = !!S.busy || S.over || !S.history.length || !isHuman();
-    if (el.modes) {
-      el.modes.querySelectorAll("button").forEach(function (b) {
-        b.classList.toggle("is-on", b.getAttribute("data-mode") === S.mode);
-      });
-    }
-    if (el.rules) {
-      el.rules.querySelectorAll("button").forEach(function (b) {
-        b.classList.toggle("is-on", b.getAttribute("data-rules") === S.rules);
-      });
-    }
   }
 
-  /* ---------- لمس ---------- */
+  function esc(t) {
+    var d = document.createElement("i");
+    d.textContent = t;
+    return d.innerHTML;
+  }
+  function face(name, p, size) {
+    var real = name && name !== "کامپیوتر" && window.__avatarHTML;
+    return real ? window.__avatarHTML(name, size) : '<span class="nb-coin p' + p + '" style="width:' + size + "px;height:" + size + 'px"></span>';
+  }
+  function renderSeats() {
+    [0, 1].forEach(function (p) {
+      var box = (p === 1) !== flip ? el.seats.top : el.seats.bot;
+      if (!box) return;
+      var html = face(S.names[p], p, 38) + '<span class="nb-who"><b>' + esc(label(p)) + "</b><small>" +
+        '<span class="nb-coin p' + p + '"></span>' + fa(C.pipCount(S.state, p)) + " خال مانده</small></span>";
+      if (box.__h !== html) { box.__h = html; box.innerHTML = html; }
+      var on = !S.over && S.state.turn === p;
+      box.classList.toggle("is-on", on);
+      box.setAttribute("aria-label", (p ? "سیاه: " : "سفید: ") + label(p) + (on ? "، نوبت اوست" : ""));
+    });
+  }
+
+  /* ---------- لمس  /* ---------- لمس ---------- */
   function onPoint() {
     if (!canPlay()) return;
     var pt = +this.getAttribute("data-pt");
-    if (!S.remaining.length) { if (!S.dice.length) msg("اول تاس بریز."); return; }
+    if (!S.remaining.length) { if (!S.dice.length) msg("اول تاس بریز."); else if (S.ready) msg("«تمام» را بزن، یا برگشت."); return; }
     if (S.state.bar[S.state.turn] > 0 && !(S.sel && S.sel.from === 0)) { msg("اول مهرهٔ وسط را وارد کن."); return; }
 
     if (S.sel) {
@@ -871,7 +917,7 @@
 
   function onBar() {
     if (!canPlay()) return;
-    if (!S.remaining.length) { if (!S.dice.length) msg("اول تاس بریز."); return; }
+    if (!S.remaining.length) { if (!S.dice.length) msg("اول تاس بریز."); else if (S.ready) msg("«تمام» را بزن، یا برگشت."); return; }
     var p = S.state.turn;
     if (S.state.bar[p] > 0 && movesFrom(0).length) {
       S.sel = { from: 0 };
@@ -889,6 +935,453 @@
     var mv = findMove(S.sel.from, 0);
     if (mv) play(mv);
     else msg("این مهره را نمی‌شود بیرون برد.");
+  }
+
+  /* ---------- کشیدن مهره با انگشت ----------
+     لمس ساده هم مثل قبل کار می‌کند. وقتی صفحه با CSS چرخیده، محورهای
+     انگشت را خودمان به محورهای تخته برمی‌گردانیم. */
+  var D = null;
+  var dragEnd = 0;
+
+  function boardXY(e) {
+    var r = el.board.getBoundingClientRect();
+    if (document.documentElement.classList.contains("narde-need-rotate"))
+      return { x: (e.clientY - r.top) / U, y: (r.right - e.clientX) / U };
+    return { x: (e.clientX - r.left) / U, y: (e.clientY - r.top) / U };
+  }
+
+  function moveDrag(p) {
+    D.x = p.x;
+    D.y = p.y - 4;
+    D.man.style.transform = "translate(" + ((D.x - 4.5) * U).toFixed(1) + "px," + ((D.y - 4.5) * U).toFixed(1) + "px) scale(1.14)";
+    D.sh.style.transform = "translate(" + ((D.x - 2) * U).toFixed(1) + "px," + ((D.y - 0.5) * U).toFixed(1) + "px)";
+    var t = dropSpot();
+    if (t !== D.over) {
+      hover(D.over, false);
+      D.over = t;
+      hover(t, true);
+    }
+  }
+  function hover(mv, on) {
+    if (!mv) return;
+    var n = mv.to ? el.field.querySelector('[data-pt="' + mv.to + '"]') : el.tray.querySelector('[data-side="' + S.state.turn + '"]');
+    if (n) n.classList.toggle("is-hover", on);
+  }
+
+  /* نزدیک‌ترین خانهٔ مجاز زیر مهره */
+  function dropSpot() {
+    var best = null, near = 8.5;
+    movesFrom(D.from).forEach(function (m) {
+      var top = m.to ? G[m.to].top : (S.state.turn === 1) !== flip;
+      if (top ? D.y > 56 : D.y < 44) return;
+      var d = Math.abs(D.x - (m.to ? G[m.to].left + 5.925 : 160.9));
+      if (d < near) { near = d; best = m; }
+    });
+    return best;
+  }
+
+  function dropDrag() {
+    if (!D) return;
+    hover(D.over, false);
+    [D.man, D.sh].forEach(function (n) { if (n && n.parentNode) n.parentNode.removeChild(n); });
+    var on = D.on;
+    D = null;
+    if (on) dragEnd = Date.now();
+  }
+
+  function armDrag() {
+    el.board.addEventListener("pointerdown", function (e) {
+      if (D || !e.isPrimary || (e.button && e.button !== 0) || !canPlay() || !S.remaining.length) return;
+      var n = e.target.closest ? e.target.closest(".nb-pt, .nb-bar-slot") : null;
+      if (!n) return;
+      var from = n.hasAttribute("data-pt") ? +n.getAttribute("data-pt") : 0;
+      if (!from && +n.getAttribute("data-side") !== S.state.turn) return;
+      if (!movesFrom(from).length) return;
+      D = { id: e.pointerId, from: from, node: n, cx: e.clientX, cy: e.clientY, on: false, over: null };
+    });
+    el.board.addEventListener("pointermove", function (e) {
+      if (!D || e.pointerId !== D.id) return;
+      if (!D.on) {
+        if (Math.abs(e.clientX - D.cx) + Math.abs(e.clientY - D.cy) < 8) return;
+        if (!canPlay()) { D = null; return; }
+        D.on = true;
+        try { el.board.setPointerCapture(e.pointerId); } catch (x) {}
+        S.sel = { from: D.from };
+        msg("");
+        render();
+        var p = S.state.turn;
+        var n = D.from ? S.state.pts[D.from].n : S.state.bar[p];
+        var key = D.from ? "p" + D.from : "b" + p;
+        D.skin = skinsOf(key, n)[n - 1];
+        var keep = skinsOf(key, n).slice();
+        paintStack(stackOf(D.from, p), key, p, n - 1);
+        skins[key] = keep;
+        D.node.classList.remove("is-sel");
+        D.man = manEl(p, D.skin);
+        D.man.className += " is-fly";
+        D.sh = document.createElement("i");
+        D.sh.className = "nb-fly-sh is-held";
+        el.board.appendChild(D.sh);
+        el.board.appendChild(D.man);
+        sfx("pick");
+      }
+      e.preventDefault();
+      moveDrag(boardXY(e));
+    });
+    function up(e) {
+      if (!D || e.pointerId !== D.id) return;
+      if (!D.on) { D = null; return; }
+      var mv = e.type === "pointerup" ? D.over : null;
+      var at = { x: D.x, y: D.y }, from = D.from, skin = D.skin, p = S.state.turn, game = S;
+      dropDrag();
+      if (mv) { play(mv, at); return; }
+      var n = from ? S.state.pts[from].n : S.state.bar[p];
+      S.busy = true;
+      S.sel = null;
+      function back() {
+        if (S !== game) return;
+        S.busy = false;
+        autoBar();
+        render();
+        settle();
+      }
+      if (reduceMotion) { back(); return; }
+      glide(p, skin, at, place(from ? "pt" : "bar", from, p, Math.min(n, 5) - 1), { low: true }, back);
+    }
+    el.board.addEventListener("pointerup", up);
+    el.board.addEventListener("pointercancel", up);
+    /* کلیکی که مرورگر بعد از رها کردن می‌فرستد نباید انتخاب تازه بسازد */
+    el.board.addEventListener("click", function (e) {
+      if (Date.now() - dragEnd < 300 && !e.target.closest(".nb-over")) { e.stopPropagation(); e.preventDefault(); }
+    }, true);
+  }
+
+  /* ---------- بازی آنلاین ---------- */
+  function net() { return window.NardeOnline || null; }
+
+  function fromRow(g) {
+    var pts = [null];
+    for (var i = 0; i < 24; i++) pts.push(g.board[i] ? { o: g.board[i] > 0 ? 0 : 1, n: Math.abs(g.board[i]) } : null);
+    return { pts: pts, bar: [g.board[24], g.board[25]], off: [g.board[26], g.board[27]], turn: g.turn, lock: [] };
+  }
+
+  /* تخته را درست همان‌طور که سرور می‌گوید می‌چیند */
+  function openOnline(g) {
+    var o = net();
+    var me = g.white === o.uid() ? 0 : 1;
+    var names = [];
+    names[me] = o.nameOf(o.uid());
+    names[1 - me] = o.nameOf(o.rival(g));
+    reset({ mode: "online", rules: g.rules, names: names, flip: me === 1 });
+    S.gid = g.id;
+    S.me = me;
+    S.ver = g.ver;
+    S.state = fromRow(g);
+    S.rival = o.rival(g);
+    if (g.dice.length) {
+      throwDice(g.dice, g.turn, true);
+      S.dice = g.dice.slice();
+      S.remaining = C.expand(g.dice);
+      if (g.turn === me) { S.legal = C.legalMoves(S.state, S.remaining); autoBar(); }
+    }
+    render();
+    fit();
+    if (g.status === "done") finishRow(g);
+    else if (g.ver === 1) msg(me === 0 ? "قرعه به تو افتاد: سفیدی و شروع می‌کنی." : "قرعه: " + label(0) + " سفید است و شروع می‌کند.");
+  }
+
+  function finishRow(g) {
+    if (S.over) return;
+    S.ready = false;
+    finish({ winner: g.winner, kind: g.kind || 1, left: g.left_by ? (g.left_by === net().uid() ? "me" : "them") : "" });
+  }
+
+  function enterOnline() {
+    var o = net();
+    if (!o || !o.game || !el.page.classList.contains("active")) return;
+    if (S && S.gid === o.game.id) return;
+    if (skipped === o.game.id) return;
+    openOnline(o.game);
+    closeSheet();
+  }
+
+  function onNet(type, row) {
+    if (el.sheet && !el.sheet.hidden) paintSheet();
+    if (S && S.mode === "online" && row && row.id === S.gid) {
+      if (row.ver > S.ver && (!S.next || row.ver > S.next.ver)) S.next = row;
+      settle();
+      return;
+    }
+    if (S && S.mode === "online" && type === "state") {
+      S.names[1 - S.me] = net().nameOf(S.rival);
+      S.names[S.me] = net().nameOf(net().uid());
+      render();
+    }
+    if (row && row.status === "playing") {
+      if (skipped === row.id && row.ver > 1) return;
+      enterOnline();
+    }
+  }
+
+  /* خبرهای رسیده را وقتی دست خالی است پیاده می‌کند */
+  function settle() {
+    var g = S && S.next;
+    if (!g || S.busy || D) return;
+    S.next = null;
+    if (g.ver <= S.ver) return;
+    var ev = g.ev || {}, foe = 1 - S.me;
+    var ours = S.ver;
+    if (ev.t === "left") { S.ver = g.ver; finishRow(g); return; }
+    if (ev.by === foe && S.state.turn === foe && !S.over) {
+      if (ev.t === "roll" && g.ver === ours + 1 && !S.dice.length) { S.ver = g.ver; watchRoll(ev, null); return; }
+      if (ev.t === "play" && g.ver === ours + 1 && S.dice.length) { S.ver = g.ver; watchPlay(ev, g); return; }
+      if (ev.t === "play" && g.ver === ours + 2 && !S.dice.length) { S.ver = g.ver; watchRoll(ev, g); return; }
+    }
+    openOnline(g);
+  }
+
+  function watchRoll(ev, g) {
+    S.busy = true;
+    sfx("shake");
+    msg("");
+    throwDice(ev.dice, S.state.turn);
+    render();
+    later(function () {
+      S.dice = ev.dice.slice();
+      S.remaining = C.expand(ev.dice);
+      if (g) { watchPlay(ev, g); return; }
+      if (ev.stuck) { stuckTurn(ev.dice); return; }
+      S.busy = false;
+      render();
+      settle();
+    }, reduceMotion ? 0 : THROW);
+  }
+
+  function stuckTurn(d) {
+    S.busy = true;
+    render();
+    msg("تاس " + fa(d[0]) + " و " + fa(d[1]) + "، حرکتی نیست و نوبت رد می‌شود.");
+    later(function () { S.busy = false; endTurn(); settle(); }, 1700);
+  }
+
+  function watchPlay(ev, g) {
+    S.busy = true;
+    render();
+    var k = 0, game = S;
+    (function step() {
+      if (S !== game) return;
+      var raw = ev.moves[k++];
+      if (!raw) {
+        if (g.status === "done") { S.busy = false; render(); finishRow(g); return; }
+        later(function () {
+          S.busy = false;
+          endTurn();
+          var want = C.key(fromRow(g)).split("|").slice(0, 3).join("|");
+          if (C.key(S.state).split("|").slice(0, 3).join("|") !== want) { openOnline(g); return; }
+          sfx("clack", 0.08);
+          settle();
+        }, 650);
+        return;
+      }
+      var b = raw.to ? S.state.pts[raw.to] : null;
+      var src = raw.from ? S.state.pts[raw.from] : S.state.bar[S.state.turn] > 0;
+      if (!src) { openOnline(g); return; }
+      var mv = { from: raw.from, to: raw.to, die: raw.die, hit: !!(b && b.o !== S.state.turn) };
+      sfx("pick");
+      flyPiece(mv, S.state.turn, function () {
+        S.state = C.apply(S.state, mv);
+        S.remaining = dropOne(S.remaining, mv.die);
+        sfx("place", mv.hit);
+        if (mv.hit) sfx("capture");
+        render();
+        later(step, mv.hit ? 900 : 420);
+      });
+    })();
+  }
+
+  function netRoll() {
+    var game = S;
+    S.busy = true;
+    S.sel = null;
+    msg("");
+    sfx("shake");
+    render();
+    net().roll(S.gid, S.ver).then(function (g) {
+      if (S !== game) return;
+      S.ver = g.ver;
+      throwDice(g.ev.dice, S.me);
+      later(function () {
+        S.dice = g.ev.dice.slice();
+        S.remaining = C.expand(S.dice);
+        if (g.ev.stuck) { stuckTurn(S.dice); return; }
+        S.busy = false;
+        S.legal = C.legalMoves(S.state, S.remaining);
+        autoBar();
+        render();
+        settle();
+      }, reduceMotion ? 0 : THROW);
+    }, function (e) { netFail(e, game); });
+  }
+
+  /* نوبت تمام: همهٔ حرکت‌ها یک‌جا به سرور می‌رود */
+  function send() {
+    if (!S || S.busy || !S.ready) return;
+    var game = S;
+    S.busy = true;
+    render();
+    net().play(S.gid, S.ver, S.moves).then(function (g) {
+      if (S !== game) return;
+      S.ver = g.ver;
+      S.busy = false;
+      if (g.status === "done") { finishRow(g); return; }
+      msg("");
+      endTurn();
+      settle();
+    }, function (e) { netFail(e, game); });
+  }
+
+  function netFail(e, game) {
+    if (S !== game) return;
+    S.busy = false;
+    render();
+    msg(e.message);
+    var o = net();
+    o.refresh().then(function () {
+      if (S !== game || S.busy) return;
+      if (o.game && o.game.id === S.gid && (o.game.ver !== S.ver || e.code === "illegal")) {
+        S.next = null;
+        openOnline(o.game);
+      }
+    });
+  }
+
+  function rematch() {
+    var o = net(), id = S.rival, rules = S.rules;
+    openSheet("online");
+    o.invite(id, rules).then(paintSheet, function (e) { note = e.message; paintSheet(); });
+  }
+
+  /* ---------- برگهٔ «بازی تازه» ---------- */
+  var pick = null;
+  var note = "";
+  var skipped = null;
+
+  function openSheet(mode) {
+    var cfg = readCfg();
+    pick = { mode: mode || (S && S.mode) || cfg.mode, rules: S ? S.rules : cfg.rules, players: cfg.players.filter(Boolean) };
+    note = "";
+    dropDrag();
+    el.sheet.hidden = false;
+    paintSheet();
+    refreshPeople();
+  }
+  function closeSheet() { if (el.sheet) el.sheet.hidden = true; }
+  function refreshPeople() {
+    var o = net();
+    if (o && pick.mode === "online" && o.uid()) o.reload().then(function () { if (!el.sheet.hidden) paintSheet(); });
+  }
+
+  function armSheet() {
+    if (!el.sheet) return;
+    $("nbSheetX").addEventListener("click", closeSheet);
+    $("nbModes").addEventListener("click", function (e) {
+      var b = e.target.closest("button");
+      if (!b) return;
+      pick.mode = b.getAttribute("data-mode");
+      note = "";
+      paintSheet();
+      refreshPeople();
+    });
+    $("nbRules").addEventListener("click", function (e) {
+      var b = e.target.closest("button");
+      if (!b) return;
+      pick.rules = b.getAttribute("data-rules");
+      paintSheet();
+    });
+    $("nbStart").addEventListener("click", function () {
+      var o = net();
+      closeSheet();
+      newGame({ mode: pick.mode, rules: pick.rules, players: pick.mode === "hotseat" ? [pick.players[0] || "", pick.players[1] || ""] : null });
+      skipped = o && o.game ? o.game.id : null;
+    });
+    $("nbPeople").addEventListener("click", function (e) {
+      var b = e.target.closest("button[data-act]");
+      if (!b) return;
+      var act = b.getAttribute("data-act"), id = b.getAttribute("data-id"), o = net();
+      note = "";
+      if (act === "pick") {
+        var at = pick.players.indexOf(id);
+        if (at >= 0) pick.players.splice(at, 1);
+        else { if (pick.players.length > 1) pick.players.pop(); pick.players.push(id); }
+        paintSheet();
+        return;
+      }
+      if (act === "resume") { if (o.game) { skipped = null; openOnline(o.game); closeSheet(); } return; }
+      b.disabled = true;
+      var job = act === "invite" ? o.invite(id, pick.rules) :
+        act === "yes" ? o.answer(id, true) :
+        act === "no" ? o.answer(id, false) : o.leave(id);
+      job.then(paintSheet, function (x) { note = x.message; paintSheet(); o.refresh(); });
+    });
+  }
+
+  function chip(act, id, name, cls, tail) {
+    return '<button type="button" class="nb-chip ' + (cls || "") + '" data-act="' + act + '" data-id="' + esc(id).replace(/"/g, "&quot;") + '">' +
+      (window.__avatarHTML ? window.__avatarHTML(name, 44) : "") + "<span>" + esc(name) + "</span>" + (tail || "") + "</button>";
+  }
+  function row(text, name, btns) {
+    return '<div class="nb-line">' + (window.__avatarHTML ? window.__avatarHTML(name, 44) : "") + "<b>" + esc(text) + "</b>" +
+      btns.map(function (b) { return '<button type="button" class="nb-btn' + (b[3] ? " is-primary" : "") + '" data-act="' + b[0] + '" data-id="' + b[1] + '">' + b[2] + "</button>"; }).join("") + "</div>";
+  }
+
+  function paintSheet() {
+    if (!pick || !el.sheet) return;
+    var o = net(), hint = "", html = "";
+    el.sheet.querySelectorAll("[data-mode]").forEach(function (b) { b.classList.toggle("is-on", b.getAttribute("data-mode") === pick.mode); });
+    el.sheet.querySelectorAll("[data-rules]").forEach(function (b) { b.classList.toggle("is-on", b.getAttribute("data-rules") === pick.rules); });
+    $("nbStart").hidden = pick.mode === "online";
+
+    if (pick.mode === "hotseat") {
+      hint = "نفر اول سفید است و نفر دوم سیاه. بدون انتخاب هم می‌شود شروع کرد.";
+      var names = window.__playerNames ? window.__playerNames() : [];
+      html = names.map(function (n) {
+        var at = pick.players.indexOf(n);
+        return chip("pick", n, n, at >= 0 ? "is-on" : "", at >= 0 ? '<span class="nb-coin p' + at + '"></span>' : "");
+      }).join("");
+    } else if (pick.mode === "cpu") {
+      hint = "تو سفیدی و شروع می‌کنی.";
+    } else if (!o || !o.uid()) {
+      hint = "برای بازی آنلاین باید با حساب خودت وارد شوی.";
+    } else if (o.missing) {
+      hint = "بازی آنلاین هنوز روی سرور فعال نشده.";
+    } else if (o.game) {
+      hint = "هر بار یک بازی آنلاین.";
+      var n1 = o.nameOf(o.rival(o.game));
+      html = row("بازی‌ات با " + n1 + " باز است", n1, [["resume", o.game.id, "ادامه", 1], ["leave", o.game.id, "ترک بازی"]]);
+    } else {
+      o.incoming.forEach(function (g) {
+        var n = o.nameOf(g.host);
+        html += row(n + " دعوتت کرده", n, [["yes", g.id, "بازی می‌کنم", 1], ["no", g.id, "الان نه"]]);
+      });
+      if (o.outgoing) {
+        var n2 = o.nameOf(o.outgoing.guest);
+        hint = "تا وقتی اپ را باز کند و قبول کند، منتظر بمان.";
+        html += row("منتظر " + n2, n2, [["leave", o.outgoing.id, "پس گرفتن دعوت"]]);
+      } else {
+        var on = window.__onlineNames ? window.__onlineNames() : [];
+        var list = o.people.filter(function (p) { return !p.me; }).sort(function (a, b) {
+          return (on.indexOf(b.name) >= 0) - (on.indexOf(a.name) >= 0);
+        });
+        hint = !o.ready ? "در حال گرفتن فهرست…" : list.length ? "یکی را بزن تا دعوت شود. نقطهٔ سبز یعنی الان در اپ است." : "هنوز کس دیگری حساب ندارد.";
+        html += list.map(function (p) {
+          return chip("invite", p.id, p.name, "", on.indexOf(p.name) >= 0 ? '<i class="nb-dot" title="آنلاین"></i>' : "");
+        }).join("");
+      }
+      if (o.note && !note) hint = o.note;
+    }
+    $("nbSheetHint").textContent = note || hint;
+    $("nbSheetHint").classList.toggle("is-bad", !!note);
+    $("nbPeople").innerHTML = html;
   }
 
   /* ---------- اندازه ---------- */
@@ -912,6 +1405,7 @@
     if (!build()) return;
     if (!S) newGame();
     else render();
+    enterOnline();
     fit();
     setTimeout(fit, 60);
   }
@@ -923,6 +1417,7 @@
 
   /* نوبت نیمه‌کاره همان پشت صحنه تمام می‌شود (بی‌صدا) تا بازی گیر نکند */
   function leavePlay() {
+    dropDrag();
     if (S) S.sel = null;
   }
 

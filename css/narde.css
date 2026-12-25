@@ -79,47 +79,23 @@ html.narde-need-rotate #narde .nb-app {
 }
 #narde #nbClose { order: 1; }
 #narde #nbFull { order: 2; }
-#narde .nb-turn {
-  order: 4;
-  grid-column: 1 / -1;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 30px;
-  padding-top: 4px;
-  font-size: 1rem;
-  font-weight: 700;
-  white-space: nowrap;
-  text-shadow: 0 1px 3px #000;
-}
-#narde .nb-turn::before {
-  content: "";
-  flex: 0 0 34px;
-  height: 34px;
-  background: url("../img/narde/men.webp") 0 0 / 300% 200% no-repeat;
-}
-#narde .nb-app[data-turn="1"] .nb-turn::before {
-  background-position: 0 100%;
-}
 #narde .nb-seg {
-  grid-column: 1 / -1;
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(3, 1fr);
   padding: 2px;
   border-radius: 9px;
   background: rgba(0, 0, 0, 0.42);
 }
-#narde #nbModes { order: 5; }
-#narde #nbRules { order: 6; }
+#narde .nb-seg.is-two { grid-template-columns: 1fr 1fr; }
 #narde .nb-seg button {
-  min-height: 28px;
-  padding: 0 2px;
+  min-height: 40px;
+  padding: 0 10px;
   border: 0;
   border-radius: 7px;
   background: transparent;
   color: rgba(240, 223, 189, 0.62);
   font: inherit;
-  font-size: 0.7rem;
+  font-size: 0.82rem;
   font-weight: 700;
   white-space: nowrap;
   cursor: pointer;
@@ -134,8 +110,8 @@ html.narde-need-rotate #narde .nb-app {
   grid-row: 2;
   display: flex;
   flex-direction: column;
-  justify-content: flex-end;
-  gap: 8px;
+  justify-content: space-between;
+  gap: 6px;
   min-height: 0;
 }
 #narde .nb-dice {
@@ -198,13 +174,6 @@ html.narde-need-rotate #narde .nb-app {
   box-shadow: none;
   cursor: default;
 }
-#narde .nb-meta {
-  text-align: center;
-  font-size: 0.68rem;
-  color: rgba(240, 223, 189, 0.72);
-  white-space: nowrap;
-}
-
 /* ---------- تخته ---------- */
 #narde .nb-arena {
   grid-column: 1;
@@ -223,7 +192,7 @@ html.narde-need-rotate #narde .nb-app {
   box-shadow:
     2px 3px 4px rgba(0, 0, 0, 0.7),
     8px 14px 26px rgba(0, 0, 0, 0.75);
-  touch-action: manipulation;
+  touch-action: none;
 }
 #narde .nb-field {
   position: absolute;
@@ -465,17 +434,8 @@ html.narde-need-rotate #narde .nb-app {
   color: #ffe3ab;
 }
 #narde .nb-over-text { font-size: 0.95rem; }
-#narde .nb-over .nb-btn { min-width: 130px; min-height: 44px; }
-
-/* گوشی‌های کوتاه */
-@media (max-height: 350px) and (orientation: landscape), (max-width: 350px) and (orientation: portrait) {
-  #narde .nb-app { row-gap: 4px; }
-  #narde .nb-top { gap: 4px; }
-  #narde .nb-seg button { min-height: 24px; }
-  #narde .nb-foot { gap: 5px; }
-  #narde #nbRoll { min-height: 40px; }
-  #narde .nb-btn { min-height: 32px; }
-}
+#narde .nb-over-btns { display: flex; gap: 8px; }
+#narde .nb-over .nb-btn { min-width: 130px; min-height: 44px; font-size: 0.85rem; }
 
 /* سایهٔ مهرهٔ بلندشده و تاس بازی‌شده */
 #narde .nb-fly-sh {
@@ -493,3 +453,180 @@ html.narde-need-rotate #narde .nb-app {
 }
 #narde .nb-cube { transition: filter 0.25s ease; }
 #narde .nb-cube.is-used { filter: brightness(0.5) saturate(0.7); }
+#narde .nb-fly-sh.is-held { opacity: 0.45; }
+#narde .nb-pt.is-hover.is-target::after { background: rgba(255, 214, 130, 0.72); }
+#narde .nb-tray-half.is-hover { background: rgba(255, 205, 110, 0.28); }
+
+/* ---------- بازیکن‌ها ---------- */
+#narde .nb-coin {
+  display: inline-block;
+  flex: 0 0 auto;
+  width: 17px;
+  height: 17px;
+  background: url("../img/narde/men.webp") 0 0 / 300% 200% no-repeat;
+}
+#narde .nb-coin.p1 { background-position: 0 100%; }
+#narde .nb-seat {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 5px 6px;
+  border-radius: 12px;
+  opacity: 0.62;
+  transition: opacity 0.25s ease, background 0.25s ease;
+}
+#narde .nb-seat.is-on {
+  opacity: 1;
+  background: rgba(0, 0, 0, 0.5);
+  box-shadow: inset 0 0 0 1.5px rgba(255, 220, 144, 0.75);
+}
+#narde .nb-app .avatar { flex: 0 0 auto; margin: 0; }
+#narde .nb-who { min-width: 0; display: grid; gap: 1px; }
+#narde .nb-who b {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.86rem;
+  text-shadow: 0 1px 3px #000;
+}
+#narde .nb-who small {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 0.68rem;
+  white-space: nowrap;
+  color: rgba(240, 223, 189, 0.85);
+}
+
+/* ---------- برگهٔ بازی تازه ---------- */
+#narde .nb-sheet {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  box-sizing: border-box;
+  padding: 12px max(16px, env(safe-area-inset-right)) 12px max(16px, env(safe-area-inset-left));
+  background: rgba(18, 11, 7, 0.95);
+}
+html.narde-need-rotate #narde .nb-sheet {
+  padding: 12px max(16px, env(safe-area-inset-bottom)) 12px max(16px, env(safe-area-inset-top));
+}
+#narde .nb-sheet[hidden],
+#narde .nb-sheet [hidden] { display: none; }
+#narde .nb-sheet-top,
+#narde .nb-sheet-end {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+#narde .nb-sheet .nb-seg { background: rgba(255, 255, 255, 0.07); }
+#narde .nb-sheet .nb-icon { width: 42px; height: 42px; background: rgba(255, 255, 255, 0.09); }
+#narde .nb-sheet-hint { margin: 0; font-size: 0.86rem; color: rgba(240, 223, 189, 0.85); }
+#narde .nb-sheet-hint.is-bad { color: #ffb4a4; }
+#narde .nb-people {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(156px, 1fr));
+  align-content: start;
+  gap: 8px;
+}
+#narde .nb-chip {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  min-height: 58px;
+  padding: 6px 9px;
+  border: 0;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.07);
+  color: var(--cream);
+  font: inherit;
+  font-size: 0.86rem;
+  font-weight: 700;
+  text-align: start;
+  cursor: pointer;
+}
+#narde .nb-chip > span:nth-child(2) {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#narde .nb-chip.is-on { background: rgba(255, 220, 144, 0.2); box-shadow: inset 0 0 0 2px #ffdc90; }
+#narde .nb-chip:disabled { opacity: 0.5; }
+#narde .nb-chip .nb-coin { width: 30px; height: 30px; }
+#narde .nb-dot { flex: 0 0 auto; width: 10px; height: 10px; border-radius: 50%; background: #6fce7c; }
+#narde .nb-line {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.07);
+}
+#narde .nb-line b { flex: 1 1 auto; min-width: 0; font-size: 0.92rem; }
+#narde .nb-line .nb-btn { min-width: 96px; min-height: 42px; background: rgba(255, 255, 255, 0.1); }
+#narde .nb-line .nb-btn.is-primary { background: linear-gradient(180deg, #f6e6c5, #dcc193); }
+#narde .nb-sheet-end .nb-btn { min-width: 150px; min-height: 44px; font-size: 1rem; }
+#narde .nb-sheet-end .nb-seg { min-width: 210px; }
+
+/* ---------- نوار دعوت (روی همهٔ تب‌ها) ---------- */
+.nb-call {
+  position: fixed;
+  z-index: 9000;
+  top: calc(10px + env(safe-area-inset-top));
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  box-sizing: border-box;
+  width: max-content;
+  max-width: calc(100% - 20px);
+  padding: 9px 12px;
+  border-radius: 14px;
+  background: #24160d;
+  color: #f8e8c8;
+  font-family: var(--font);
+  direction: rtl;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.6), inset 0 0 0 1px rgba(255, 220, 144, 0.35);
+}
+.nb-call[hidden] { display: none; }
+#narde .nb-app > .nb-call { position: absolute; z-index: 30; }
+.nb-call b { font-size: 0.9rem; }
+.nb-call button {
+  min-height: 40px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.12);
+  color: inherit;
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.nb-call button.is-yes { background: linear-gradient(180deg, #f6e6c5, #dcc193); color: #2b1a0d; }
+
+/* گوشی‌های کوتاه */
+@media (max-height: 350px) and (orientation: landscape), (max-width: 350px) and (orientation: portrait) {
+  #narde .nb-app { row-gap: 3px; }
+  #narde .nb-foot { gap: 3px; }
+  #narde .nb-seat { padding: 3px 5px; }
+  #narde #nbRoll { min-height: 40px; }
+  #narde .nb-btn { min-height: 32px; }
+  #narde .nb-sheet { gap: 6px; padding-top: 8px; padding-bottom: 8px; }
+}

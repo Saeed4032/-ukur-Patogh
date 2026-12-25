@@ -10,23 +10,13 @@
     '<div class="nb-app" id="nbApp">' +
       '<div class="nb-top">' +
         '<button type="button" id="nbClose" class="nb-icon" aria-label="بستن تخته">✕</button>' +
-        '<div id="nbTurn" class="nb-turn">نوبت تو</div>' +
-        '<div class="nb-seg" id="nbModes" role="group" aria-label="حالت بازی">' +
-          '<button type="button" data-mode="hotseat" class="is-on">دونفره</button>' +
-          '<button type="button" data-mode="cpu">با کامپیوتر</button>' +
-        '</div>' +
-        '<div class="nb-seg" id="nbRules" role="group" aria-label="قواعد بازی">' +
-          '<button type="button" data-rules="iranian" class="is-on">ایرانی</button>' +
-          '<button type="button" data-rules="standard">استاندارد</button>' +
-        '</div>' +
       '</div>' +
-      '<div class="nb-hint">برای تجربهٔ بهتر، گوشی را افقی بگیرید.</div>' +
       '<div class="nb-arena" id="nbArena">' +
         '<div class="nb-board" id="nbBoard">' +
           '<div class="nb-field" id="nbField"></div>' +
           '<div class="nb-bar" id="nbBar">' +
-            '<button type="button" class="nb-bar-slot is-top" data-side="1" aria-label="بار سیاه"></button>' +
-            '<button type="button" class="nb-bar-slot is-bot" data-side="0" aria-label="بار سفید"></button>' +
+            '<button type="button" class="nb-bar-slot is-top" data-side="1" aria-label="مهره‌های خوردهٔ سیاه"></button>' +
+            '<button type="button" class="nb-bar-slot is-bot" data-side="0" aria-label="مهره‌های خوردهٔ سفید"></button>' +
           '</div>' +
           '<div class="nb-tray" id="nbTray">' +
             '<button type="button" class="nb-tray-half is-top" data-side="1" aria-label="مهره‌های بیرون‌رفتهٔ سیاه"></button>' +
@@ -36,18 +26,41 @@
           '<div class="nb-over" id="nbOver" hidden>' +
             '<div class="nb-over-title" id="nbOverTitle"></div>' +
             '<div class="nb-over-text" id="nbOverText"></div>' +
-            '<button type="button" id="nbOverNew" class="nb-btn is-primary">بازی تازه</button>' +
+            '<div class="nb-over-btns">' +
+              '<button type="button" id="nbOverNew" class="nb-btn is-primary">دوباره</button>' +
+              '<button type="button" id="nbOverSet" class="nb-btn">بازیکن‌های دیگر</button>' +
+            '</div>' +
           '</div>' +
         '</div>' +
       '</div>' +
       '<div class="nb-foot">' +
+        '<div class="nb-seat" id="nbSeatTop"></div>' +
         '<div class="nb-dice" id="nbDice" aria-live="polite"></div>' +
         '<div class="nb-actions">' +
           '<button type="button" id="nbUndo" class="nb-btn">↶ برگشت</button>' +
           '<button type="button" id="nbRoll" class="nb-btn is-primary">تاس بریز</button>' +
           '<button type="button" id="nbNew" class="nb-btn">بازی تازه</button>' +
         '</div>' +
-        '<div class="nb-meta" id="nbMeta"></div>' +
+        '<div class="nb-seat" id="nbSeatBot"></div>' +
+      '</div>' +
+      '<div class="nb-sheet" id="nbSheet" role="dialog" aria-label="بازی تازه" hidden>' +
+        '<div class="nb-sheet-top">' +
+          '<div class="nb-seg" id="nbModes" role="group" aria-label="با کی بازی می‌کنی">' +
+            '<button type="button" data-mode="hotseat">دونفره، همین گوشی</button>' +
+            '<button type="button" data-mode="cpu">با کامپیوتر</button>' +
+            '<button type="button" data-mode="online">آنلاین، دو گوشی</button>' +
+          '</div>' +
+          '<button type="button" id="nbSheetX" class="nb-icon" aria-label="برگشت به تخته">✕</button>' +
+        '</div>' +
+        '<p class="nb-sheet-hint" id="nbSheetHint"></p>' +
+        '<div class="nb-people" id="nbPeople"></div>' +
+        '<div class="nb-sheet-end">' +
+          '<div class="nb-seg is-two" id="nbRules" role="group" aria-label="قواعد بازی">' +
+            '<button type="button" data-rules="iranian">ایرانی</button>' +
+            '<button type="button" data-rules="standard">استاندارد</button>' +
+          '</div>' +
+          '<button type="button" id="nbStart" class="nb-btn is-primary">شروع</button>' +
+        '</div>' +
       '</div>' +
     '</div>';
 
@@ -71,7 +84,7 @@
   if (!document.querySelector('link[href^="css/narde.css"]')) {
     var css = el("link");
     css.rel = "stylesheet";
-    css.href = "css/narde.css?v=2";
+    css.href = "css/narde.css?v=3";
     document.head.appendChild(css);
   }
 
@@ -115,13 +128,18 @@
     else nav.appendChild(navItem);
   }
 
+  /* دعوت‌های بازی آنلاین در همهٔ تب‌ها دیده می‌شوند، پس این یکی از اول بار می‌شود */
+  var net = el("script");
+  net.src = "js/narde-online.js?v=1";
+  document.body.appendChild(net);
+
   /* بارگذاری تنبل موتور و تخته، فقط بار اول */
   var loading = false;
   var loaded = false;
   function loadNarde() {
     if (loading || loaded) return;
     loading = true;
-    var files = ["js/narde-core.js", "js/narde-board.js?v=2"];
+    var files = ["js/narde-core.js", "js/narde-board.js?v=3"];
     (function next(i) {
       if (i >= files.length) {
         loaded = true;
