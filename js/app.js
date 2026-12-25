@@ -1041,12 +1041,7 @@
       }
       var wasHidden = ta.classList.contains("hidden");
       ta.classList.remove("hidden");
-      if (wasHidden) {
-        revealCard(ta);
-        setTimeout(function () {
-          ta.scrollIntoView({ block: "nearest", behavior: "smooth" });
-        }, 150);
-      }
+      if (wasHidden) revealCard(ta);
       if (tb.dataset.skin !== "casino-3d") {
         tb.dataset.skin = "casino-3d";
         tb.innerHTML = Object.keys(TYPES)
