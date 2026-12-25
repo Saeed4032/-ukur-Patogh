@@ -253,3 +253,40 @@ body:has(#register.page.active) {
     padding-bottom: 110px;
   }
 }
+
+/* عنوان‌های برنده و نوع برد کوچک‌تر، تا دکمه‌های نوع برد بالای منو بمانند */
+@media (max-width: 767px) {
+  #register:has(.winner-side.active) #winnerArea,
+  #register:has(.winner-side.active) #typeArea {
+    padding: 8px 12px;
+  }
+  #register #winnerArea h2,
+  #register #typeArea h2 {
+    font-size: 1.25rem;
+    margin: 0 0 4px;
+    padding: 6px 14px;
+    min-height: 0;
+    height: auto;
+    line-height: 1.2;
+  }
+  #register:has(.winner-side.active) #winnerArena {
+    margin-top: 0;
+  }
+  #register:has(.winner-side.active) .winner-arena {
+    padding: 2px 0 0;
+  }
+  #register:has(.winner-side.active) .win-ring {
+    width: 150px;
+    height: 150px;
+    margin-left: -75px;
+    top: -14px;
+  }
+  #register:has(.winner-side.active) .winner-side.active .avatar {
+    width: 92px !important;
+    height: 92px !important;
+    font-size: 40px !important;
+  }
+  #register:has(.winner-side.active) #typeArea .change-players-btn {
+    margin-bottom: 6px;
+  }
+}
