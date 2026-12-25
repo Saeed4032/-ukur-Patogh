@@ -240,3 +240,16 @@ body:has(#register.page.active) {
 #register:has(.winner-side.active) #typeArea {
   margin-top: 6px;
 }
+
+/* نوع برد زیر برنده در جریان صفحه بیاید، نه روی آن */
+@media (max-width: 767px) {
+  #register .reg-dock {
+    position: static;
+    background: none;
+    padding-top: 6px;
+    z-index: auto;
+  }
+  #register:has(#typeArea:not(.hidden)) {
+    padding-bottom: 110px;
+  }
+}
