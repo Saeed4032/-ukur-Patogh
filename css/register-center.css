@@ -300,3 +300,13 @@ body:has(#register.page.active) {
     row-gap: 4px;
   }
 }
+
+@media (max-width: 767px) {
+  #register:has(.winner-side.active) .winner-side.active .avatar {
+    transform: scale(1.4);
+    transform-origin: center center;
+  }
+  #register:has(.winner-side.active) .win-ring {
+    transform: scale(1.4);
+  }
+}
