@@ -12,7 +12,6 @@
   }
   function $(id) { return document.getElementById(id); }
 
-  var PIPS = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] };
   var KEY = "patogh.narde.cfg";
   var el = {};
   var S = null;
@@ -31,6 +30,7 @@
   function sfx(name, arg) {
     var s = window.PatoghSfx;
     if (!s || typeof s[name] !== "function") return;
+    if (el.page && !el.page.classList.contains("active")) return;
     try { s[name](arg); } catch (e) {}
   }
 
@@ -39,111 +39,143 @@
     try { return node.animate(frames, opts); } catch (e) { return null; }
   }
 
-  /* تکان خوردن و تلنگر تاس‌ها */
-  function diceSounds() {
-    if (!window.PatoghSfx) return;
-    sfx("shake");
-    setTimeout(function () { sfx("bounce", 0.13); }, 190);
-    setTimeout(function () { sfx("clack", 0.09); }, 430);
-    setTimeout(function () { sfx("thud", 0.06); }, 610);
+  /* ---------- مختصات تخته ----------
+     واحد همه‌جا یک‌صدم ارتفاع تخته است (تخته ۱۷۰×۱۰۰). چون صفحه در حالت عمودی
+     با CSS می‌چرخد، هیچ جایی از getBoundingClientRect استفاده نمی‌کنیم. */
+  var U = 3;
+  var MAN = 9;
+  var G = geo();
+
+  function place(kind, index, player, i) {
+    var top = kind === "pt" ? G[index].top : player === 1;
+    var x = kind === "pt" ? G[index].left + 5.925 : kind === "bar" ? 78.7 : 160.9;
+    var y = kind === "tray" ? 5.4 + 2.95 * i : 8.5 + MAN * i;
+    return { x: x, y: top ? y : 100 - y };
   }
 
-  function shakeDice() {
-    anim(el.dice, [
-      { transform: "rotate(0deg) translateY(0) scale(1)" },
-      { transform: "rotate(-9deg) translateY(-5px) scale(1.07)", offset: 0.18 },
-      { transform: "rotate(11deg) translateY(2px) scale(0.96)", offset: 0.38 },
-      { transform: "rotate(-7deg) translateY(-3px) scale(1.05)", offset: 0.58 },
-      { transform: "rotate(5deg) translateY(1px) scale(0.99)", offset: 0.76 },
-      { transform: "rotate(0deg) translateY(0) scale(1)" }
-    ], { duration: 620, easing: "ease-out" });
+  /* هر مهره رگهٔ چوب خودش را نگه می‌دارد، حتی وقتی جابه‌جا می‌شود */
+  var skins = {};
+  function skinsOf(key, n) {
+    var a = skins[key] || (skins[key] = []);
+    while (a.length < n) a.push((key.length * 5 + a.length * 7 + (parseInt(key.slice(1), 10) || 0)) % 3);
+    a.length = n;
+    return a;
   }
 
-  /* جا افتادن مهره در خانهٔ مقصد */
-  function popStack(node) {
-    var stack = (node && node.querySelector ? node.querySelector(".nb-stack") : null) || node;
-    anim(stack, [
-      { transform: "scale(0.84)" },
-      { transform: "scale(1.07)", offset: 0.55 },
-      { transform: "scale(1)" }
-    ], { duration: 170, easing: "ease-out" });
+  function manEl(player, skin) {
+    var d = document.createElement("span");
+    d.className = "nb-man p" + player + (skin ? " v" + skin : "");
+    return d;
   }
 
-  /* لرزش کوتاه بار/سینی وقتی مهره می‌خورد */
-  function bumpBox(node) {
-    anim(node, [
-      { transform: "scale(1)" },
-      { transform: "scale(1.09)" },
-      { transform: "scale(0.97)" },
-      { transform: "scale(1)" }
-    ], { duration: 240, easing: "ease-in-out" });
-  }
-
-  /* مرکز یک خانه/بار/سینی در مختصات تخته */
-  function spot(node, size) {
-    var b = el.board.getBoundingClientRect();
-    var r = node.getBoundingClientRect();
-    var top = node.classList.contains("is-top");
-    var men = node.querySelectorAll(".nb-man");
-    var cy;
-    if (men.length) {
-      var mr = (top ? men[0] : men[men.length - 1]).getBoundingClientRect();
-      cy = mr.top + mr.height / 2 - b.top;
-      if (mr.width) size = mr.width;
-    } else {
-      cy = top
-        ? r.top + r.height * 0.08 + size / 2 - b.top
-        : r.bottom - r.height * 0.08 - size / 2 - b.top;
+  function paintStack(stack, key, owner, n) {
+    var a = skinsOf(key, n);
+    var shown = Math.min(n, 5);
+    var sig = owner + ":" + n + ":" + a.join("");
+    if (stack.__k === sig) return;
+    stack.__k = sig;
+    stack.innerHTML = "";
+    for (var k = 0; k < shown; k++) {
+      var m = manEl(owner, k === shown - 1 ? a[n - 1] : a[k]);
+      m.style.setProperty("--i", k);
+      if (n > 5 && k === shown - 1) {
+        var b = document.createElement("b");
+        b.textContent = fa(n);
+        m.appendChild(b);
+      }
+      stack.appendChild(m);
     }
-    return { x: r.left + r.width / 2 - b.left, y: cy, size: size };
   }
 
-  function nodeOf(kind, index, player) {
-    if (kind === "bar") return el.bar && el.bar.querySelector('.nb-bar-slot[data-side="' + player + '"]');
-    if (kind === "tray") return el.tray && el.tray.querySelector('.nb-tray-half[data-side="' + player + '"]');
-    return el.field && el.field.querySelector('[data-pt="' + index + '"]');
+  function stackOf(from, player) {
+    var node = from === 0
+      ? el.bar.querySelector('[data-side="' + player + '"]')
+      : el.field.querySelector('[data-pt="' + from + '"]');
+    return node && node.querySelector(".nb-stack");
   }
 
-  /* مهره‌ای که از مبدأ به مقصد پرواز می‌کند، بعد تغییر واقعی تخته */
-  function flyPiece(mv, player, done) {
-    if (reduceMotion || !el.board || !el.field) { done(); return; }
-    var fromN = mv.from === 0 ? nodeOf("bar", 0, player) : nodeOf("pt", mv.from, player);
-    var toN = mv.to === 0 ? nodeOf("tray", 0, player) : nodeOf("pt", mv.to, player);
-    if (!fromN || !toN) { done(); return; }
+  /* مهره بلند می‌شود، در هوا قوس می‌زند و می‌نشیند؛ سایه‌اش روی تخته جدا می‌ماند */
+  function glide(player, skin, a, b, opts, done) {
+    var u = U;
+    var man = manEl(player, skin);
+    man.className += " is-fly" + (opts.hit ? " is-hit" : "");
+    var sh = document.createElement("i");
+    sh.className = "nb-fly-sh";
+    el.board.appendChild(sh);
+    el.board.appendChild(man);
 
-    var stack = fromN.querySelector(".nb-stack") || fromN;
-    var size = Math.round(stack.getBoundingClientRect().width) || 20;
-    var a = spot(fromN, size);
-    var b = spot(toN, a.size);
-    size = Math.round(a.size) || 18;
+    var dist = Math.sqrt((b.x - a.x) * (b.x - a.x) + (b.y - a.y) * (b.y - a.y));
+    var ms = Math.round(Math.min(640, 300 + dist * 3.2));
+    var high = Math.min(1, 0.55 + dist / 160);
+    var fm = [], fs = [], steps = 16;
+    for (var k = 0; k <= steps; k++) {
+      var t = k / steps;
+      var e = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+      var lift = Math.pow(Math.sin(Math.PI * t), 0.8) * high;
+      var x = a.x + (b.x - a.x) * e, y = a.y + (b.y - a.y) * e;
+      var sc = 1 + 0.2 * lift;
+      var flat = opts.tray && t > 0.7 ? 1 - 0.69 * (t - 0.7) / 0.3 : 1;
+      fm.push({ transform: "translate(" + ((x - 4.5) * u).toFixed(2) + "px," + ((y - 4.5 - 4 * lift) * u).toFixed(2) + "px) scale(" + sc.toFixed(3) + "," + (sc * flat).toFixed(3) + ")" });
+      fs.push({
+        transform: "translate(" + ((x - 4.5 + 4 * lift) * u).toFixed(2) + "px," + ((y - 4.5 + 5 * lift) * u).toFixed(2) + "px) scale(" + (1 + 0.1 * lift).toFixed(3) + ")",
+        opacity: Math.min(1, lift * 4) * (0.62 - 0.2 * lift)
+      });
+    }
+    man.style.transform = fm[steps].transform;
+    var run = anim(man, fm, { duration: ms });
+    anim(sh, fs, { duration: ms, fill: "forwards" });
 
-    var ghost = document.createElement("div");
-    ghost.className = "nb-man p" + player;
-    ghost.style.position = "absolute";
-    ghost.style.left = "0px";
-    ghost.style.top = "0px";
-    ghost.style.width = size + "px";
-    ghost.style.pointerEvents = "none";
-    ghost.style.zIndex = "6";
-    el.board.appendChild(ghost);
-
-    var mid = { x: (a.x + b.x) / 2, y: Math.min(a.y, b.y) - Math.max(14, size * 0.8) };
-    var half = size / 2;
-    var run = anim(ghost, [
-      { transform: "translate(" + (a.x - half) + "px," + (a.y - half) + "px) scale(0.92)", opacity: 0.9 },
-      { transform: "translate(" + (mid.x - half) + "px," + (mid.y - half) + "px) scale(1.1)", opacity: 1, offset: 0.55 },
-      { transform: "translate(" + (b.x - half) + "px," + (b.y - half) + "px) scale(1)", opacity: 1 }
-    ], { duration: 240, easing: "cubic-bezier(.34,.72,.4,1)" });
-
-    var finished = false;
+    var ended = false;
     function end() {
-      if (finished) return;
-      finished = true;
-      if (ghost.parentNode) ghost.parentNode.removeChild(ghost);
-      done();
+      if (ended) return;
+      ended = true;
+      if (done) done();
+      if (man.parentNode) man.parentNode.removeChild(man);
+      if (sh.parentNode) sh.parentNode.removeChild(sh);
     }
     if (run) run.onfinish = end;
-    setTimeout(end, 380);
+    setTimeout(end, ms + 160);
+  }
+
+  /* یک حرکت کامل: برداشتن، نشاندن، و اگر مهره خورد رفتنش روی لولا */
+  function flyPiece(mv, player, done) {
+    var game = S;
+    var st = S.state;
+    var fromKey = mv.from === 0 ? "b" + player : "p" + mv.from;
+    var toKey = mv.to === 0 ? "t" + player : "p" + mv.to;
+    var foe = 1 - player;
+    var nFrom = mv.from === 0 ? st.bar[player] : st.pts[mv.from].n;
+    var skin = skinsOf(fromKey, nFrom)[nFrom - 1];
+    var dest = mv.to ? st.pts[mv.to] : null;
+    var nTo = mv.to === 0 ? st.off[player] : dest && dest.o === player ? dest.n : 0;
+    var hitSkin = mv.hit ? skinsOf(toKey, 1)[0] : 0;
+    var nBar = st.bar[foe];
+
+    var a = place(mv.from === 0 ? "bar" : "pt", mv.from, player, Math.min(nFrom, 5) - 1);
+    var b = place(mv.to === 0 ? "tray" : "pt", mv.to, player, mv.to === 0 ? nTo : Math.min(nTo, 4));
+
+    function land() {
+      if (S !== game) return;
+      if (mv.to) {
+        skins[toKey] = (mv.hit ? [] : skinsOf(toKey, nTo).slice()).concat(skin);
+      }
+      if (mv.hit) skins["b" + foe] = skinsOf("b" + foe, nBar).slice().concat(hitSkin);
+      done();
+    }
+
+    if (reduceMotion) { land(); return; }
+
+    paintStack(stackOf(mv.from, player), fromKey, player, nFrom - 1);
+    glide(player, skin, a, b, { tray: mv.to === 0 }, function () {
+      land();
+      if (S !== game || !mv.hit) return;
+      var top = stackOf(0, foe).lastChild;
+      if (top) top.classList.add("is-gone");
+      glide(foe, hitSkin, place("pt", mv.to, foe, 0), place("bar", 0, foe, Math.min(nBar, 4)), { hit: true }, function () {
+        if (top) top.classList.remove("is-gone");
+        if (S === game) sfx("place", false);
+      });
+    });
   }
 
   /* ---------- تنظیمات ذخیره‌شده ---------- */
@@ -170,12 +202,12 @@
      هر دو بازیکن سمت راست بیرون می‌برند. */
   function geo() {
     var out = {};
-    var W = 6.9;
+    var W = 11.85, L = 3.6, R = 82.7;
     var i;
-    for (i = 13; i <= 18; i++) out[i] = { left: 0.8 + (i - 13) * W, top: true };
-    for (i = 7; i <= 12; i++) out[i] = { left: 0.8 + (12 - i) * W, top: false };
-    for (i = 19; i <= 24; i++) out[i] = { left: 51.5 + (i - 19) * W, top: true };
-    for (i = 1; i <= 6; i++) out[i] = { left: 51.5 + (6 - i) * W, top: false };
+    for (i = 13; i <= 18; i++) out[i] = { left: L + (i - 13) * W, top: true };
+    for (i = 7; i <= 12; i++) out[i] = { left: L + (12 - i) * W, top: false };
+    for (i = 19; i <= 24; i++) out[i] = { left: R + (i - 19) * W, top: true };
+    for (i = 1; i <= 6; i++) out[i] = { left: R + (6 - i) * W, top: false };
     return out;
   }
 
@@ -206,18 +238,15 @@
     el.modes = $("nbModes");
     el.rules = $("nbRules");
 
-    var G = geo();
-    var i, p, node, stack;
+    var i, p;
     for (i = 1; i <= 24; i++) {
       p = document.createElement("button");
       p.type = "button";
       p.className = "nb-pt " + (G[i].top ? "is-top" : "is-bot") + (i % 2 ? " tone-a" : " tone-b");
       p.setAttribute("data-pt", String(i));
-      p.style.left = G[i].left + "%";
+      p.style.left = "calc(var(--u) * " + G[i].left.toFixed(2) + ")";
       p.innerHTML =
-        '<span class="nb-tri" aria-hidden="true"></span>' +
-        '<span class="nb-stack" aria-hidden="true"></span>' +
-        '<span class="nb-num" aria-hidden="true">' + fa(i) + "</span>";
+        '<span class="nb-stack" aria-hidden="true"></span>';
       p.addEventListener("click", onPoint);
       el.field.appendChild(p);
     }
@@ -278,6 +307,9 @@
     var rules = (opts && opts.rules) || cfg.rules;
 
     clearTimers();
+    skins = {};
+    clearDice();
+    el.board.querySelectorAll(".is-fly, .nb-fly-sh").forEach(function (n) { n.parentNode.removeChild(n); });
     C = N.create(rules);
     S = {
       state: C.start(),
@@ -294,7 +326,7 @@
     };
     saveCfg();
     hideOver();
-    msg(mode === "cpu" ? "بازی تازه — تو سفیدی. تاس بریز." : "بازی دونفره — هر کس به نوبت تاس می‌ریزد.");
+    msg(mode === "cpu" ? "بازی تازه، تو سفیدی. تاس بریز." : "بازی دونفره، سفید شروع می‌کند.");
     render();
     fit();
   }
@@ -318,6 +350,8 @@
     if (!el.msg) return;
     el.msg.textContent = text || "";
     el.msg.classList.toggle("is-on", !!text);
+    clearTimeout(el.__msgT);
+    if (text) el.__msgT = setTimeout(function () { el.msg.classList.remove("is-on"); }, 2200);
   }
 
   /* ---------- نوبت ---------- */
@@ -335,64 +369,165 @@
   }
 
   /* ---------- تاس ---------- */
-  function pipsHtml(v) {
-    var P = { 1: [[50, 50]], 2: [[28, 28], [72, 72]], 3: [[28, 28], [50, 50], [72, 72]], 4: [[28, 28], [72, 28], [28, 72], [72, 72]], 5: [[28, 28], [72, 28], [50, 50], [28, 72], [72, 72]], 6: [[28, 28], [72, 28], [28, 50], [72, 50], [28, 72], [72, 72]] }[v] || [];
-    return P.map(function (p) { return '<i style="left:' + p[0] + '%;top:' + p[1] + '%"></i>'; }).join('');
+  /* کدام چرخش، وجه v را رو به بالا می‌آورد (روبه‌روها همیشه ۷ می‌شوند) */
+  var FACE = {
+    1: "", 6: "rotateY(180deg)",
+    2: "rotateX(-90deg)", 5: "rotateX(90deg)",
+    3: "rotateY(-90deg)", 4: "rotateY(90deg)"
+  };
+  var SHOW = {
+    1: "", 6: "rotateY(-180deg)",
+    2: "rotateX(90deg)", 5: "rotateX(-90deg)",
+    3: "rotateY(90deg)", 4: "rotateY(-90deg)"
+  };
+  var cubes = [];
+
+  function clearDice() {
+    cubes.forEach(function (c) {
+      [c.node, c.sh].forEach(function (n) { if (n.parentNode) n.parentNode.removeChild(n); });
+    });
+    cubes = [];
   }
 
-  /* تاس‌ها از بالای تخته داخلش می‌افتند، چند بار می‌پرند و با صدا می‌نشینند */
-  function dropDice(vals) {
-    var board = el.board;
-    if (!board || !board.clientWidth || reduceMotion) return;
-    board.querySelectorAll(".nb-fall").forEach(function (n) { n.parentNode.removeChild(n); });
-    var W = board.clientWidth, H = board.clientHeight;
-    var size = Math.max(28, Math.round(H * 0.11));
-    var dur = 760;
-    [0, 1].forEach(function (k) {
-      var node = document.createElement("div");
-      node.className = "nb-fall";
-      node.style.width = size + "px";
-      node.style.height = size + "px";
-      node.innerHTML = pipsHtml(vals[k]);
-      board.appendChild(node);
-      var x = Math.round(W * (0.36 + Math.random() * 0.2) + k * size * 1.5 - size * 0.75);
-      var y = Math.round(H * (0.4 + Math.random() * 0.2) - size / 2);
-      var r = Math.round(Math.random() * 60 - 30);
-      anim(node, [
-        { transform: "translate(" + x + "px," + (-size * 2) + "px) rotate(" + (r - 120) + "deg)", offset: 0, easing: "cubic-bezier(.55,0,1,.45)" },
-        { transform: "translate(" + x + "px," + y + "px) rotate(" + r + "deg) scale(1.04,.94)", offset: .5, easing: "ease-out" },
-        { transform: "translate(" + x + "px," + (y - size * .32) + "px) rotate(" + (r + 22) + "deg)", offset: .7, easing: "ease-in" },
-        { transform: "translate(" + x + "px," + y + "px) rotate(" + (r + 34) + "deg)", offset: .85, easing: "ease-out" },
-        { transform: "translate(" + x + "px," + (y - size * .08) + "px) rotate(" + (r + 40) + "deg)", offset: .93, easing: "ease-in" },
-        { transform: "translate(" + x + "px," + y + "px) rotate(" + (r + 40) + "deg)", offset: 1 }
-      ], { duration: dur, fill: "forwards" });
-      if (k === 0) {
-        setTimeout(function () { sfx("bounce", 0.14); }, dur * 0.5);
-        setTimeout(function () { sfx("clack", 0.1); }, dur * 0.7);
-        setTimeout(function () { sfx("thud", 0.07); }, dur * 0.85);
+  /* مثل برداشتن تاس‌ها از روی تخته */
+  function liftDice() {
+    cubes.forEach(function (c) {
+      [c.node, c.sh].forEach(function (n) {
+        var run = anim(n, [{ opacity: getComputedStyle(n).opacity }, { opacity: 0 }], { duration: 220, fill: "forwards" });
+        function off() { if (n.parentNode) n.parentNode.removeChild(n); }
+        if (run) { run.onfinish = off; setTimeout(off, 320); } else off();
+      });
+    });
+    cubes = [];
+  }
+
+  /* بازترین جای تخته را پیدا می‌کند تا تاس روی مهره‌ها ننشیند */
+  function restSpots() {
+    function gap(x) {
+      var a = 5, b = 95;
+      for (var i = 1; i <= 24; i++) {
+        var p = S.state.pts[i];
+        if (!p || Math.abs(G[i].left + 5.925 - x) > 10.5) continue;
+        var h = 4 + MAN * Math.min(p.n, 5);
+        if (G[i].top) a = Math.max(a, h); else b = Math.min(b, 100 - h);
       }
-      setTimeout(function () {
-        var out = anim(node, [{ opacity: 1 }, { opacity: 0 }], { duration: 420, fill: "forwards" });
-        if (out) out.onfinish = function () { if (node.parentNode) node.parentNode.removeChild(node); };
-        else if (node.parentNode) node.parentNode.removeChild(node);
-      }, dur + 1700);
+      return { x: x, lo: a, hi: b, room: b - a };
+    }
+    var all = [], x;
+    for (x = 11; x <= 68; x += 2) all.push(gap(x));
+    for (x = 90; x <= 147; x += 2) all.push(gap(x));
+    var best = null;
+    for (var i = 0; i < all.length; i++) {
+      for (var j = i + 1; j < all.length; j++) {
+        var d = all[j].x - all[i].x;
+        if (d < 14 || d > 26 || (all[i].x < 78 && all[j].x > 78)) continue;
+        var v = Math.min(24, all[i].room) + Math.min(24, all[j].room) + Math.random() * 9 - Math.abs(50 - (all[i].lo + all[i].hi) / 2) * 0.15;
+        if (!best || v > best.v) best = { v: v, p: [all[i], all[j]] };
+      }
+    }
+    return best.p.map(function (g) {
+      var slack = Math.max(0, Math.min(9, (g.room - 13) / 2));
+      return { x: g.x, y: (g.lo + g.hi) / 2 + (Math.random() * 2 - 1) * slack };
     });
   }
+
+  var THROW = 1150;
+
+  /* پرتاب واقعی: از سمت بازیکن می‌آیند، می‌غلتند، سه بار می‌پرند و می‌ایستند */
+  function throwDice(vals, player) {
+    clearDice();
+    var u = U;
+    var rest = restSpots();
+    [0, 1].forEach(function (k) {
+      var node = document.createElement("div");
+      node.className = "nb-cube";
+      var inner = document.createElement("div");
+      inner.className = "nb-cube-in";
+      for (var f = 1; f <= 6; f++) {
+        var face = document.createElement("i");
+        face.className = "nb-face";
+        face.style.backgroundPosition = (f - 1) * 20 + "% 0";
+        face.style.transform = FACE[f] + " translateZ(calc(var(--u) * 4.1))";
+        inner.appendChild(face);
+      }
+      node.appendChild(inner);
+      var sh = document.createElement("div");
+      sh.className = "nb-cube-sh";
+
+      var p = rest[k];
+      var turn = Math.random() * 70 - 35;
+      var calc = function (x, y) { return "translate(calc(var(--u) * " + x.toFixed(2) + "),calc(var(--u) * " + y.toFixed(2) + "))"; };
+      node.style.transform = calc(p.x, p.y);
+      inner.style.transform = "rotateZ(" + turn.toFixed(1) + "deg) " + SHOW[vals[k]];
+      sh.style.transform = calc(p.x + 0.9, p.y + 1.2) + " rotate(" + turn.toFixed(1) + "deg)";
+      el.board.appendChild(sh);
+      el.board.appendChild(node);
+      cubes.push({ node: node, sh: sh, val: vals[k] });
+      if (reduceMotion) return;
+
+      var sx = p.x + (p.x > 78 ? 1 : -1) * (24 + k * 12);
+      var sy = player === 1 ? -22 : 122;
+      var spinX = (player === 1 ? -1 : 1) * (720 + Math.random() * 200);
+      var spinY = (p.x > sx ? 1 : -1) * (360 + Math.random() * 260);
+      var spinZ = Math.random() * 160 - 80;
+      var fm = [], fi = [], fs = [], steps = 36;
+      var cut = [0, 0.4, 0.68, 0.86, 1], tall = [0, 11, 5, 1.6];
+      for (var q = 0; q <= steps; q++) {
+        var t = q / steps;
+        var e = 1 - Math.pow(1 - t, 2.3);
+        var h;
+        if (t < cut[1]) h = 26 * (1 - Math.pow(t / cut[1], 2));
+        else {
+          var s = t < cut[2] ? 1 : t < cut[3] ? 2 : 3;
+          var w = Math.min(1, (t - cut[s]) / (cut[s + 1] - cut[s]));
+          h = tall[s] * 4 * w * (1 - w);
+        }
+        var x = sx + (p.x - sx) * e, y = sy + (p.y - sy) * e;
+        var left = Math.pow(Math.max(0, 1 - t / 0.94), 1.7);
+        fm.push({ transform: "translate(" + (x * u).toFixed(2) + "px," + ((y - h * 0.35) * u).toFixed(2) + "px) scale(" + (1 + h * 0.016).toFixed(3) + ")" });
+        fi.push({ transform: "rotateZ(" + (turn + spinZ * left).toFixed(1) + "deg) rotateX(" + (spinX * left).toFixed(1) + "deg) rotateY(" + (spinY * left).toFixed(1) + "deg) " + SHOW[vals[k]] });
+        fs.push({
+          transform: "translate(" + ((x + 0.9 + h * 0.5) * u).toFixed(2) + "px," + ((y + 1.2 + h * 0.6) * u).toFixed(2) + "px) rotate(" + (turn + spinZ * left).toFixed(1) + "deg) scale(" + (1 + h * 0.012).toFixed(3) + ")",
+          opacity: Math.max(0.25, 1 - h * 0.05)
+        });
+      }
+      var ms = THROW - 110 + k * 90;
+      anim(node, fm, { duration: ms });
+      anim(inner, fi, { duration: ms });
+      anim(sh, fs, { duration: ms });
+      later(function () { sfx(k ? "clack" : "bounce", 0.14); }, ms * cut[1]);
+      later(function () { sfx(k ? "bounce" : "clack", 0.09); }, ms * cut[2]);
+      if (k) later(function () { sfx("thud", 0.06); }, ms * cut[3]);
+    });
+  }
+
+  function markDice() {
+    if (cubes.length < 2) return;
+    var used = [false, false];
+    if (cubes[0].val === cubes[1].val) {
+      used = [S.remaining.length <= 2, S.remaining.length === 0];
+    } else {
+      cubes.forEach(function (c, k) { used[k] = S.remaining.indexOf(c.val) < 0; });
+    }
+    cubes.forEach(function (c, k) { c.node.classList.toggle("is-used", S.dice.length > 0 && used[k]); });
+  }
+
   function roll() {
-    if (!canPlay() || S.remaining.length) return;
-    historyPush();
+    if (!canPlay() || S.remaining.length || S.dice.length) return;
     var d = C.rollDice();
     S.busy = true;
     S.sel = null;
-    S.dice = [];
-    S.remaining = [];
     S.legal = [];
     msg("");
-    shakeDice();
     sfx("shake");
-    dropDice(d);
+    throwDice(d, S.state.turn);
     render();
-    later(function () { applyRoll(d); }, reduceMotion ? 0 : 640);
+    later(function () { applyRoll(d); }, reduceMotion ? 0 : THROW);
+  }
+
+  /* مهره‌ای که روی لولاست باید اول وارد شود، پس خودش انتخاب می‌شود */
+  function autoBar() {
+    if (S.state.bar[S.state.turn] > 0 && movesFrom(0).length) S.sel = { from: 0 };
   }
 
   function applyRoll(d) {
@@ -402,13 +537,13 @@
     S.remaining = C.expand(d);
     S.sel = null;
     S.legal = C.legalMoves(S.state, S.remaining);
-    popStack(el.dice);
     if (!S.legal.length) {
-      msg("تاس " + fa(d[0]) + " و " + fa(d[1]) + " — حرکتی نیست، نوبت رد می‌شود.");
+      msg("تاس " + fa(d[0]) + " و " + fa(d[1]) + "، حرکتی نیست و نوبت رد می‌شود.");
       render();
-      later(endTurn, 950);
+      later(endTurn, 1700);
       return;
     }
+    autoBar();
     render();
   }
 
@@ -438,13 +573,12 @@
     historyPush();
     var player = S.state.turn;
     S.busy = true;
+    S.sel = null;
     sfx("pick");
+    render();
     flyPiece(mv, player, function () {
       S.busy = false;
       commitMove(mv);
-      if (mv.to) popStack(nodeOf("pt", mv.to, player));
-      if (mv.hit) bumpBox(nodeOf("bar", 0, 1 - player));
-      else if (mv.to === 0) bumpBox(nodeOf("tray", 0, player));
     });
   }
 
@@ -462,16 +596,17 @@
     if (!S.remaining.length) {
       msg("");
       render();
-      later(endTurn, 380);
+      later(endTurn, 900);
       return;
     }
     if (!S.legal.length) {
       msg("ادامهٔ تاس ممکن نیست.");
       render();
-      later(endTurn, 800);
+      later(endTurn, 1300);
       return;
     }
-    msg(mv.to === 0 ? "مهره بیرون رفت." : "");
+    msg("");
+    autoBar();
     render();
   }
 
@@ -482,6 +617,7 @@
     S.sel = null;
     S.legal = [];
     S.history = [];
+    liftDice();
     S.state = C.endTurn(S.state);
     render();
     if (S.mode === "cpu" && S.state.turn === 1) later(cpuTurn, 450);
@@ -490,26 +626,20 @@
   /* ---------- کامپیوتر ---------- */
   function cpuTurn() {
     if (!S || S.over) return;
+    var d = C.rollDice();
     S.busy = true;
     S.sel = null;
-    S.dice = [];
-    S.remaining = [];
     S.legal = [];
-    shakeDice();
     sfx("shake");
+    throwDice(d, 1);
     render();
-    later(cpuRoll, reduceMotion ? 0 : 640);
+    later(function () { cpuRoll(d); }, reduceMotion ? 0 : THROW + 350);
   }
 
-  function cpuRoll() {
+  function cpuRoll(d) {
     if (!S || S.over) return;
-    var d = C.rollDice();
-    dropDice(d);
     S.dice = d;
     S.remaining = C.expand(d);
-    S.sel = null;
-    S.legal = [];
-    popStack(el.dice);
     render();
 
     var pick = C.best(S.state, S.remaining, 1);
@@ -520,7 +650,7 @@
       S.busy = false;
       msg("کامپیوتر حرکتی نداشت.");
       render();
-      later(endTurn, 850);
+      later(endTurn, 1500);
       return;
     }
 
@@ -529,11 +659,12 @@
       if (k >= moves.length) {
         S.busy = false;
         render();
-        later(endTurn, 340);
+        later(endTurn, 700);
         return;
       }
       var mv = moves[k++];
       var me = S.state.turn;
+      sfx("pick");
       flyPiece(mv, me, function () {
         S.state = C.apply(S.state, mv);
         S.remaining = dropOne(S.remaining, mv.die);
@@ -544,9 +675,7 @@
         if (res) { S.busy = false; render(); finish(res); return; }
 
         render();
-        if (mv.to) popStack(nodeOf("pt", mv.to, me));
-        else bumpBox(nodeOf("tray", 0, me));
-        later(step, 340);
+        later(step, mv.hit ? 900 : 420);
       });
     })();
   }
@@ -554,12 +683,14 @@
   /* ---------- برگشت ---------- */
   function undo() {
     if (!S || S.busy || S.over || !S.history.length || !isHuman()) return;
+    clearTimers();
     var h = S.history.pop();
     S.state = h.state;
     S.dice = h.dice;
     S.remaining = h.remaining;
     S.sel = null;
     S.legal = S.remaining.length ? C.legalMoves(S.state, S.remaining) : [];
+    autoBar();
     render();
     msg("حرکت برگشت خورد.");
   }
@@ -572,15 +703,17 @@
     clearTimers();
 
     var w = res.winner;
-    var kindText = res.kind === 3 ? "مارس سیاه — ۳ برابر" : res.kind === 2 ? "مارس — ۲ برابر" : "برد ساده — ۱ برابر";
+    var kindText = res.kind === 3 ? "مارس سیاه، ۳ برابر" : res.kind === 2 ? "مارس، ۲ برابر" : "برد ساده، ۱ برابر";
     var title;
     if (S.mode === "cpu") title = w === 0 ? "بردی! 🎉" : "کامپیوتر برد";
     else title = (w === 0 ? "سفید" : "سیاه") + " برد! 🎉";
 
     if (el.overTitle) el.overTitle.textContent = title;
     if (el.overText) el.overText.textContent = kindText;
-    if (el.over) el.over.hidden = false;
     render();
+    later(function () { if (el.over) el.over.hidden = false; showOver(); }, 700);
+  }
+  function showOver() {
     sfx("bounce", 0.16);
     later(function () { sfx("thud", 0.08); }, 260);
     anim(el.over, [
@@ -593,73 +726,34 @@
   }
 
   function close() {
-    clearTimers();
     if (typeof window.gotoPage === "function") window.gotoPage("register");
   }
 
   /* ---------- رسم ---------- */
-  function manEl(player) {
-    var d = document.createElement("span");
-    d.className = "nb-man p" + player;
-    return d;
-  }
-
   function renderPoint(i, targets, hits, movable) {
     var node = el.field.querySelector('[data-pt="' + i + '"]');
     if (!node) return;
     var b = S.state.pts[i];
-    var stack = node.querySelector(".nb-stack");
-    var shown = b ? Math.min(b.n, 5) : 0;
-    var key = b ? b.o + ":" + b.n : "";
-    if (node.__k !== key) {
-      node.__k = key;
-      stack.innerHTML = "";
-      for (var k = 0; k < shown; k++) stack.appendChild(manEl(b.o));
-    }
-    var cnt = node.querySelector(".nb-count");
-    if (b && b.n > 5) {
-      if (!cnt) {
-        cnt = document.createElement("span");
-        cnt.className = "nb-count";
-        node.appendChild(cnt);
-      }
-      cnt.textContent = fa(b.n);
-    } else if (cnt) {
-      cnt.parentNode.removeChild(cnt);
-    }
+    paintStack(node.querySelector(".nb-stack"), "p" + i, b ? b.o : 0, b ? b.n : 0);
+    node.style.setProperty("--n", hits[i] || !b ? 0 : Math.min(b.n, 4));
     var sel = !!(S.sel && S.sel.from === i);
     node.classList.toggle("is-sel", sel);
     node.classList.toggle("is-target", !!targets[i]);
-    node.classList.toggle("is-movable", !sel && !!movable[i]);
-    node.setAttribute("aria-label", "خانهٔ " + fa(i) + (b ? "، " + fa(b.n) + " مهره" : "، خالی"));
+    node.classList.toggle("is-movable", !S.sel && !!movable[i]);
+    node.setAttribute("aria-label", "خانهٔ " + fa(i) + (b ? "، " + fa(b.n) + " مهرهٔ " + (b.o ? "سیاه" : "سفید") : "، خالی") + (targets[i] ? "، مقصد مجاز" : ""));
   }
 
-  function renderBar(targets, movable) {
+  function renderBar(movable) {
     if (!el.bar) return;
     [1, 0].forEach(function (p) {
       var box = el.bar.querySelector('[data-side="' + p + '"]');
       if (!box) return;
-      var stack = box.querySelector(".nb-stack");
       var n = S.state.bar[p];
-      if (box.__n !== n) {
-        box.__n = n;
-        stack.innerHTML = "";
-        for (var k = 0; k < Math.min(n, 5); k++) stack.appendChild(manEl(p));
-      }
-      var cnt = box.querySelector(".nb-count");
-      if (n > 5) {
-        if (!cnt) {
-          cnt = document.createElement("span");
-          cnt.className = "nb-count";
-          box.appendChild(cnt);
-        }
-        cnt.textContent = fa(n);
-      } else if (cnt) cnt.parentNode.removeChild(cnt);
-
-      var isTurn = S.state.turn === p;
-      box.classList.toggle("is-sel", !!(S.sel && S.sel.from === 0 && isTurn));
-      box.classList.toggle("is-target", !!(targets[0] && isTurn && n > 0));
-      box.classList.toggle("is-movable", !!(movable[0] && isTurn && n > 0));
+      paintStack(box.querySelector(".nb-stack"), "b" + p, p, n);
+      var mine = S.state.turn === p && n > 0;
+      box.classList.toggle("is-sel", !!(S.sel && S.sel.from === 0 && mine));
+      box.classList.toggle("is-movable", !!(!S.sel && movable[0] && mine));
+      box.style.pointerEvents = n ? "" : "none";
     });
   }
 
@@ -669,17 +763,14 @@
       var box = el.tray.querySelector('[data-side="' + p + '"]');
       if (!box) return;
       var n = S.state.off[p];
-      var key = n + ":" + S.state.turn;
-      if (box.__k !== key) {
-        box.__k = key;
+      if (box.__k !== n) {
+        box.__k = n;
         box.innerHTML = "";
-        var show = Math.min(n, 4);
-        for (var k = 0; k < show; k++) box.appendChild(manEl(p));
-        if (n) {
-          var c = document.createElement("span");
-          c.className = "nb-tray-count";
-          c.textContent = fa(n);
-          box.appendChild(c);
+        for (var k = 0; k < n; k++) {
+          var m = document.createElement("span");
+          m.className = "nb-off p" + p;
+          m.style.setProperty("--i", k);
+          box.appendChild(m);
         }
       }
       box.classList.toggle("is-target", !!(targets[0] && S.state.turn === p));
@@ -689,46 +780,27 @@
   function dieEl(v, used) {
     var d = document.createElement("div");
     d.className = "nb-die" + (used ? " is-used" : "");
+    d.setAttribute("role", "img");
     d.setAttribute("aria-label", "تاس " + fa(v));
-    var spots = PIPS[v] || [];
-    for (var i = 0; i < 9; i++) {
-      var s = document.createElement("i");
-      if (spots.indexOf(i) >= 0) s.className = "on";
-      d.appendChild(s);
-    }
+    d.style.backgroundPosition = (v - 1) * 20 + "% 0";
     return d;
   }
 
-  function dieUsedCount(v) {
-    var a = 0, b = 0;
-    S.dice.forEach(function (x) { if (x === v) a++; });
-    S.remaining.forEach(function (x) { if (x === v) b++; });
-    return a - b;
-  }
-
   function renderDice() {
+    markDice();
     if (!el.dice) return;
     el.dice.innerHTML = "";
-    if (!S.dice.length) {
-      var e1 = document.createElement("div");
-      e1.className = "nb-die is-empty";
-      el.dice.appendChild(e1);
-      el.dice.appendChild(e1.cloneNode(true));
-      return;
-    }
+    if (!S.dice.length) return;
     if (S.dice[0] === S.dice[1]) {
-      el.dice.appendChild(dieEl(S.dice[0], false));
+      el.dice.appendChild(dieEl(S.dice[0], !S.remaining.length));
       var x = document.createElement("span");
       x.className = "nb-x";
-      x.textContent = "×" + fa(S.remaining.length || 0);
+      x.textContent = "×" + fa(S.remaining.length);
       el.dice.appendChild(x);
       return;
     }
-    var seen = {};
     S.dice.forEach(function (v) {
-      var used = dieUsedCount(v);
-      seen[v] = (seen[v] || 0) + 1;
-      el.dice.appendChild(dieEl(v, seen[v] <= used));
+      el.dice.appendChild(dieEl(v, S.remaining.indexOf(v) < 0));
     });
   }
 
@@ -737,7 +809,8 @@
     var targets = {}, hits = {}, movable = {};
     var selFrom = S.sel ? S.sel.from : null;
     var i;
-    for (i = 0; i < S.legal.length; i++) {
+    if (el.app) el.app.setAttribute("data-turn", S.state.turn);
+    for (i = 0; i < S.legal.length && !S.busy; i++) {
       var m = S.legal[i];
       movable[m.from] = true;
       if (selFrom !== null && m.from === selFrom) {
@@ -746,14 +819,14 @@
       }
     }
     for (i = 1; i <= 24; i++) renderPoint(i, targets, hits, movable);
-    renderBar(targets, movable);
+    renderBar(movable);
     renderTray(targets);
     renderDice();
 
     if (el.turn) {
       var t;
       if (S.over) t = "پایان بازی";
-      else if (S.busy || (S.mode === "cpu" && S.state.turn === 1)) t = S.mode === "cpu" ? "کامپیوتر…" : "تاس…";
+      else if (S.mode === "cpu" && S.state.turn === 1) t = "کامپیوتر";
       else if (S.mode === "hotseat") t = "نوبت " + (S.state.turn === 0 ? "سفید" : "سیاه");
       else t = "نوبت تو";
       el.turn.textContent = t;
@@ -761,7 +834,7 @@
     if (el.meta) {
       el.meta.textContent = "سفید " + fa(C.pipCount(S.state, 0)) + " · سیاه " + fa(C.pipCount(S.state, 1));
     }
-    if (el.roll) el.roll.disabled = !canPlay() || !!S.remaining.length;
+    if (el.roll) el.roll.disabled = !canPlay() || !!S.remaining.length || !!S.dice.length;
     if (el.undo) el.undo.disabled = !!S.busy || S.over || !S.history.length || !isHuman();
     if (el.modes) {
       el.modes.querySelectorAll("button").forEach(function (b) {
@@ -779,8 +852,8 @@
   function onPoint() {
     if (!canPlay()) return;
     var pt = +this.getAttribute("data-pt");
-    if (!S.remaining.length) { msg("اول تاس بریز."); return; }
-    if (S.state.bar[S.state.turn] > 0 && !(S.sel && S.sel.from === 0)) { msg("اول مهرهٔ روی بار را وارد کن."); return; }
+    if (!S.remaining.length) { if (!S.dice.length) msg("اول تاس بریز."); return; }
+    if (S.state.bar[S.state.turn] > 0 && !(S.sel && S.sel.from === 0)) { msg("اول مهرهٔ وسط را وارد کن."); return; }
 
     if (S.sel) {
       var mv = findMove(S.sel.from, pt);
@@ -798,14 +871,14 @@
 
   function onBar() {
     if (!canPlay()) return;
-    if (!S.remaining.length) { msg("اول تاس بریز."); return; }
+    if (!S.remaining.length) { if (!S.dice.length) msg("اول تاس بریز."); return; }
     var p = S.state.turn;
     if (S.state.bar[p] > 0 && movesFrom(0).length) {
       S.sel = { from: 0 };
       msg("");
       render();
     } else if (S.state.bar[p] > 0) {
-      msg("مهرهٔ روی بار راهی ندارد.");
+      msg("مهرهٔ وسط راهی ندارد.");
     }
   }
 
@@ -824,12 +897,14 @@
     var W = el.arena.clientWidth;
     var H = el.arena.clientHeight;
     if (!W || !H) return;
-    var ratio = 1.9;
+    var ratio = 1.7;
     var w = Math.min(W, H * ratio);
     var h = w / ratio;
     if (h > H) { h = H; w = h * ratio; }
-    el.board.style.width = Math.round(w) + "px";
-    el.board.style.height = Math.round(h) + "px";
+    U = h / 100;
+    el.board.style.width = w.toFixed(2) + "px";
+    el.board.style.height = h.toFixed(2) + "px";
+    el.board.style.setProperty("--u", U.toFixed(4) + "px");
   }
 
   /* ---------- ورود/خروج از صفحه ---------- */
@@ -846,9 +921,9 @@
     setTimeout(fit, 120);
   }
 
+  /* نوبت نیمه‌کاره همان پشت صحنه تمام می‌شود (بی‌صدا) تا بازی گیر نکند */
   function leavePlay() {
-    clearTimers();
-    if (S) { S.busy = false; S.sel = null; }
+    if (S) S.sel = null;
   }
 
   window.Narde = { onShow: onShow, enterPlay: enterPlay, leavePlay: leavePlay };

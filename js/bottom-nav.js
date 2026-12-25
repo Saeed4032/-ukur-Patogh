@@ -25,8 +25,8 @@
         '<div class="nb-board" id="nbBoard">' +
           '<div class="nb-field" id="nbField"></div>' +
           '<div class="nb-bar" id="nbBar">' +
-            '<button type="button" class="nb-bar-slot" data-side="1" aria-label="بار سیاه"></button>' +
-            '<button type="button" class="nb-bar-slot" data-side="0" aria-label="بار سفید"></button>' +
+            '<button type="button" class="nb-bar-slot is-top" data-side="1" aria-label="بار سیاه"></button>' +
+            '<button type="button" class="nb-bar-slot is-bot" data-side="0" aria-label="بار سفید"></button>' +
           '</div>' +
           '<div class="nb-tray" id="nbTray">' +
             '<button type="button" class="nb-tray-half is-top" data-side="1" aria-label="مهره‌های بیرون‌رفتهٔ سیاه"></button>' +
@@ -44,7 +44,7 @@
         '<div class="nb-dice" id="nbDice" aria-live="polite"></div>' +
         '<div class="nb-actions">' +
           '<button type="button" id="nbUndo" class="nb-btn">↶ برگشت</button>' +
-          '<button type="button" id="nbRoll" class="nb-btn is-primary">🎲 تاس</button>' +
+          '<button type="button" id="nbRoll" class="nb-btn is-primary">تاس بریز</button>' +
           '<button type="button" id="nbNew" class="nb-btn">بازی تازه</button>' +
         '</div>' +
         '<div class="nb-meta" id="nbMeta"></div>' +
@@ -71,15 +71,8 @@
   if (!document.querySelector('link[href^="css/narde.css"]')) {
     var css = el("link");
     css.rel = "stylesheet";
-    css.href = "css/narde.css?v=1";
+    css.href = "css/narde.css?v=2";
     document.head.appendChild(css);
-  }
-
-  if (!document.querySelector('link[href^="css/narde-night.css"]')) {
-    var nightCss = el("link");
-    nightCss.rel = "stylesheet";
-    nightCss.href = "css/narde-night.css?v=4";
-    document.head.appendChild(nightCss);
   }
 
   /* بخش بازی، پیش از تب «جدول» */
@@ -128,7 +121,7 @@
   function loadNarde() {
     if (loading || loaded) return;
     loading = true;
-    var files = ["js/narde-core.js", "js/narde-board.js"];
+    var files = ["js/narde-core.js", "js/narde-board.js?v=2"];
     (function next(i) {
       if (i >= files.length) {
         loaded = true;
@@ -273,7 +266,7 @@
 })();
 
 /* تب بازی همیشه افقی است: کلاس narde-need-rotate را فقط وقتی می‌گذاریم که
-   صفحه عمودی است و تب بازی باز است. CSS (narde-night.css) همان صفحه را می‌چرخاند،
+   صفحه عمودی است و تب بازی باز است. CSS (narde.css) همان صفحه را می‌چرخاند،
    پس روی مرورگرهایی که قفل چرخش ندارند (مثل سافاری آیفون) هم افقی دیده می‌شود. */
 (function () {
   var html = document.documentElement;
