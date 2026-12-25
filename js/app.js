@@ -1021,14 +1021,6 @@
       if (hint) hint.classList.toggle("hidden", !!selected.winner);
     }
     function renderTypes() {
-      var cp = $("changePlayersBtn");
-      if (cp && !cp.dataset.bound) {
-        cp.dataset.bound = "1";
-        cp.addEventListener("click", function () {
-          var top = $("vsSlots") || $("register");
-          top.scrollIntoView({ block: "start", behavior: "smooth" });
-        });
-      }
       var ta = $("typeArea"),
         tb = $("typeButtons");
       if (!selected.pair || !selected.winner) {

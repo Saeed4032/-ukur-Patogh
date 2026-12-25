@@ -175,14 +175,6 @@
 /* کارت‌های بازی‌ها صاف و رو‌به‌رو باشند */
 #history .game-cinema { transform: none; }
 
-/* فضای پایین برای اینکه گزینه‌های نوع برد زیر منوی پایین نماند */
-#register {
-  padding-bottom: calc(150px + env(safe-area-inset-bottom, 0px));
-}
-#register #typeArea {
-  scroll-margin-bottom: 150px;
-}
-
 /* کل تب ثبت بازی قابل اسکرول باشد */
 html:has(#register.page.active),
 body:has(#register.page.active) {
@@ -191,153 +183,126 @@ body:has(#register.page.active) {
   min-height: 100%;
 }
 
-/* بعد از انتخاب برنده نام بازیکن‌ها دیده شود تا بشود بازیکن را عوض کرد */
-#register .vs-slots.has-winner .vs-slot.filled {
-  flex: 0 0 auto;
-  width: auto;
-  min-width: 84px;
-  gap: 4px;
-}
-#register .vs-slots.has-winner .vs-slot-name {
-  display: block !important;
-  font-size: 0.8rem;
-}
-
-#register .change-players-btn {
-  display: block;
-  margin: 0 auto 10px;
-  padding: 6px 14px;
-  border-radius: 999px;
-  border: 1px solid rgba(244, 207, 106, 0.5);
-  background: rgba(10, 10, 12, 0.7);
-  color: #f4cf6a;
-  font-size: 0.8rem;
-  cursor: pointer;
-}
-
-/* وقتی برنده انتخاب شده، بخش نوع برد بالاتر بیاید و بدون اسکرول دیده شود */
-#register:has(.winner-side.active) #poolSearch,
-#register:has(.winner-side.active) #playerPool {
-  display: none;
-}
-#register:has(.winner-side.active) #winnerArena {
-  padding: 4px 0 0;
-}
-#register:has(.winner-side.active) .winner-arena {
-  padding: 6px 0 0;
-}
-#register:has(.winner-side.active) .winner-side.active .avatar {
-  width: 104px !important;
-  height: 104px !important;
-  font-size: 44px !important;
-}
-#register:has(.winner-side.active) .win-ring {
-  width: 170px;
-  height: 170px;
-  margin-left: -85px;
-  top: -18px;
-}
-#register:has(.winner-side.active) #typeArea {
-  margin-top: 6px;
-}
-
-/* نوع برد زیر برنده در جریان صفحه بیاید، نه روی آن */
+/* گوشی: برنده، زیرش نوع برد، زیرش دکمهٔ ثبت، همه بالای نوار پایین.
+   برنده هر فضای خالی باقی‌مانده را پر می‌کند. */
 @media (max-width: 767px) {
   #register .reg-dock {
     position: static;
     background: none;
-    padding-top: 6px;
+    padding-top: 0;
     z-index: auto;
   }
+  #register,
   #register:has(#typeArea:not(.hidden)) {
-    padding-bottom: 110px;
+    padding-bottom: calc(var(--nav-h) + var(--safe-b) + 18px);
   }
-}
-
-/* عنوان‌های برنده و نوع برد کوچک‌تر، تا دکمه‌های نوع برد بالای منو بمانند */
-@media (max-width: 767px) {
-  #register:has(.winner-side.active) #winnerArea,
-  #register:has(.winner-side.active) #typeArea {
-    padding: 8px 12px;
+  body:has(#register.active #winnerArea:not(.hidden) .winner-side.active) {
+    padding-bottom: 0 !important;
   }
-  #register #winnerArea h2,
-  #register #typeArea h2 {
-    font-size: 1.25rem;
-    margin: 0 0 4px;
-    padding: 6px 14px;
-    min-height: 0;
-    height: auto;
-    line-height: 1.2;
+  #register:has(#winnerArea:not(.hidden) .winner-side.active) {
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    --ring: clamp(98px, calc(100vh - 474px - var(--safe-b)), calc(100vw - 126px));
+    --ring: clamp(98px, calc(100dvh - 474px - var(--safe-b)), calc(100vw - 126px));
+    margin-bottom: 0;
+    min-height: calc(100vh - 22px);
+    min-height: calc(100dvh - 22px);
   }
-  #register:has(.winner-side.active) #winnerArena {
-    margin-top: 0;
+  #register:has(#winnerArea:not(.hidden) .winner-side.active) > .card {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    margin-bottom: 0;
+    padding-bottom: 0;
   }
-  #register:has(.winner-side.active) .winner-arena {
-    padding: 2px 0 0;
+  #register:has(#winnerArea:not(.hidden) .winner-side.active) #poolSearch,
+  #register:has(#winnerArea:not(.hidden) .winner-side.active) #playerPool,
+  #register:has(#winnerArea:not(.hidden) .winner-side.active) #winnerArea h2,
+  #register:has(#winnerArea:not(.hidden) .winner-side.active) #typeArea h2 {
+    display: none;
   }
-  #register:has(.winner-side.active) .win-ring {
-    width: 150px;
-    height: 150px;
-    margin-left: -75px;
-    top: -14px;
-  }
-  #register:has(.winner-side.active) .winner-side.active .avatar {
-    width: 92px !important;
-    height: 92px !important;
-    font-size: 40px !important;
-  }
-  #register:has(.winner-side.active) #typeArea .change-players-btn {
+  #register:has(#winnerArea:not(.hidden) .winner-side.active) .vs-slots {
     margin-bottom: 6px;
   }
-}
-
-@media (max-width: 767px) {
-  #register:has(.winner-side.active) #typeButtons .choice {
-    width: 88px;
-    height: 88px;
+  #register:has(#winnerArea:not(.hidden) .winner-side.active) .vs-slots .vs-slot.filled {
+    flex: 0 0 auto;
+    width: auto;
+    min-width: 84px;
+    gap: 4px;
   }
-  #register:has(.winner-side.active) #typeButtons {
-    row-gap: 4px;
+  #register:has(#winnerArea:not(.hidden) .winner-side.active) .vs-slots .vs-slot-name {
+    display: block;
+    font-size: 0.8rem;
   }
-}
-
-@media (max-width: 767px) {
-  #register:has(.winner-side.active) .winner-side.active .avatar {
-    transform: scale(1.4);
-    transform-origin: center center;
+  #register:has(#winnerArea:not(.hidden) .winner-side.active) #winnerArea.card.subsection {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    align-self: stretch;
+    width: 100%;
+    box-sizing: border-box;
+    margin: 6px 0 0;
+    padding: 0;
   }
-  #register:has(.winner-side.active) .win-ring {
-    transform: scale(1.4);
+  #register:has(#winnerArea:not(.hidden) .winner-side.active) #winnerArena {
+    flex: 1 1 auto;
+    align-self: stretch;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
   }
-}
-
-@media (max-width: 767px) {
-  #register:has(.winner-side.active) #typeArea > h2 {
-    display: none;
+  #register:has(#winnerArea:not(.hidden) .winner-side.active) .winner-arena {
+    padding: 0;
+    gap: 6px;
   }
-  #register:has(.winner-side.active) #typeArea {
-    padding-top: 8px;
+  #register:has(#winnerArea:not(.hidden) .winner-side.active) .winner-side.active {
+    flex: 0 0 auto;
+    width: var(--ring);
+    padding: calc(var(--ring) * 0.18) 0 0;
+    gap: 0;
   }
-  #register #add {
-    padding: 10px;
+  #register:has(#winnerArea:not(.hidden) .winner-side.active) .winner-side.active .avatar {
+    width: calc(var(--ring) * 0.64) !important;
+    height: calc(var(--ring) * 0.64) !important;
+    font-size: calc(var(--ring) * 0.27) !important;
   }
-}
-
-/* برنده انتخاب‌شده فقط در گوشی بزرگ‌تر دیده شود، بدون جابه‌جا کردن چیدمان */
-@media (max-width: 767px) {
-  #register:has(.winner-side.active) .winner-side.active .avatar {
-    transform: scale(1.75);
-    transform-origin: center center;
+  #register:has(#winnerArea:not(.hidden) .winner-side.active) .winner-side.active .win-ring {
+    left: 0;
+    top: 0;
+    margin: 0;
+    width: var(--ring);
+    height: var(--ring);
   }
-  #register:has(.winner-side.active) .win-ring {
-    transform: scale(1.6);
-  }
-  #register:has(.winner-side.active) .winner-side.active .winner-name {
-    transform: scale(1.5);
-    transform-origin: center top;
+  #register:has(#winnerArea:not(.hidden) .winner-side.active) .winner-side.active .winner-name {
+    margin-top: calc(var(--ring) * 0.18);
+    font-size: 1.5rem;
     font-weight: 800;
+    line-height: 34px;
   }
-  #register:has(.winner-side.active) .change-players-btn {
-    display: none;
+  #register:has(#winnerArea:not(.hidden) .winner-side.active) #typeArea.card.subsection {
+    margin: 0;
+    padding: 6px 0 0;
+  }
+  #register:has(#winnerArea:not(.hidden) .winner-side.active) #typeButtons {
+    height: 100px;
+    align-items: center;
+  }
+  #register:has(#winnerArea:not(.hidden) .winner-side.active) #typeButtons .choice {
+    width: min(92px, 100%);
+  }
+  #register:has(#winnerArea:not(.hidden) .winner-side.active) #typeButtons .choice.active {
+    width: 100px;
+  }
+  #register:has(#winnerArea:not(.hidden) .winner-side.active) #typeButtons .choice.is-dim {
+    width: min(72px, 100%);
+  }
+  #register:has(#winnerArea:not(.hidden) .winner-side.active) .reg-dock .actions {
+    margin-top: 8px !important;
+  }
+  #register:has(#winnerArea:not(.hidden) .winner-side.active) #add {
+    padding: 10px;
   }
 }
