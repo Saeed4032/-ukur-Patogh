@@ -135,6 +135,7 @@
       if (live) refresh();
       else plan();
     });
+    if (live) plan();
   }
 
   /* اگر خبر زنده قطع باشد، خودمان سر می‌زنیم؛ وصل هم باشد، گاهی برای اطمینان */
@@ -237,4 +238,29 @@
   O.play = function (id, ver, moves) { return rpc("narde_play", { game: id, p_ver: ver, moves: moves }); };
   window.NardeOnline = O;
   hook();
+
+  /* وقتی تب «بازی آنلاین» بار اول در این صفحه باز می‌شود، اول برگهٔ «بازی تازه»
+     می‌آید تا نوع بازی (دونفره، با کامپیوتر، آنلاین) و قواعد انتخاب شود.
+     اگر بازی آنلاینِ بازی‌شده‌ای هست، خودش باز می‌شود و این برگه را می‌بندد. */
+  (function () {
+    var done = false;
+    function check() {
+      if (done) return;
+      var pg = document.getElementById("narde");
+      if (!pg || !pg.classList.contains("active")) return;
+      var field = document.getElementById("nbField");
+      if (!field || field.children.length < 24) return;
+      done = true;
+      mo.disconnect();
+      if (O.game) return;
+      var sheet = document.getElementById("nbSheet");
+      var fresh = document.getElementById("nbNew");
+      if (sheet && sheet.hidden && fresh) setTimeout(function () {
+        if (sheet.hidden && !O.game) fresh.click();
+      }, 0);
+    }
+    var mo = new MutationObserver(check);
+    mo.observe(document.documentElement, { attributes: true, childList: true, subtree: true, attributeFilter: ["class", "hidden"] });
+    check();
+  })();
 })();
