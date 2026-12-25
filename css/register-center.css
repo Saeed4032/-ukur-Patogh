@@ -310,3 +310,15 @@ body:has(#register.page.active) {
     transform: scale(1.4);
   }
 }
+
+@media (max-width: 767px) {
+  #register:has(.winner-side.active) #typeArea > h2 {
+    display: none;
+  }
+  #register:has(.winner-side.active) #typeArea {
+    padding-top: 8px;
+  }
+  #register #add {
+    padding: 10px;
+  }
+}
