@@ -322,3 +322,17 @@ body:has(#register.page.active) {
     padding: 10px;
   }
 }
+
+/* برنده انتخاب‌شده در همه اندازه‌ها بزرگ‌تر دیده شود، بدون جابه‌جا کردن چیدمان */
+#register:has(.winner-side.active) .winner-side.active .avatar {
+  transform: scale(1.4);
+  transform-origin: center center;
+}
+#register:has(.winner-side.active) .win-ring {
+  transform: scale(1.4);
+}
+#register:has(.winner-side.active) .winner-side.active .winner-name {
+  transform: scale(1.3);
+  transform-origin: center top;
+  font-weight: 800;
+}
