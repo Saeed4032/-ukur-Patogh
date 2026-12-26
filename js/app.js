@@ -2847,6 +2847,17 @@
         .join("");
     }
     function renderAnalytics() {
+      if (window.AnalyticsPro) {
+        try {
+          if (window.AnalyticsPro.render()) return;
+        } catch (e) {
+          console.error("AnalyticsPro:", e);
+        }
+      }
+      var legacy = $("anLegacy");
+      if (legacy) legacy.hidden = false;
+      var pro = $("anPro");
+      if (pro) pro.hidden = true;
       renderRecords();
       renderCharts();
     }
@@ -4172,6 +4183,18 @@
     window.__confirm = confirmDialog;
     window.__rankingSort = rankingSort;
     window.__esc = esc;
+    window.__analyticsSource = function () {
+      return {
+        games: games,
+        players: PLAYERS.slice(),
+        colors: colors,
+        avatarHTML: avatarHTML,
+        pts: pts,
+        esc: esc,
+        n: n,
+        pdate: pdate,
+      };
+    };
     window.__n = n;
     window.__percent = percent;
     window.__message = message;
