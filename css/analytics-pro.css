@@ -1,0 +1,456 @@
+/* تب آمار — طراحی جدید (analytics-pro)
+   زغالی و خنثی، طلا فقط برای تأکید؛ موبایل‌محور و راست‌به‌چپ */
+#analytics .ap {
+  --ap-surface: linear-gradient(165deg, rgba(28, 28, 31, 0.92), rgba(13, 13, 15, 0.94));
+  --ap-line: rgba(255, 255, 255, 0.08);
+  --ap-line-2: rgba(255, 255, 255, 0.14);
+  --ap-text: #ecebe6;
+  --ap-muted: #8d8b85;
+  --ap-gold: #f4cf6a;
+  --ap-gold-2: #d4af37;
+  --ap-win: #4e9a6e;
+  --ap-loss: #c4574f;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  color: var(--ap-text);
+  font-variant-numeric: tabular-nums;
+}
+#analytics .ap h2,
+#analytics .ap h3 { margin: 0; color: var(--ap-text); background: none; }
+#analytics .ap small { color: var(--ap-muted); }
+.ap-muted { color: var(--ap-muted); }
+
+/* ----- سربرگ ----- */
+.ap-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 4px 4px 2px;
+}
+#analytics .ap .ap-title {
+  font-size: 1.6rem;
+  font-weight: 900;
+  letter-spacing: -0.3px;
+  line-height: 1.2;
+}
+.ap-title::after {
+  content: "";
+  display: block;
+  width: 34px;
+  height: 3px;
+  margin-top: 6px;
+  border-radius: 3px;
+  background: linear-gradient(90deg, var(--ap-gold), transparent);
+}
+.ap-sub { margin: 6px 0 0; font-size: 0.8rem; color: var(--ap-muted); }
+
+.ap-seg {
+  display: inline-flex;
+  padding: 4px;
+  gap: 2px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--ap-line);
+}
+.ap-seg button {
+  appearance: none;
+  border: 0;
+  background: none;
+  color: var(--ap-muted);
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 700;
+  padding: 7px 13px;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: background 0.25s ease, color 0.25s ease;
+  min-height: 34px;
+}
+.ap-seg button.on {
+  background: linear-gradient(180deg, rgba(244, 207, 106, 0.2), rgba(212, 175, 55, 0.1));
+  color: var(--ap-gold);
+  box-shadow: inset 0 0 0 1px rgba(244, 207, 106, 0.3);
+}
+.ap-seg-sm { margin-bottom: 10px; }
+
+/* ----- کارت ----- */
+.ap-card {
+  position: relative;
+  padding: 16px 14px;
+  border-radius: 22px;
+  background: var(--ap-surface);
+  border: 1px solid var(--ap-line);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 14px 30px rgba(0, 0, 0, 0.38);
+  overflow: hidden;
+}
+.ap-card-h { margin-bottom: 12px; }
+#analytics .ap .ap-card-h h3 { font-size: 1.02rem; font-weight: 800; }
+.ap-card-h p { margin: 4px 0 0; font-size: 0.74rem; color: var(--ap-muted); line-height: 1.6; }
+
+.ap-reveal { animation: apUp 0.55s cubic-bezier(0.22, 0.9, 0.3, 1) both; }
+@keyframes apUp {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* ----- شاخص‌ها ----- */
+.ap-kpis { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.ap-kpi {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 13px 14px;
+  border-radius: 18px;
+  background: var(--ap-surface);
+  border: 1px solid var(--ap-line);
+  min-width: 0;
+}
+.ap-kpi-l { font-size: 0.72rem; color: var(--ap-muted); }
+.ap-kpi-v { font-size: 1.55rem; font-weight: 900; line-height: 1.1; color: var(--ap-text); }
+#analytics .ap .ap-kpi-h { font-size: 0.7rem; }
+.ap-kpi-lead {
+  grid-column: 1 / -1;
+  flex-direction: row;
+  align-items: center;
+  gap: 12px;
+  border-color: rgba(244, 207, 106, 0.28);
+  background:
+    radial-gradient(120% 140% at 100% 0%, rgba(244, 207, 106, 0.16), transparent 55%),
+    var(--ap-surface);
+}
+.ap-kpi-lead .avatar { box-shadow: 0 0 0 2px rgba(244, 207, 106, 0.6), 0 6px 18px rgba(0, 0, 0, 0.5); }
+.ap-lead-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.ap-lead-txt strong { font-size: 1.08rem; font-weight: 900; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ap-lead-txt .ap-kpi-l { color: var(--ap-gold); font-weight: 700; }
+.ap-ring { display: block; flex-shrink: 0; }
+.ap-ring-val { transition: stroke-dasharray 0.8s ease; animation: apRing 1s cubic-bezier(0.22, 0.9, 0.3, 1) both; }
+@keyframes apRing { from { stroke-dasharray: 0 100; } }
+
+/* ----- چیپ بازیکنان ----- */
+.ap-chips {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 2px 2px 6px;
+  margin: 0 -2px;
+  scrollbar-width: none;
+  scroll-snap-type: x proximity;
+}
+.ap-chips::-webkit-scrollbar { display: none; }
+.ap-chip {
+  --c: var(--ap-gold);
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  flex-shrink: 0;
+  padding: 5px 12px 5px 6px;
+  border-radius: 999px;
+  border: 1px solid var(--ap-line);
+  background: rgba(255, 255, 255, 0.035);
+  color: var(--ap-text);
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+  scroll-snap-align: start;
+  min-height: 38px;
+  transition: border-color 0.25s ease, background 0.25s ease, transform 0.2s ease;
+}
+.ap-chip:active { transform: scale(0.96); }
+.ap-chip.on {
+  border-color: var(--c);
+  background: color-mix(in srgb, var(--c) 18%, transparent);
+  box-shadow: 0 0 0 1px var(--c) inset;
+}
+.ap-chip-all {
+  display: inline-grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: rgba(244, 207, 106, 0.16);
+  color: var(--ap-gold);
+  font-size: 0.8rem;
+}
+
+/* ----- جدول مقایسه ----- */
+.ap-board { display: flex; flex-direction: column; gap: 6px; }
+.ap-row {
+  appearance: none;
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr) 92px;
+  grid-template-areas: "rank who rate" "rank meta meta";
+  align-items: center;
+  gap: 6px 10px;
+  width: 100%;
+  padding: 10px 10px;
+  border-radius: 16px;
+  border: 1px solid transparent;
+  background: rgba(255, 255, 255, 0.025);
+  color: inherit;
+  font: inherit;
+  text-align: right;
+  cursor: pointer;
+  transition: border-color 0.25s ease, background 0.25s ease;
+}
+.ap-row:hover,
+.ap-row:focus-visible { border-color: var(--ap-line-2); background: rgba(255, 255, 255, 0.045); }
+.ap-rank { grid-area: rank; text-align: center; font-size: 1.05rem; font-weight: 800; color: var(--ap-muted); }
+.ap-who { grid-area: who; display: flex; align-items: center; gap: 9px; min-width: 0; }
+.ap-who > span { display: flex; flex-direction: column; min-width: 0; }
+.ap-who b { font-size: 0.9rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#analytics .ap .ap-who small { font-size: 0.7rem; }
+.ap-rate { grid-area: rate; display: flex; flex-direction: column; align-items: flex-end; gap: 5px; }
+.ap-rate b { font-size: 0.98rem; font-weight: 900; }
+.ap-bar { display: block; width: 100%; height: 5px; border-radius: 5px; background: rgba(255, 255, 255, 0.07); overflow: hidden; }
+.ap-bar > i { display: block; height: 100%; border-radius: 5px; animation: apGrowX 0.9s cubic-bezier(0.22, 0.9, 0.3, 1) both; transform-origin: right; }
+@keyframes apGrowX { from { transform: scaleX(0); } }
+.ap-row-meta { grid-area: meta; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.ap-form { display: inline-flex; gap: 3px; direction: ltr; }
+.ap-form i { width: 9px; height: 9px; border-radius: 3px; display: block; }
+.ap-form i.w { background: var(--ap-win); }
+.ap-form i.l { background: rgba(196, 87, 79, 0.75); }
+.ap-streak { font-size: 0.72rem; font-weight: 800; padding: 2px 8px; border-radius: 999px; }
+.ap-streak.up { color: #7fd19f; background: rgba(78, 154, 110, 0.14); }
+.ap-streak.down { color: #ef8c84; background: rgba(196, 87, 79, 0.14); }
+
+/* ----- کارنامه‌ی بازیکن ----- */
+.ap-spot { border-color: color-mix(in srgb, var(--c, #f4cf6a) 30%, transparent); }
+.ap-spot-top { display: flex; align-items: center; gap: 16px; margin-bottom: 14px; }
+.ap-spot-ring { position: relative; width: 112px; height: 112px; flex-shrink: 0; }
+.ap-spot-ring-txt { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; }
+.ap-spot-ring-txt b { font-size: 1.45rem; font-weight: 900; line-height: 1; }
+#analytics .ap .ap-spot-ring-txt small { font-size: 0.66rem; margin-top: 3px; }
+.ap-spot-id { display: flex; flex-direction: column; align-items: flex-start; gap: 7px; min-width: 0; }
+#analytics .ap .ap-spot-id h3 { font-size: 1.15rem; font-weight: 900; }
+.ap-minis { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.ap-mini {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--ap-line);
+}
+.ap-mini span { font-size: 0.7rem; color: var(--ap-muted); }
+.ap-mini b { font-size: 1.2rem; font-weight: 900; }
+#analytics .ap .ap-mini small { font-size: 0.68rem; }
+.ap-opps { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+.ap-opp {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  grid-template-areas: "lab lab lab" "av name score";
+  align-items: center;
+  gap: 4px 8px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  border: 1px solid var(--ap-line);
+}
+.ap-opp > span { grid-area: lab; font-size: 0.7rem; }
+.ap-opp .avatar { grid-area: av; }
+.ap-opp b { grid-area: name; font-size: 0.86rem; }
+#analytics .ap .ap-opp small { grid-area: score; font-weight: 800; color: var(--ap-text); }
+.ap-opp.good { background: rgba(78, 154, 110, 0.08); }
+.ap-opp.good > span { color: #7fd19f; }
+.ap-opp.bad { background: rgba(196, 87, 79, 0.08); }
+.ap-opp.bad > span { color: #ef8c84; }
+
+.ap-mix { margin-top: 14px; }
+.ap-mix-h { display: flex; justify-content: space-between; font-size: 0.78rem; margin-bottom: 7px; }
+.ap-stack { display: flex; height: 12px; border-radius: 8px; overflow: hidden; gap: 2px; background: rgba(255, 255, 255, 0.05); }
+.ap-stack i { display: block; height: 100%; }
+.ap-mix-l { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 7px; font-size: 0.72rem; color: var(--ap-muted); }
+.ap-mix-l i,
+.ap-legend i,
+.ap-donut-l i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-left: 5px; vertical-align: middle; }
+
+/* ----- نمودارها ----- */
+.ap-chart { margin: 0 -4px; }
+.ap-svg { display: block; width: 100%; height: auto; aspect-ratio: 360 / 200; overflow: visible; }
+.ap-grid { stroke: rgba(255, 255, 255, 0.07); stroke-dasharray: 3 4; }
+.ap-axis { fill: var(--ap-muted); font-size: 10px; font-family: inherit; }
+.ap-line { fill: none; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; stroke-dasharray: 3000; animation: apDraw 1.3s cubic-bezier(0.22, 0.9, 0.3, 1) both; }
+.ap-line.dim { stroke-opacity: 0.18; stroke-width: 1.6; }
+.ap-area { animation: apFade 1s ease both 0.3s; }
+.ap-end { stroke: #111; stroke-width: 2; animation: apFade 0.4s ease both 1s; }
+@keyframes apDraw { from { stroke-dashoffset: 3000; } to { stroke-dashoffset: 0; } }
+@keyframes apFade { from { opacity: 0; } }
+.ap-legend { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.ap-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--ap-line);
+  font-size: 0.74rem;
+}
+.ap-legend span b { margin-right: 6px; font-weight: 800; }
+.ap-legend span.dim { opacity: 0.45; }
+
+/* ----- تالار افتخار ----- */
+.ap-recs { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; }
+.ap-rec {
+  --c: #f4cf6a;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.028);
+  border: 1px solid var(--ap-line);
+  overflow: hidden;
+}
+.ap-rec::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 2px;
+  background: linear-gradient(270deg, var(--c), transparent);
+  opacity: 0.8;
+}
+.ap-rec.gold { background: linear-gradient(160deg, rgba(244, 207, 106, 0.1), rgba(255, 255, 255, 0.02)); border-color: rgba(244, 207, 106, 0.22); }
+.ap-rec.cold { background: linear-gradient(160deg, rgba(120, 160, 200, 0.08), rgba(255, 255, 255, 0.02)); }
+.ap-rec-top { display: flex; align-items: center; gap: 6px; }
+.ap-rec-ico { font-size: 1rem; }
+#analytics .ap .ap-rec-top small { font-size: 0.72rem; font-weight: 700; color: #b9b6ad; }
+.ap-rec-v { font-size: 1.5rem; font-weight: 900; line-height: 1.1; }
+.ap-rec.gold .ap-rec-v { color: var(--ap-gold); }
+.ap-rec-who { display: flex; align-items: center; gap: 6px; font-size: 0.82rem; }
+#analytics .ap .ap-rec-sub { font-size: 0.68rem; line-height: 1.5; }
+
+/* ----- دوئل ----- */
+.ap-select { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; font-size: 0.78rem; color: var(--ap-muted); }
+.ap-select select {
+  flex: 1;
+  min-height: 40px;
+  padding: 0 12px;
+  border-radius: 12px;
+  border: 1px solid var(--ap-line-2);
+  background: rgba(10, 10, 12, 0.85);
+  color: var(--ap-text);
+  font: inherit;
+  font-size: 0.86rem;
+}
+.ap-duel { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; text-align: center; }
+.ap-duel-side { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.ap-duel-side b { font-size: 0.86rem; }
+.ap-duel-side strong { font-size: 2rem; font-weight: 900; line-height: 1; }
+.ap-duel-mid { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.ap-vs { font-weight: 900; font-size: 0.95rem; letter-spacing: 1px; color: var(--ap-gold); padding: 6px 10px; border-radius: 12px; border: 1px solid rgba(244, 207, 106, 0.3); }
+.ap-tug { display: flex; gap: 3px; height: 10px; margin: 14px 0 6px; border-radius: 8px; overflow: hidden; }
+.ap-tug i { display: block; height: 100%; }
+.ap-tug-l { display: flex; justify-content: space-between; align-items: center; font-size: 0.74rem; color: var(--ap-muted); margin-bottom: 8px; gap: 6px; }
+.ap-tug-l > span:first-child,
+.ap-tug-l > span:last-child { font-weight: 800; color: var(--ap-text); }
+.ap-seq { display: inline-flex; gap: 3px; vertical-align: middle; margin-right: 4px; direction: ltr; }
+.ap-seq i { width: 8px; height: 8px; border-radius: 50%; display: block; }
+
+/* ----- ماتریس ----- */
+.ap-mx-wrap { overflow-x: auto; margin: 0 -4px; padding: 0 4px; scrollbar-width: thin; }
+.ap-mx { display: grid; gap: 4px; min-width: max-content; }
+.ap-mx-c {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: 52px;
+  border-radius: 10px;
+  font-size: 0.76rem;
+}
+.ap-mx-h small { font-size: 0.66rem; }
+.ap-mx-corner small { font-size: 0.58rem; text-align: center; line-height: 1.3; }
+.ap-mx-v b { font-weight: 900; font-size: 0.86rem; }
+#analytics .ap .ap-mx-v small { color: rgba(255, 255, 255, 0.7); font-size: 0.62rem; }
+.ap-mx-self { background: repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.03) 0 4px, transparent 4px 8px); }
+.ap-mx-none { background: rgba(255, 255, 255, 0.025); color: var(--ap-muted); }
+
+/* ----- نوع بردها ----- */
+.ap-donut-wrap { display: flex; align-items: center; gap: 18px; margin-bottom: 14px; }
+.ap-donut { position: relative; width: 112px; height: 112px; flex-shrink: 0; }
+.ap-donut svg { width: 100%; height: 100%; transform: rotate(0deg); }
+.ap-donut svg circle { animation: apFade 0.8s ease both; }
+.ap-donut-c { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; }
+.ap-donut-c b { font-size: 1.4rem; font-weight: 900; line-height: 1; }
+.ap-donut-l { list-style: none; margin: 0; padding: 0; flex: 1; display: flex; flex-direction: column; gap: 8px; }
+.ap-donut-l li { display: grid; grid-template-columns: auto 1fr auto auto; align-items: center; gap: 6px; font-size: 0.82rem; }
+.ap-donut-l li b { font-weight: 900; }
+#analytics .ap .ap-donut-l li small { min-width: 22px; text-align: left; }
+.ap-trs { display: flex; flex-direction: column; gap: 8px; }
+.ap-tr { display: grid; grid-template-columns: 62px 1fr; align-items: center; gap: 8px; font-size: 0.78rem; }
+.ap-tr > span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ap-tr-bar { display: flex; height: 20px; gap: 2px; border-radius: 7px; overflow: hidden; animation: apGrowX 0.9s cubic-bezier(0.22, 0.9, 0.3, 1) both; transform-origin: right; }
+.ap-tr-bar i { display: flex; align-items: center; justify-content: center; min-width: 16px; }
+.ap-tr-bar em { font-style: normal; font-size: 0.64rem; font-weight: 800; color: #fff; }
+
+/* ----- ریتم بازی ----- */
+.ap-act-h { display: flex; justify-content: space-between; align-items: baseline; font-size: 0.78rem; color: var(--ap-muted); margin: 4px 0 10px; }
+.ap-act-h b { color: var(--ap-text); font-weight: 800; }
+.ap-cols { display: grid; grid-template-columns: repeat(14, 1fr); gap: 4px; height: 120px; align-items: end; margin-bottom: 18px; direction: ltr; }
+.ap-col { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; gap: 4px; }
+.ap-col em { font-style: normal; font-size: 0.62rem; color: var(--ap-muted); min-height: 0.9em; }
+.ap-col i {
+  display: block;
+  width: 100%;
+  max-width: 18px;
+  border-radius: 5px 5px 3px 3px;
+  background: linear-gradient(180deg, rgba(244, 207, 106, 0.55), rgba(212, 175, 55, 0.2));
+  animation: apGrowY 0.8s cubic-bezier(0.22, 0.9, 0.3, 1) both;
+  transform-origin: bottom;
+}
+.ap-col.today i { background: linear-gradient(180deg, #f4cf6a, #b8892a); box-shadow: 0 0 14px rgba(244, 207, 106, 0.35); }
+.ap-col.today small { color: var(--ap-gold); font-weight: 800; }
+.ap-col small { font-size: 0.64rem; }
+@keyframes apGrowY { from { transform: scaleY(0); } }
+.ap-heat { display: grid; grid-template-columns: 58px repeat(8, 1fr); gap: 3px; align-items: center; }
+.ap-heat > small { font-size: 0.62rem; text-align: center; }
+.ap-heat > small:nth-child(9n + 10) { text-align: right; }
+.ap-heat i {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1.25;
+  border-radius: 6px;
+  font-style: normal;
+  font-size: 0.6rem;
+  font-weight: 800;
+  color: #1a1408;
+}
+
+/* ----- حالت خالی ----- */
+.ap-empty { padding: 26px 10px; text-align: center; font-size: 0.82rem; color: var(--ap-muted); }
+.ap-empty-big { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 34px 16px; text-align: center; }
+.ap-empty-big span { font-size: 2rem; }
+
+@media (min-width: 720px) {
+  .ap-kpis { grid-template-columns: 2fr 1fr 1fr 1fr 1fr; }
+  .ap-kpi-lead { grid-column: auto; }
+  .ap-minis { grid-template-columns: repeat(4, 1fr); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ap-reveal,
+  .ap-line,
+  .ap-area,
+  .ap-end,
+  .ap-ring-val,
+  .ap-bar > i,
+  .ap-tr-bar,
+  .ap-col i,
+  .ap-donut svg circle { animation: none !important; }
+}
+.ap-lead-ring { position: relative; width: 58px; height: 58px; flex-shrink: 0; }
+.ap-lead-ring b { position: absolute; inset: 0; display: grid; place-items: center; font-size: 0.82rem; font-weight: 900; color: var(--ap-gold); }
+
+/* رنگ هویت هر بازیکن (همان رنگ خطش در نمودار) دور آواتار */
+.ap-chip .avatar,
+.ap-row .avatar { box-shadow: 0 0 0 2px #111, 0 0 0 4px var(--c); }
+.ap-chip[data-ap-focus="all"] { padding-right: 6px; }
+.ap-axis { font-size: 9px; }
