@@ -23,6 +23,7 @@
 <link rel="stylesheet" href="css/register-center.css?v=19">
 <link rel="stylesheet" href="css/analytics-lux.css?v=5">
 <link rel="stylesheet" href="css/analytics-pro.css?v=1">
+<link rel="stylesheet" href="css/versus-pro.css?v=1">
 </head>
 <body>
 <div id="loadingScreen" class="loading-screen hide">
@@ -162,6 +163,8 @@
 </section>
 
 <section id="versus" class="page" role="tabpanel" aria-labelledby="tab-versus" tabindex="0">
+  <div id="vsPro" class="vp"></div>
+  <div id="vsLegacy">
   <div class="versus-scene">
     <img class="versus-board-img" src="img/versus-board.jpg?v=209" alt="">
     <div id="vsSeatA" class="versus-half versus-half-a">
@@ -176,6 +179,7 @@
     <div id="versusScore" class="versus-ink"></div>
     <div id="versusList" class="versus-receipts hidden"></div>
   </div>
+</div>
 </section>
 
 <section id="history" class="page" hidden>
@@ -344,7 +348,8 @@
 <div id="toast" class="toast" role="status" aria-live="polite" aria-atomic="true"></div>
 <script src="js/config.js"></script>
 <script src="js/analytics-pro.js?v=1"></script>
-<script src="js/app.js?v=258"></script>
+<script src="js/versus-pro.js?v=1"></script>
+<script src="js/app.js?v=259"></script>
 <div id="offlineBar" style="display:none;position:fixed;bottom:0;left:0;right:0;background:#7a5f1a;color:#fff;padding:8px 12px;z-index:99999;text-align:center;font-size:13px;cursor:pointer">🔌 حالت محلی — سرور در دسترس نیست. برای تلاش مجدد اینجا را لمس کن</div>
 <script src="js/local-mode.js"></script>
 <!-- بارگذاری از CDN رسمی، همراه با fallback از CDNهای جایگزین -->
