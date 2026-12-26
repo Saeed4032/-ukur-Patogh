@@ -1408,6 +1408,18 @@
         : '<div class="empty">بازیکنی نیست.</div>';
     }
     function renderVersus() {
+      var vsSec = $("versus");
+      if (window.VersusPro) {
+        try {
+          if (window.VersusPro.render()) {
+            if (vsSec) vsSec.classList.add("vp-mode");
+            return;
+          }
+        } catch (e) {
+          console.error("VersusPro:", e);
+        }
+      }
+      if (vsSec) vsSec.classList.remove("vp-mode");
       ensureVsPick();
       if (PLAYERS.indexOf(vsPick.a) === -1) vsPick.a = "";
       if (PLAYERS.indexOf(vsPick.b) === -1) vsPick.b = "";
