@@ -97,7 +97,7 @@
   if (!document.querySelector('link[href^="css/narde.css"]')) {
     var css = el("link");
     css.rel = "stylesheet";
-    css.href = "css/narde.css?v=4";
+    css.href = "css/narde.css?v=5";
     document.head.appendChild(css);
   }
   if (!document.querySelector('link[href^="css/narde-sheet.css"]')) {
@@ -158,7 +158,7 @@
   function loadNarde() {
     if (loading || loaded) return;
     loading = true;
-    var files = ["js/narde-core.js", "js/narde-board.js?v=6"];
+    var files = ["js/narde-core.js", "js/narde-board.js?v=7"];
     (function next(i) {
       if (i >= files.length) {
         loaded = true;
