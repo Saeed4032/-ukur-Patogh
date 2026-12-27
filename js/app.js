@@ -1198,6 +1198,9 @@
       renderSubmit();
       renderQuickTags();
       saveSelection();
+      if (typeof window.__onRegister === "function") {
+        try { window.__onRegister(); } catch (e) { console.error("register-pro", e); }
+      }
     }
     async function deleteLast() {
       if (!games.length) {
@@ -4206,6 +4209,65 @@
         n: n,
         pdate: pdate,
       };
+    };
+    /* رابط کوچک برای ظاهر تازهٔ تب ثبت (js/register-pro.js)؛ منطق ثبت همین‌جا می‌ماند */
+    window.__register = {
+      state: function () {
+        return { slot1: selected.slot1, slot2: selected.slot2, winner: selected.winner, type: selected.type };
+      },
+      players: function () { return PLAYERS.slice(); },
+      games: function () { return games; },
+      types: TYPES,
+      avatarHTML: avatarHTML,
+      esc: esc,
+      n: n,
+      loser: loser,
+      pick: function (name) {
+        if (selected.slot1 === name || selected.slot2 === name) return;
+        if (!selected.slot1) setSlot("1", name);
+        else if (!selected.slot2) setSlot("2", name);
+      },
+      unpick: function (name) {
+        if (selected.slot1 === name) clearSlot("1");
+        else if (selected.slot2 === name) clearSlot("2");
+      },
+      pair: function (a, b) {
+        if (PLAYERS.indexOf(a) === -1 || PLAYERS.indexOf(b) === -1 || a === b) return;
+        selected.slot1 = a;
+        selected.slot2 = b;
+        selected.winner = null;
+        selected.type = null;
+        renderRegister();
+      },
+      winner: function (w) {
+        if (!selected.pair || selected.pair.indexOf(w) === -1) return;
+        selected.winner = w;
+        renderRegister();
+      },
+      type: function (t) {
+        if (!TYPES[t] || !selected.winner) return;
+        selected.type = t;
+        renderRegister();
+      },
+      submit: function () {
+        if ($("add").disabled) return null;
+        var before = games.length;
+        add();
+        return games.length > before ? games[games.length - 1] : null;
+      },
+      remove: async function (gid) {
+        var g = games.filter(function (x) { return x.id === gid; })[0];
+        if (!g) return false;
+        if (window.__sbDeleteGame) await window.__sbDeleteGame(g.id);
+        var w = $("winnerArena");
+        if (w) w.dataset.key = "";
+        games = games.filter(function (x) { return x.id !== gid; });
+        save();
+        renderAll();
+        return true;
+      },
+      history: function () { var b = $("openHistory"); if (b) b.click(); },
+      refresh: function () { renderRegister(); }
     };
     window.__n = n;
     window.__percent = percent;
