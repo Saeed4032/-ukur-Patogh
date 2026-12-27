@@ -319,3 +319,26 @@
 .fsv-combo .fsv-row span:nth-child(7) { color: #a8ecc0; }
 .fsv-combo .fsv-row span:nth-child(8) { color: #ffc98e; }
 .fsv-combo .fsv-row span:nth-child(9) { color: #ffadb8; }
+
+/* ترکیب — تنظیم برای جمع کوچک (۳ بازیکن): ردیف‌های بزرگ‌تر، بدون نشانگر کناری، عنوان کامل */
+.fsv-combo { padding-top: env(safe-area-inset-top, 0px); }
+.fsv-combo .fsv-head { height: 62px; align-items: center; }
+.fsv-combo .fsv-head h1 { font-size: 1.5rem !important; line-height: 2.4 !important; padding-top: 10px !important; overflow: visible; }
+.fsv-combo .fsv-rows { justify-content: center; gap: clamp(6px, 2.4vh, 14px); padding: 6px 0; }
+.fsv-combo .fsv-row,
+.fsv-combo .fsv-row.m1,
+.fsv-combo .fsv-row.m2,
+.fsv-combo .fsv-row.m3,
+.fsv-combo .fsv-row:last-child:not(.m1):not(.m2):not(.m3) {
+  max-height: 86px;
+  border-radius: 18px;
+  font-size: clamp(0.85rem, 3.6vh, 1.25rem);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.4);
+}
+.fsv-combo .fsv-row.m1 { box-shadow: 0 0 0 1px rgba(244, 207, 106, 0.35), 0 0 26px rgba(244, 207, 106, 0.18), 0 6px 16px rgba(0, 0, 0, 0.4); }
+.fsv-combo .fsv-row .fsv-av .avatar { width: clamp(24px, 10vh, 48px) !important; height: clamp(24px, 10vh, 48px) !important; font-size: 1rem !important; }
+.fsv-combo .fsv-rk { width: clamp(22px, 9vh, 40px); height: clamp(22px, 9vh, 40px); font-size: 0.85em; }
+.fsv-combo .m2 .fsv-rk { background: radial-gradient(circle at 35% 30%, #ffffff, #c9ced6 60%, #8c939e); }
+.fsv-combo .m3 .fsv-rk { color: #fff3e6; background: radial-gradient(circle at 35% 30%, #f0b88a, #b06f3e 60%, #6e3f1c); }
+.fsv-combo .fsv-cols, .fsv-combo .fsv-row { grid-template-columns: 56px minmax(140px, 2.4fr) repeat(3, 0.7fr) 1fr repeat(3, 0.65fr) 1fr; }
+.fsv-combo .fsv-pts { padding: 6px 0; font-size: 1.2em; }
