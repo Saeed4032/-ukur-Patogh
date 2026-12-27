@@ -62,4 +62,4 @@ create policy narde_voice_write on storage.objects for insert to authenticated
                 where g.id::text = (storage.foldername(name))[1] and auth.uid() in (g.host, g.guest) and g.status = 'playing'));
 
 notify pgrst, 'reload schema';
-select 'چت و پیام صوتی آماده است' as "نتیجه";
+select 'narde chat ready' as result;
