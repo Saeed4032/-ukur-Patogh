@@ -51,6 +51,14 @@
             '<button type="button" data-mode="hotseat"><i class="nb-mode-ic"><svg viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2.4"/><circle cx="12" cy="9" r="1.6"/><circle cx="12" cy="15" r="1.6"/></svg></i><span class="nb-mode-tx"><b>دونفره</b><small>روی همین گوشی</small></span></button>' +
             '<button type="button" data-mode="cpu"><i class="nb-mode-ic"><svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/><rect x="9.5" y="9.5" width="5" height="5" rx="1"/><path d="M9 3v3M15 3v3M9 18v3M15 18v3M3 9h3M3 15h3M18 9h3M18 15h3"/></svg></i><span class="nb-mode-tx"><b>با کامپیوتر</b><small>تمرین تک‌نفره</small></span></button>' +
           '</div>' +
+          '<div class="nb-opt-box">' +
+            '<span class="nb-lbl" id="nbColorLbl">رنگ مهره‌های تو</span>' +
+            '<div class="nb-seg nb-colors" id="nbColors" role="group" aria-label="رنگ مهره">' +
+              '<button type="button" data-color="white"><i class="nb-sw is-w"></i>سفید</button>' +
+              '<button type="button" data-color="black"><i class="nb-sw is-b"></i>سیاه</button>' +
+              '<button type="button" data-color="random"><i class="nb-sw is-r"></i>قرعه</button>' +
+            '</div>' +
+          '</div>' +
           '<div class="nb-rules-box"><span class="nb-lbl">قواعد بازی</span>' +
             '<div class="nb-seg is-two" id="nbRules" role="group" aria-label="قواعد بازی">' +
               '<button type="button" data-rules="iranian">ایرانی</button>' +
@@ -95,7 +103,7 @@
   if (!document.querySelector('link[href^="css/narde-sheet.css"]')) {
     var css2 = el("link");
     css2.rel = "stylesheet";
-    css2.href = "css/narde-sheet.css?v=1";
+    css2.href = "css/narde-sheet.css?v=2";
     document.head.appendChild(css2);
   }
 
@@ -141,7 +149,7 @@
 
   /* دعوت‌های بازی آنلاین در همهٔ تب‌ها دیده می‌شوند، پس این یکی از اول بار می‌شود */
   var net = el("script");
-  net.src = "js/narde-online.js?v=1";
+  net.src = "js/narde-online.js?v=2";
   document.body.appendChild(net);
 
   /* بارگذاری تنبل موتور و تخته، فقط بار اول */
@@ -150,7 +158,7 @@
   function loadNarde() {
     if (loading || loaded) return;
     loading = true;
-    var files = ["js/narde-core.js", "js/narde-board.js?v=4"];
+    var files = ["js/narde-core.js", "js/narde-board.js?v=5"];
     (function next(i) {
       if (i >= files.length) {
         loaded = true;

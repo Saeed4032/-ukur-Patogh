@@ -304,3 +304,48 @@ html.narde-need-rotate #narde .nb-sheet-main { padding-left: max(14px, env(safe-
   #narde .nb-empty { min-height: 110px; padding: 12px; }
   #narde .nb-sheet-end .nb-btn { min-height: 40px; }
 }
+
+/* ---------- انتخاب رنگ مهره ---------- */
+#narde .nb-opt-box { margin-top: auto; display: flex; flex-direction: column; gap: 5px; }
+#narde .nb-opt-box + .nb-rules-box { margin-top: 0; }
+#narde .nb-colors button { display: inline-flex; align-items: center; justify-content: center; gap: 5px; padding: 0 6px; }
+#narde .nb-sw {
+  flex: 0 0 auto;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  box-shadow: inset 0 -2px 3px rgba(0, 0, 0, 0.35), 0 0 0 1px rgba(0, 0, 0, 0.45);
+}
+#narde .nb-sw.is-w { background: radial-gradient(circle at 35% 30%, #fffaf0, #e7d8b8 60%, #bfa983); }
+#narde .nb-sw.is-b { background: radial-gradient(circle at 35% 30%, #6b5a4a, #2a1f17 60%, #120c08); box-shadow: inset 0 -2px 3px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(244, 207, 106, 0.45); }
+#narde .nb-sw.is-r { background: conic-gradient(#f3e6c8 0 50%, #2a1f17 50% 100%); }
+#narde .nb-coin-q {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: conic-gradient(#f3e6c8 0 50%, #2a1f17 50% 100%);
+  color: #d4af37;
+  font-size: 0.8rem;
+  font-weight: 900;
+  text-shadow: 0 0 3px #000;
+}
+@media (max-height: 360px) and (orientation: landscape), (max-width: 360px) and (orientation: portrait) {
+  #narde .nb-sheet-side .nb-lbl { display: none; }
+  #narde .nb-sheet .nb-seg button { min-height: 32px; }
+}
+
+/* ارتفاع معمول گوشی افقی: ستون کناری جمع‌وجورتر تا همه دیده شود */
+@media (max-height: 440px) and (orientation: landscape), (max-width: 440px) and (orientation: portrait) {
+  #narde .nb-sheet-side { gap: 7px; padding-top: 10px; padding-bottom: 10px; }
+  #narde .nb-sheet-brand span { display: none; }
+  #narde .nb-sheet-brand h2 { font-size: 1.12rem; }
+  #narde .nb-modes { gap: 5px; }
+  #narde .nb-modes button { min-height: 44px; padding: 5px 9px; }
+  #narde .nb-mode-ic { width: 30px; height: 30px; border-radius: 9px; }
+  #narde .nb-mode-ic svg { width: 18px; height: 18px; }
+  #narde .nb-mode-tx b { font-size: 0.86rem; }
+  #narde .nb-mode-tx small { font-size: 0.64rem; }
+  #narde .nb-opt-box, #narde .nb-rules-box { gap: 3px; }
+  #narde .nb-lbl { font-size: 0.62rem; }
+  #narde .nb-sheet .nb-seg button { min-height: 32px; font-size: 0.78rem; }
+}

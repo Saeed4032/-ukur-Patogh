@@ -6,7 +6,7 @@
   if (window.NardeOnline) return;
 
   var sb = null, uid = null, channel = null, live = false, pollT = null, seq = 0;
-  var listeners = [];
+  var listeners = [], noColor = false;
   var O = { ready: false, missing: false, me: null, people: [], game: null, incoming: [], outgoing: null };
 
   var ERR = {
@@ -34,7 +34,7 @@
   function fail(e) {
     var m = String((e && e.message) || "").match(/narde:(\w+)/);
     var out = new Error(m && ERR[m[1]] ? ERR[m[1]] : isMissing(e) ? "بازی آنلاین هنوز روی سرور فعال نشده." : "اتصال به سرور برقرار نشد. دوباره بزن.");
-    out.code = m ? m[1] : "net";
+    out.code = m ? m[1] : isMissing(e) ? "missing" : "net";
     return out;
   }
   function wait(p) {
@@ -230,7 +230,16 @@
   O.rival = rival;
   O.refresh = refresh;
   O.reload = function () { O.missing = false; return refresh().then(loadPeople); };
-  O.invite = function (id, rules) { O.note = ""; return rpc("narde_invite", { opponent: id, p_rules: rules }); };
+  O.invite = function (id, rules, color) {
+    O.note = "";
+    if (noColor || (color !== "white" && color !== "black" && color !== "random")) return rpc("narde_invite", { opponent: id, p_rules: rules });
+    /* اگر سرور هنوز انتخاب رنگ را ندارد، همان دعوت قبلی (رنگ با قرعه) */
+    return rpc("narde_invite", { opponent: id, p_rules: rules, p_color: color }).catch(function (e) {
+      if (e.code !== "missing") throw e;
+      noColor = true;
+      return rpc("narde_invite", { opponent: id, p_rules: rules });
+    });
+  };
   O.answer = function (id, ok) { return rpc("narde_answer", { game: id, ok: ok }); };
   O.leave = function (id) { return rpc("narde_leave", { game: id }); };
   O.roll = function (id, ver) { return rpc("narde_roll", { game: id, p_ver: ver }); };
