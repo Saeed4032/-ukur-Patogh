@@ -1,0 +1,151 @@
+/* پاتوق — جدول تمام‌صفحه به سبک تابلوی امتیاز (افقی، همهٔ بازیکن‌ها در یک نگاه) */
+#fullscreenOverlay.fs-v2 .fs-club-bg { opacity: 0.35; filter: saturate(0.7); }
+#fullscreenOverlay.fs-v2 .fs-club::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgba(7, 6, 4, 0.55), rgba(7, 6, 4, 0.88));
+}
+#fullscreenOverlay.fs-v2 .fs-close {
+  position: absolute;
+  z-index: 5;
+  top: 10px;
+  left: 12px;
+  right: auto;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 1px solid rgba(244, 207, 106, 0.4);
+  background: rgba(0, 0, 0, 0.55);
+  color: #f4cf6a;
+  font-size: 1.3rem;
+  line-height: 1;
+}
+
+.fsb {
+  position: relative;
+  z-index: 2;
+  height: 100%;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  padding: 10px max(14px, env(safe-area-inset-right)) 10px max(14px, env(safe-area-inset-left));
+  font-family: var(--font, "Vazirmatn", sans-serif);
+  color: #f8f0d8;
+  direction: rtl;
+}
+.fsb-head {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  height: 40px;
+  padding: 0 4px 0 56px;
+}
+.fsb-title { display: flex; align-items: baseline; gap: 10px; }
+.fsb-title b { font-size: 1.35rem; font-weight: 900; color: #f4cf6a; letter-spacing: -0.3px; }
+.fsb-title span {
+  padding: 2px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(244, 207, 106, 0.35);
+  font-size: 0.78rem;
+  color: #e9d8a6;
+}
+.fsb-legend { margin-right: auto; display: flex; gap: 6px; }
+.fsb-legend i, .fsb-types i {
+  font-style: normal;
+  border-radius: 999px;
+  font-weight: 700;
+}
+.fsb-legend i { padding: 2px 9px; font-size: 0.68rem; }
+.t-n { background: rgba(78, 154, 110, 0.2); color: #8fd6ad; }
+.t-m { background: rgba(192, 127, 56, 0.22); color: #f0b070; }
+.t-b { background: rgba(154, 63, 78, 0.28); color: #ff9aaa; }
+
+.fsb-cols, .fsb-row {
+  display: grid;
+  grid-template-columns: 44px minmax(120px, 2fr) 0.7fr 0.7fr 0.7fr 1.5fr 0.9fr 1.5fr 1fr;
+  align-items: center;
+  column-gap: 8px;
+}
+.fsb-cols {
+  flex: 0 0 auto;
+  padding: 6px 10px 6px;
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: rgba(233, 216, 166, 0.6);
+  border-bottom: 1px solid rgba(244, 207, 106, 0.22);
+}
+.fsb-cols span { text-align: center; }
+.fsb-cols span:nth-child(2) { text-align: right; padding-right: 4px; }
+
+.fsb-rows {
+  padding-top: 8px;
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(2px, 1vh, 5px);
+  padding-top: 6px;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+.fsb-rows::-webkit-scrollbar { display: none; }
+.fsb-row {
+  flex: 1 1 0;
+  min-height: 26px;
+  max-height: 60px;
+  padding: 0 10px;
+  border-radius: 12px;
+  background: rgba(20, 17, 12, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  font-size: clamp(0.82rem, 2.1vh, 1.05rem);
+}
+.fsb-row.is-1 { background: linear-gradient(90deg, rgba(244, 207, 106, 0.05), rgba(244, 207, 106, 0.2)); border-color: rgba(244, 207, 106, 0.55); }
+.fsb-row.is-2 { background: linear-gradient(90deg, rgba(200, 205, 215, 0.04), rgba(200, 205, 215, 0.14)); border-color: rgba(200, 205, 215, 0.35); }
+.fsb-row.is-3 { background: linear-gradient(90deg, rgba(196, 130, 80, 0.04), rgba(196, 130, 80, 0.16)); border-color: rgba(196, 130, 80, 0.4); }
+
+.fsb-rk { position: relative; display: grid; place-items: center; }
+.fsb-rk b {
+  width: clamp(22px, 6.5vh, 28px);
+  height: clamp(22px, 6.5vh, 28px);
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.07);
+  font-size: 0.85rem;
+  font-weight: 800;
+}
+.is-1 .fsb-rk b { background: linear-gradient(180deg, #f8dc85, #c99a2e); color: #1a1206; }
+.is-2 .fsb-rk b { background: linear-gradient(180deg, #eef0f4, #9aa0aa); color: #15161a; }
+.is-3 .fsb-rk b { background: linear-gradient(180deg, #e6a875, #9c5f33); color: #1a0f06; }
+.fsb-rk svg { position: absolute; top: -6px; z-index: 1; width: 18px; height: 9px; fill: #f4cf6a; }
+
+.fsb-pl { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.fsb-av { flex: 0 0 auto; display: grid; place-items: center; }
+.fsb-av .avatar { width: clamp(22px, 6vh, 34px) !important; height: clamp(22px, 6vh, 34px) !important; font-size: 0.8rem !important; }
+.fsb-pl b { font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.fsb-num { text-align: center; font-weight: 700; }
+.fsb-num.is-w { color: #8fd6ad; }
+.fsb-num.is-l { color: #e88f86; }
+.fsb-rate { display: flex; align-items: center; gap: 8px; }
+.fsb-rate b { min-width: 3.4em; text-align: center; font-weight: 800; color: #f4cf6a; }
+.fsb-rate i { flex: 1; height: 5px; border-radius: 3px; background: rgba(255, 255, 255, 0.08); overflow: hidden; }
+.fsb-rate em { display: block; height: 100%; margin-right: 0; margin-left: auto; border-radius: 3px; background: linear-gradient(270deg, #f4cf6a, #8a6a22); }
+.fsb-pts { text-align: center; font-weight: 900; font-size: 1.12em; color: #f4cf6a; }
+.fsb-types { display: flex; justify-content: center; gap: 4px; }
+.fsb-types i { min-width: 1.9em; padding: 2px 6px; text-align: center; font-size: 0.82em; }
+.fsb-form { display: flex; justify-content: center; gap: 4px; }
+.fsb-form i { width: 9px; height: 9px; border-radius: 50%; background: rgba(255, 255, 255, 0.12); }
+.fsb-form i.w { background: #4e9a6e; }
+.fsb-form i.l { background: #c4574f; }
+
+@media (max-height: 360px) {
+  .fsb-head { height: 34px; }
+  .fsb-title b { font-size: 1.15rem; }
+  .fsb-cols { padding: 4px 10px; }
+  .fsb-rows { gap: 3px; padding-top: 4px; }
+}
