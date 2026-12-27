@@ -97,13 +97,13 @@
   if (!document.querySelector('link[href^="css/narde.css"]')) {
     var css = el("link");
     css.rel = "stylesheet";
-    css.href = "css/narde.css?v=3";
+    css.href = "css/narde.css?v=4";
     document.head.appendChild(css);
   }
   if (!document.querySelector('link[href^="css/narde-sheet.css"]')) {
     var css2 = el("link");
     css2.rel = "stylesheet";
-    css2.href = "css/narde-sheet.css?v=2";
+    css2.href = "css/narde-sheet.css?v=3";
     document.head.appendChild(css2);
   }
 
