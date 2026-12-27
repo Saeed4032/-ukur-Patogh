@@ -4399,62 +4399,73 @@ function toggleFullscreen() {
   } else afterFs();
 }
 
-/* تمام‌صفحهٔ جدول به سبک تابلوی امتیاز: همهٔ بازیکن‌ها بدون اسکرول در یک صفحهٔ افقی */
+/* تمام‌صفحهٔ جدول: سمت راست قهرمان و دوم و سوم، سمت چپ بقیهٔ جدول */
 function fsScoreboard(srcRows, titleText) {
   try {
     var fa = function (v) { return Number(v || 0).toLocaleString("fa-IR"); };
     var esc = function (t) { var d = document.createElement("i"); d.textContent = t == null ? "" : String(t); return d.innerHTML; };
-    var src = typeof window.__analyticsSource === "function" ? window.__analyticsSource() : null;
-    var all = src && src.games ? src.games : [];
     var chip = document.querySelector("#seasonBar button[data-season].active");
     var season = chip ? String(chip.textContent || "").replace(/\s+/g, " ").trim() : "";
     var rows = [];
     for (var r = 0; r < srcRows.length; r++) {
       var tr = srcRows[r];
-      var games = +tr.dataset.games || 0, wins = +tr.dataset.wins || 0, name = tr.dataset.name || "";
+      var games = +tr.dataset.games || 0, wins = +tr.dataset.wins || 0;
       var parts = tr.cells[5] ? String(tr.cells[5].textContent || "").split("|").map(function (x) { return x.trim(); }) : [];
-      var form = all
-        .filter(function (g) { return g.player1 === name || g.player2 === name; })
-        .sort(function (a, b) { return b.timestamp - a.timestamp; })
-        .slice(0, 5)
-        .map(function (g) { return g.winner === name; });
       rows.push({
-        name: name, games: games, wins: wins, losses: Math.max(0, games - wins),
+        name: tr.dataset.name || "", games: games, wins: wins, losses: Math.max(0, games - wins),
         rate: games ? (wins / games) * 100 : 0,
         rateTxt: tr.cells[3] ? String(tr.cells[3].textContent || "").trim() : "",
         pts: +tr.dataset.points || 0,
-        normal: parts[0] || "۰", mars: parts[1] || "۰", black: parts[2] || "۰",
-        av: tr.querySelector(".avatar"), form: form
+        mars: parts[1] || "۰", black: parts[2] || "۰",
+        av: tr.querySelector(".avatar")
       });
     }
+    if (!rows.length) return null;
     var box = document.createElement("div");
-    box.className = "fsb";
-    box.style.setProperty("--n", Math.max(1, rows.length));
+    box.className = "fsx";
+    var top = rows.slice(0, 3), rest = rows.slice(3);
+    function podium(x, i) {
+      if (!x) return "";
+      var cls = ["gold", "silver", "bronze"][i];
+      return (
+        '<div class="fsx-p fsx-' + cls + '">' +
+        '<div class="fsx-p-av" data-i="' + i + '">' + (i === 0 ? '<img class="fsx-frame" src="img/ranking/frame-gold.png" alt="">' : "") + "</div>" +
+        '<div class="fsx-p-tx"><span class="fsx-p-rk">' + (i === 0 ? "قهرمان" : i === 1 ? "دوم" : "سوم") + "</span>" +
+        "<b>" + esc(x.name) + "</b>" +
+        '<span class="fsx-p-st"><em>' + esc(x.rateTxt) + "</em> · " + fa(x.wins) + " برد از " + fa(x.games) + "</span></div>" +
+        '<div class="fsx-p-pts"><b>' + fa(x.pts) + "</b><small>امتیاز</small></div></div>"
+      );
+    }
     var html =
-      '<header class="fsb-head"><div class="fsb-title"><b>' + esc(titleText) + "</b>" +
-      (season && season !== "کل" ? "<span>" + esc(season) + "</span>" : "") + "</div>" +
-      '<div class="fsb-legend"><i class="t-n">عادی</i><i class="t-m">مارس</i><i class="t-b">سیاه</i></div></header>' +
-      '<div class="fsb-cols"><span>رتبه</span><span>بازیکن</span><span>بازی</span><span>برد</span><span>باخت</span><span>درصد برد</span><span>امتیاز</span><span>نوع برد</span><span>فرم</span></div>' +
-      '<div class="fsb-rows">';
-    rows.forEach(function (x, i) {
-      var dots = "";
-      for (var k = 0; k < 5; k++) dots += '<i class="' + (x.form[k] === true ? "w" : x.form[k] === false ? "l" : "e") + '"></i>';
-      html +=
-        '<div class="fsb-row' + (i < 3 ? " is-" + (i + 1) : "") + '">' +
-        '<span class="fsb-rk">' + (i === 0 ? '<svg viewBox="0 0 24 12" aria-hidden="true"><path d="M2 11h20L18.5 4.5 14 8 12 1 10 8 5.5 4.5z"/></svg>' : "") + "<b>" + fa(i + 1) + "</b></span>" +
-        '<span class="fsb-pl"><span class="fsb-av" data-i="' + i + '"></span><b>' + esc(x.name) + "</b></span>" +
-        '<span class="fsb-num">' + fa(x.games) + "</span>" +
-        '<span class="fsb-num is-w">' + fa(x.wins) + "</span>" +
-        '<span class="fsb-num is-l">' + fa(x.losses) + "</span>" +
-        '<span class="fsb-rate"><b>' + esc(x.rateTxt) + '</b><i><em style="width:' + x.rate.toFixed(1) + '%"></em></i></span>' +
-        '<span class="fsb-pts">' + fa(x.pts) + "</span>" +
-        '<span class="fsb-types"><i class="t-n">' + esc(x.normal) + '</i><i class="t-m">' + esc(x.mars) + '</i><i class="t-b">' + esc(x.black) + "</i></span>" +
-        '<span class="fsb-form">' + dots + "</span></div>";
-    });
-    html += "</div>";
+      '<section class="fsx-hero">' +
+      '<header class="fsx-head"><h1>' + esc(titleText) + "</h1>" + (season && season !== "کل" ? "<span>" + esc(season) + "</span>" : "") + "</header>" +
+      podium(top[0], 0) + '<div class="fsx-duo">' + podium(top[1], 1) + podium(top[2], 2) + "</div></section>";
+    if (rest.length) {
+      html += '<section class="fsx-board" style="--n:' + rest.length + '">' +
+        '<div class="fsx-cols"><span></span><span>بازیکن</span><span>برد و باخت</span><span>درصد</span><span>امتیاز</span></div><div class="fsx-rows">';
+      rest.forEach(function (x, j) {
+        var wp = x.games ? (x.wins / x.games) * 100 : 0;
+        var extra = [];
+        if (x.mars !== "۰" && x.mars !== "0") extra.push("مارس " + x.mars);
+        if (x.black !== "۰" && x.black !== "0") extra.push("سیاه " + x.black);
+        html +=
+          '<div class="fsx-row">' +
+          '<span class="fsx-rk">' + fa(j + 4) + "</span>" +
+          '<span class="fsx-pl"><span class="fsx-av" data-r="' + (j + 3) + '"></span><span class="fsx-nm"><b>' + esc(x.name) + "</b>" +
+          (extra.length ? "<small>" + esc(extra.join(" · ")) + "</small>" : "") + "</span></span>" +
+          '<span class="fsx-wl"><i class="w">' + fa(x.wins) + '</i><span class="fsx-bar"><em style="width:' + wp.toFixed(1) + '%"></em></span><i class="l">' + fa(x.losses) + "</i></span>" +
+          '<span class="fsx-rate">' + esc(x.rateTxt) + "</span>" +
+          '<span class="fsx-pts">' + fa(x.pts) + "</span></div>";
+      });
+      html += "</div></section>";
+    } else box.classList.add("is-solo");
     box.innerHTML = html;
-    rows.forEach(function (x, i) {
-      var slot = box.querySelector('.fsb-av[data-i="' + i + '"]');
+    top.forEach(function (x, i) {
+      var slot = box.querySelector('.fsx-p-av[data-i="' + i + '"]');
+      if (slot && x.av) slot.insertBefore(x.av.cloneNode(true), slot.firstChild);
+    });
+    rest.forEach(function (x, j) {
+      var slot = box.querySelector('.fsx-av[data-r="' + (j + 3) + '"]');
       if (slot && x.av) slot.appendChild(x.av.cloneNode(true));
     });
     return box;
