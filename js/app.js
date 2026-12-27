@@ -1774,7 +1774,42 @@
         if (first && first.focus) first.focus();
       }
     }
-    function rankPortraitHTML(s) {
+    function rankFormIn(name, list) {
+      var mine = list
+        .filter(function (g) { return g.player1 === name || g.player2 === name; })
+        .sort(function (x, y) { return y.timestamp - x.timestamp; });
+      var form = mine.slice(0, 5).map(function (g) { return g.winner === name; });
+      var streak = 0;
+      mine.every(function (g) { if (g.winner === name) { streak++; return true; } return false; });
+      return { form: form, streak: streak };
+    }
+    function rankRowHTML(x, rank, list) {
+      var f = rankFormIn(x.name, list);
+      var rate = x.games ? Math.round((x.wins / x.games) * 100) : 0;
+      var pending = x.games < RANK_MIN;
+      var dots = "";
+      for (var k = 0; k < 5; k++) {
+        var v = f.form[k];
+        dots += '<i class="' + (v === true ? "w" : v === false ? "l" : "e") + '"></i>';
+      }
+      return (
+        '<div class="rank-slim rk2' + (pending ? " is-pending" : "") + '">' +
+        '<span class="rank-slim-n">' + (pending ? "–" : n(rank, 0)) + "</span>" +
+        avatarHTML(x.name, 40) +
+        '<div class="rk-main"><div class="rk-top"><span class="rank-slim-name">' + esc(x.name) + "</span>" +
+        (f.streak >= 3 ? '<span class="rk-fire">🔥' + n(f.streak, 0) + "</span>" : "") + "</div>" +
+        '<div class="rk-meta">' + n(x.games, 0) + " بازی · " + n(x.wins, 0) + " برد · " + n(x.total, 0) + " امتیاز</div>" +
+        '<div class="rk-bar"><i style="width:' + (pending ? Math.round((x.games / RANK_MIN) * 100) : rate) + '%"></i></div></div>' +
+        '<div class="rk-side">' +
+        (pending
+          ? '<b class="rk-need">' + n(RANK_MIN - x.games, 0) + " بازی</b><small>تا رتبه</small>"
+          : '<b class="rank-slim-pct">' + percent(x.wins, x.games) + '</b><span class="rk-form" aria-label="پنج بازی آخر">' + dots + "</span>") +
+        "</div></div>"
+      );
+    }
+    var RANK_MIN = 5;
+    function rankPortraitHTML(s, list) {
+      list = list || games;
       if (!s.length) return '<div class="empty">هنوز بازیکنی وجود ندارد.</div>';
       function col(x, place) {
         if (!x) return '<div class="rank-col is-empty"></div>';
@@ -1789,6 +1824,7 @@
           '<div class="rank-col-pct">' +
           percent(x.wins, x.games) +
           "</div>" +
+          '<div class="rank-col-wl">' + n(x.wins, 0) + " برد از " + n(x.games, 0) + "</div>" +
           '<div class="rank-disc">' +
           avatarHTML(x.name, place === 1 ? 58 : 42) +
           (place === 1
@@ -1804,27 +1840,14 @@
       var top = s.slice(0, 3);
       var rest = s.slice(3);
       var html = '<div class="rank-bars" dir="ltr">' + col(top[1], 2) + col(top[0], 1) + col(top[2], 3) + "</div>";
-      if (rest.length) {
-        html +=
-          '<div class="rank-rest">' +
-          rest
-            .map(function (x, i) {
-              return (
-                '<div class="rank-slim">' +
-                '<span class="rank-slim-n">' +
-                n(i + 4, 0) +
-                "</span>" +
-                avatarHTML(x.name, 36) +
-                '<span class="rank-slim-name">' +
-                esc(x.name) +
-                "</span>" +
-                '<b class="rank-slim-pct">' +
-                percent(x.wins, x.games) +
-                "</b></div>"
-              );
-            })
-            .join("") +
-          "</div>";
+      var ranked = rest.filter(function (x) { return x.games >= RANK_MIN; });
+      var waiting = rest.filter(function (x) { return x.games < RANK_MIN; });
+      if (ranked.length) {
+        html += '<div class="rank-rest">' + ranked.map(function (x, i) { return rankRowHTML(x, i + 4, list); }).join("") + "</div>";
+      }
+      if (waiting.length) {
+        html += '<div class="rk-wait"><h3>در انتظار رتبه <small>حداقل ' + n(RANK_MIN, 0) + " بازی</small></h3>" +
+          waiting.map(function (x) { return rankRowHTML(x, 0, list); }).join("") + "</div>";
       }
       return html;
     }
@@ -1915,7 +1938,7 @@
           );
         })
         .join("");
-      var portrait = rankPortraitHTML(s);
+      var portrait = rankPortraitHTML(s, gg);
       renderRankingCache = { key: key, body: body, portrait: portrait };
       if ($("rankbody")) $("rankbody").innerHTML = body;
       if ($("rankPortrait")) $("rankPortrait").innerHTML = portrait;
