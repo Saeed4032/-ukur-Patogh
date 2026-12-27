@@ -4363,6 +4363,7 @@ function toggleFullscreen() {
   var v2 = fsScoreboard(srcRows, title.textContent);
   if (v2) {
     overlay.classList.add("fs-v2");
+    overlay.classList.add("fsm-frame");
     club.appendChild(v2);
   } else {
     club.appendChild(head);
@@ -4399,62 +4400,64 @@ function toggleFullscreen() {
   } else afterFs();
 }
 
-/* تمام‌صفحهٔ جدول به سبک تابلوی امتیاز: همهٔ بازیکن‌ها بدون اسکرول در یک صفحهٔ افقی */
+/* تمام‌صفحهٔ جدول — سه سبک: frame (قاب طلایی)، cards (کارت بازیکن‌ها)، ivory (جدول چاپی عاجی) */
 function fsScoreboard(srcRows, titleText) {
   try {
     var fa = function (v) { return Number(v || 0).toLocaleString("fa-IR"); };
     var esc = function (t) { var d = document.createElement("i"); d.textContent = t == null ? "" : String(t); return d.innerHTML; };
-    var src = typeof window.__analyticsSource === "function" ? window.__analyticsSource() : null;
-    var all = src && src.games ? src.games : [];
+    var mode = "frame";
     var chip = document.querySelector("#seasonBar button[data-season].active");
     var season = chip ? String(chip.textContent || "").replace(/\s+/g, " ").trim() : "";
+    if (season === "کل") season = "";
     var rows = [];
     for (var r = 0; r < srcRows.length; r++) {
       var tr = srcRows[r];
-      var games = +tr.dataset.games || 0, wins = +tr.dataset.wins || 0, name = tr.dataset.name || "";
+      var games = +tr.dataset.games || 0, wins = +tr.dataset.wins || 0;
       var parts = tr.cells[5] ? String(tr.cells[5].textContent || "").split("|").map(function (x) { return x.trim(); }) : [];
-      var form = all
-        .filter(function (g) { return g.player1 === name || g.player2 === name; })
-        .sort(function (a, b) { return b.timestamp - a.timestamp; })
-        .slice(0, 5)
-        .map(function (g) { return g.winner === name; });
       rows.push({
-        name: name, games: games, wins: wins, losses: Math.max(0, games - wins),
+        name: tr.dataset.name || "", games: games, wins: wins, losses: Math.max(0, games - wins),
         rate: games ? (wins / games) * 100 : 0,
         rateTxt: tr.cells[3] ? String(tr.cells[3].textContent || "").trim() : "",
         pts: +tr.dataset.points || 0,
         normal: parts[0] || "۰", mars: parts[1] || "۰", black: parts[2] || "۰",
-        av: tr.querySelector(".avatar"), form: form
+        av: tr.querySelector(".avatar")
       });
     }
+    if (!rows.length) return null;
     var box = document.createElement("div");
-    box.className = "fsb";
-    box.style.setProperty("--n", Math.max(1, rows.length));
-    var html =
-      '<header class="fsb-head"><div class="fsb-title"><b>' + esc(titleText) + "</b>" +
-      (season && season !== "کل" ? "<span>" + esc(season) + "</span>" : "") + "</div>" +
-      '<div class="fsb-legend"><i class="t-n">عادی</i><i class="t-m">مارس</i><i class="t-b">سیاه</i></div></header>' +
-      '<div class="fsb-cols"><span>رتبه</span><span>بازیکن</span><span>بازی</span><span>برد</span><span>باخت</span><span>درصد برد</span><span>امتیاز</span><span>نوع برد</span><span>فرم</span></div>' +
-      '<div class="fsb-rows">';
-    rows.forEach(function (x, i) {
-      var dots = "";
-      for (var k = 0; k < 5; k++) dots += '<i class="' + (x.form[k] === true ? "w" : x.form[k] === false ? "l" : "e") + '"></i>';
-      html +=
-        '<div class="fsb-row' + (i < 3 ? " is-" + (i + 1) : "") + '">' +
-        '<span class="fsb-rk">' + (i === 0 ? '<svg viewBox="0 0 24 12" aria-hidden="true"><path d="M2 11h20L18.5 4.5 14 8 12 1 10 8 5.5 4.5z"/></svg>' : "") + "<b>" + fa(i + 1) + "</b></span>" +
-        '<span class="fsb-pl"><span class="fsb-av" data-i="' + i + '"></span><b>' + esc(x.name) + "</b></span>" +
-        '<span class="fsb-num">' + fa(x.games) + "</span>" +
-        '<span class="fsb-num is-w">' + fa(x.wins) + "</span>" +
-        '<span class="fsb-num is-l">' + fa(x.losses) + "</span>" +
-        '<span class="fsb-rate"><b>' + esc(x.rateTxt) + '</b><i><em style="width:' + x.rate.toFixed(1) + '%"></em></i></span>' +
-        '<span class="fsb-pts">' + fa(x.pts) + "</span>" +
-        '<span class="fsb-types"><i class="t-n">' + esc(x.normal) + '</i><i class="t-m">' + esc(x.mars) + '</i><i class="t-b">' + esc(x.black) + "</i></span>" +
-        '<span class="fsb-form">' + dots + "</span></div>";
-    });
-    html += "</div>";
+    box.className = "fsv fsv-" + mode;
+    box.style.setProperty("--n", rows.length);
+    var medal = function (i) { return i === 0 ? " m1" : i === 1 ? " m2" : i === 2 ? " m3" : ""; };
+    var html = "";
+    var head = '<header class="fsv-head"><h1>' + esc(titleText) + "</h1>" + (season ? "<span>" + esc(season) + "</span>" : "") + "</header>";
+    if (mode === "cards") {
+      html = head + '<div class="fsv-grid" style="--c:' + Math.min(rows.length, 5) + '">';
+      rows.forEach(function (x, i) {
+        html +=
+          '<div class="fsv-card' + medal(i) + '"><span class="fsv-rk">' + fa(i + 1) + "</span>" +
+          '<span class="fsv-av" data-i="' + i + '"></span><b class="fsv-nm">' + esc(x.name) + "</b>" +
+          '<span class="fsv-big">' + esc(x.rateTxt) + "</span>" +
+          '<span class="fsv-sub">' + fa(x.wins) + " برد · " + fa(x.losses) + " باخت</span>" +
+          '<span class="fsv-pts">' + fa(x.pts) + " امتیاز</span></div>";
+      });
+      html += "</div>";
+    } else {
+      var cols = '<div class="fsv-cols"><span>رتبه</span><span>بازیکن</span><span>بازی</span><span>برد</span><span>باخت</span><span>درصد</span><span>عادی</span><span>مارس</span><span>سیاه</span><span>امتیاز</span></div>';
+      html = (mode === "frame" ? '<div class="fsv-in">' : "") + head + cols + '<div class="fsv-rows">';
+      rows.forEach(function (x, i) {
+        html +=
+          '<div class="fsv-row' + medal(i) + '"><span class="fsv-rk">' + fa(i + 1) + "</span>" +
+          '<span class="fsv-pl"><span class="fsv-av" data-i="' + i + '"></span><b>' + esc(x.name) + "</b></span>" +
+          "<span>" + fa(x.games) + "</span><span>" + fa(x.wins) + "</span><span>" + fa(x.losses) + "</span>" +
+          '<span class="fsv-rate">' + esc(x.rateTxt) + "</span>" +
+          "<span>" + esc(x.normal) + "</span><span>" + esc(x.mars) + "</span><span>" + esc(x.black) + "</span>" +
+          '<span class="fsv-pts">' + fa(x.pts) + "</span></div>";
+      });
+      html += "</div>" + (mode === "frame" ? "</div>" : "");
+    }
     box.innerHTML = html;
     rows.forEach(function (x, i) {
-      var slot = box.querySelector('.fsb-av[data-i="' + i + '"]');
+      var slot = box.querySelector('.fsv-av[data-i="' + i + '"]');
       if (slot && x.av) slot.appendChild(x.av.cloneNode(true));
     });
     return box;
