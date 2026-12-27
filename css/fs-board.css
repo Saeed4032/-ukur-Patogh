@@ -171,3 +171,151 @@
 .fsv-ivory .fsv-row span:nth-child(7) { color: #2f7a52; }
 .fsv-ivory .fsv-row span:nth-child(8) { color: #a8601f; }
 .fsv-ivory .fsv-row span:nth-child(9) { color: #9a2f40; }
+
+/* ۴) شیشه‌ای مدرن */
+#fullscreenOverlay.fsm-glass .fs-club {
+  background:
+    radial-gradient(40% 60% at 15% 20%, rgba(120, 90, 255, 0.45), transparent 70%),
+    radial-gradient(45% 65% at 85% 80%, rgba(0, 200, 180, 0.35), transparent 70%),
+    radial-gradient(35% 50% at 70% 10%, rgba(255, 170, 60, 0.35), transparent 70%),
+    #0b0d18;
+}
+#fullscreenOverlay.fsm-glass .fs-close { border-color: rgba(255, 255, 255, 0.3); color: #fff; background: rgba(255, 255, 255, 0.1); }
+.fsv-glass { padding: 10px 18px 12px; color: #fff; }
+.fsv-glass .fsv-head { height: 42px; justify-content: flex-start; padding-right: 6px; }
+.fsv-glass .fsv-head h1 { font-family: var(--font, sans-serif); font-weight: 900; font-size: 1.5rem; letter-spacing: -0.5px; }
+.fsv-glass .fsv-head span { background: rgba(255, 255, 255, 0.14); color: #fff; }
+.fsv-glass .fsv-cols { color: rgba(255, 255, 255, 0.55); }
+.fsv-glass .fsv-rows { gap: 5px; }
+.fsv-glass .fsv-row {
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+}
+.fsv-glass .fsv-row.m1 { background: rgba(255, 210, 110, 0.2); border-color: rgba(255, 210, 110, 0.55); }
+.fsv-glass .fsv-rk { color: rgba(255, 255, 255, 0.7); }
+.fsv-glass .m1 .fsv-rk { color: #ffd36e; }
+.fsv-glass .fsv-rate { color: #7ef0dc; }
+.fsv-glass .fsv-pts { color: #ffd36e; }
+.fsv-glass .fsv-row span:nth-child(7) { color: #8ff0b4; }
+.fsv-glass .fsv-row span:nth-child(8) { color: #ffc27a; }
+.fsv-glass .fsv-row span:nth-child(9) { color: #ff9fb6; }
+
+/* ۵) چوب تخته‌نرد با مهره‌های رتبه */
+#fullscreenOverlay.fsm-wood .fs-club {
+  background: linear-gradient(180deg, rgba(20, 10, 4, 0.35), rgba(20, 10, 4, 0.6)), url("../img/narde-wood.jpg") center / cover, #3a2112;
+}
+.fsv-wood { padding: 10px 16px 12px; color: #fbf0dc; }
+.fsv-wood .fsv-head { height: 44px; }
+.fsv-wood .fsv-head h1 { font-size: 1.9rem; color: #fbe3a8; text-shadow: 0 2px 6px rgba(0, 0, 0, 0.7); }
+.fsv-wood .fsv-head span { background: rgba(0, 0, 0, 0.4); color: #fbe3a8; }
+.fsv-wood .fsv-cols { color: #f3d9a4; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8); }
+.fsv-wood .fsv-rows { gap: 5px; }
+.fsv-wood .fsv-row {
+  border-radius: 8px;
+  background: linear-gradient(180deg, rgba(40, 20, 8, 0.82), rgba(25, 12, 5, 0.88));
+  box-shadow: inset 0 1px 0 rgba(255, 220, 160, 0.12), 0 3px 8px rgba(0, 0, 0, 0.45);
+  border: 1px solid rgba(0, 0, 0, 0.5);
+}
+.fsv-wood .fsv-rk {
+  width: clamp(20px, 6.6vh, 30px);
+  height: clamp(20px, 6.6vh, 30px);
+  margin: 0 auto;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  font-size: 0.8em;
+  color: #2a1a0c;
+  background: radial-gradient(circle at 35% 30%, #fffaf0, #d9cdb4 60%, #a89a80);
+  box-shadow: inset 0 0 0 3px rgba(0, 0, 0, 0.08), inset 0 0 0 5px rgba(255, 255, 255, 0.5), 0 2px 4px rgba(0, 0, 0, 0.6);
+}
+.fsv-wood .m1 .fsv-rk { background: radial-gradient(circle at 35% 30%, #fff3c0, #e3b448 60%, #9c7418); }
+.fsv-wood .fsv-row:nth-child(n+4) .fsv-rk { color: #f0e6d0; background: radial-gradient(circle at 35% 30%, #5a5450, #1e1b19 65%, #0b0a09); }
+.fsv-wood .fsv-rate { color: #fbe3a8; }
+.fsv-wood .fsv-pts { color: #fff; }
+.fsv-wood .fsv-row span:nth-child(7) { color: #a8e0b4; }
+.fsv-wood .fsv-row span:nth-child(8) { color: #f6c38a; }
+.fsv-wood .fsv-row span:nth-child(9) { color: #ffadb8; }
+
+/* ۶) جدول تلویزیونی */
+#fullscreenOverlay.fsm-broadcast .fs-club { background: linear-gradient(135deg, #0a1430, #050914 60%); }
+#fullscreenOverlay.fsm-broadcast .fs-close { border-color: rgba(255, 255, 255, 0.35); color: #fff; background: rgba(255, 255, 255, 0.08); }
+.fsv-broadcast { padding: 0 0 10px; color: #fff; }
+.fsv-broadcast .fsv-head {
+  height: 44px;
+  justify-content: flex-start;
+  padding: 0 20px;
+  background: linear-gradient(90deg, transparent, #c8102e 70%);
+  margin-bottom: 4px;
+}
+.fsv-broadcast .fsv-head h1 { font-family: var(--font, sans-serif); font-weight: 900; font-size: 1.35rem; letter-spacing: -0.3px; }
+.fsv-broadcast .fsv-head span { background: #fff; color: #0a1430; font-weight: 800; }
+.fsv-broadcast .fsv-cols, .fsv-broadcast .fsv-rows { margin: 0 18px; }
+.fsv-broadcast .fsv-cols { color: #8fa3cc; font-weight: 800; letter-spacing: 0.3px; border-bottom: 2px solid rgba(255, 255, 255, 0.85); }
+.fsv-broadcast .fsv-row { border-bottom: 1px solid rgba(143, 163, 204, 0.18); box-shadow: inset -4px 0 0 transparent; }
+.fsv-broadcast .fsv-row.m1, .fsv-broadcast .fsv-row.m2, .fsv-broadcast .fsv-row.m3 { box-shadow: inset -4px 0 0 #1fb57a; background: rgba(31, 181, 122, 0.07); }
+.fsv-broadcast .fsv-row:last-child { box-shadow: inset -4px 0 0 #c8102e; }
+.fsv-broadcast .fsv-rk { font-size: 1.05em; }
+.fsv-broadcast .fsv-pl b { font-weight: 900; }
+.fsv-broadcast .fsv-rate { color: #fff; }
+.fsv-broadcast .fsv-pts { background: rgba(255, 255, 255, 0.1); border-radius: 6px; padding: 2px 0; }
+.fsv-broadcast .fsv-row span:nth-child(n+3):nth-child(-n+5), .fsv-broadcast .fsv-row span:nth-child(n+7):nth-child(-n+9) { color: #c7d3ee; font-weight: 600; }
+
+/* ۷) ترکیب: چوب نرد + ردیف‌های شیشه‌ای + ساختار تلویزیونی */
+#fullscreenOverlay.fsm-combo .fs-club {
+  background:
+    radial-gradient(55% 70% at 85% 0%, rgba(244, 196, 90, 0.16), transparent 70%),
+    radial-gradient(50% 60% at 10% 100%, rgba(244, 196, 90, 0.07), transparent 70%),
+    linear-gradient(180deg, rgba(6, 6, 8, 0.72), rgba(6, 6, 8, 0.9)),
+    url("../img/ranking/bg-marble.jpg") center / cover,
+    #08080a;
+}
+.fsv-combo { padding: 0 0 10px; color: #fff8ea; }
+.fsv-combo .fsv-head {
+  height: 50px;
+  overflow: visible;
+  justify-content: flex-start;
+  padding: 0 22px;
+  margin-bottom: 4px;
+  border-bottom: 1px solid transparent;
+  border-image: linear-gradient(270deg, rgba(244, 207, 106, 0.8), rgba(244, 207, 106, 0.15) 70%, transparent) 1;
+}
+.fsv-combo .fsv-head h1 { font-size: 1.65rem; line-height: 1.9; padding-top: 4px; color: #f4cf6a; text-shadow: 0 2px 6px rgba(0, 0, 0, 0.7); }
+.fsv-combo .fsv-head span { background: rgba(244, 207, 106, 0.15); color: #f4cf6a; border: 1px solid rgba(244, 207, 106, 0.4); font-weight: 800; }
+.fsv-combo .fsv-cols, .fsv-combo .fsv-rows { margin: 0 16px; }
+.fsv-combo .fsv-cols { color: rgba(244, 207, 106, 0.7); font-weight: 800; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8); }
+.fsv-combo .fsv-rows { gap: 5px; }
+.fsv-combo .fsv-row {
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(244, 207, 106, 0.16);
+  -webkit-backdrop-filter: blur(10px) saturate(1.2);
+  backdrop-filter: blur(10px) saturate(1.2);
+  box-shadow: inset -4px 0 0 transparent, 0 3px 10px rgba(0, 0, 0, 0.35);
+}
+.fsv-combo .fsv-row.m1 { background: rgba(244, 207, 106, 0.14); border-color: rgba(244, 207, 106, 0.6); }
+.fsv-combo .fsv-row.m1, .fsv-combo .fsv-row.m2, .fsv-combo .fsv-row.m3 { box-shadow: inset -4px 0 0 #2fbf7f, 0 3px 10px rgba(0, 0, 0, 0.35); }
+.fsv-combo .fsv-row:last-child:not(.m1):not(.m2):not(.m3) { box-shadow: inset -4px 0 0 #d4343c, 0 3px 10px rgba(0, 0, 0, 0.35); }
+.fsv-combo .fsv-rk {
+  width: clamp(20px, 6.6vh, 30px);
+  height: clamp(20px, 6.6vh, 30px);
+  margin: 0 auto;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  font-size: 0.8em;
+  color: #f0e6d0;
+  background: radial-gradient(circle at 35% 30%, #5a5450, #1e1b19 65%, #0b0a09);
+  box-shadow: inset 0 0 0 4px rgba(255, 255, 255, 0.08), 0 2px 4px rgba(0, 0, 0, 0.6);
+}
+.fsv-combo .m1 .fsv-rk { color: #2a1a0c; background: radial-gradient(circle at 35% 30%, #fff3c0, #e3b448 60%, #9c7418); }
+.fsv-combo .m2 .fsv-rk, .fsv-combo .m3 .fsv-rk { color: #2a1a0c; background: radial-gradient(circle at 35% 30%, #fffaf0, #d9cdb4 60%, #a89a80); }
+.fsv-combo .fsv-pl b { font-weight: 900; }
+.fsv-combo .m1 .fsv-pl b { color: #ffe2a3; }
+.fsv-combo .fsv-rate { color: #ffe2a3; }
+.fsv-combo .fsv-pts { background: rgba(255, 226, 163, 0.16); color: #ffe2a3; border-radius: 8px; padding: 2px 0; }
+.fsv-combo .fsv-row span:nth-child(7) { color: #a8ecc0; }
+.fsv-combo .fsv-row span:nth-child(8) { color: #ffc98e; }
+.fsv-combo .fsv-row span:nth-child(9) { color: #ffadb8; }
