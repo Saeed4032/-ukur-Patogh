@@ -50,7 +50,7 @@
   function place(kind, index, player, i) {
     var top = kind === "pt" ? G[index].top : (player === 1) !== flip;
     var x = kind === "pt" ? G[index].left + 5.925 : kind === "bar" ? 78.7 : 160.9;
-    var y = kind === "tray" ? 5.4 + 2.95 * i : 8.5 + MAN * i;
+    var y = kind === "tray" ? 5.4 + 2.95 * i : kind === "bar" ? 50 - 1.5 - MAN / 2 - MAN * i : 8.5 + MAN * i;
     return { x: x, y: top ? y : 100 - y };
   }
 

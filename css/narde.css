@@ -250,6 +250,9 @@ html.narde-need-rotate #narde .nb-app {
 #narde .nb-man.v2::before { background-position-x: 100%; }
 #narde .is-top .nb-man { top: calc(var(--u) * (4 + 9 * var(--i, 0))); }
 #narde .is-bot .nb-man { bottom: calc(var(--u) * (4 + 9 * var(--i, 0))); }
+/* مهرهٔ خورده وسط لولا می‌نشیند و رو به لبهٔ سمت خودش روی هم می‌رود */
+#narde .nb-bar-slot.is-top .nb-man { top: auto; bottom: calc(var(--u) * (1.5 + 9 * var(--i, 0))); }
+#narde .nb-bar-slot.is-bot .nb-man { bottom: auto; top: calc(var(--u) * (1.5 + 9 * var(--i, 0))); }
 #narde .nb-man.is-gone { visibility: hidden; }
 #narde .nb-man b {
   position: absolute;
