@@ -100,6 +100,12 @@
     css.href = "css/narde.css?v=5";
     document.head.appendChild(css);
   }
+  if (!document.querySelector('link[href^="css/narde-chat.css"]')) {
+    var css3 = el("link");
+    css3.rel = "stylesheet";
+    css3.href = "css/narde-chat.css?v=1";
+    document.head.appendChild(css3);
+  }
   if (!document.querySelector('link[href^="css/narde-sheet.css"]')) {
     var css2 = el("link");
     css2.rel = "stylesheet";
@@ -151,6 +157,9 @@
   var net = el("script");
   net.src = "js/narde-online.js?v=3";
   document.body.appendChild(net);
+  var talk = el("script");
+  talk.src = "js/narde-chat.js?v=1";
+  document.body.appendChild(talk);
 
   /* بارگذاری تنبل موتور و تخته، فقط بار اول */
   var loading = false;
