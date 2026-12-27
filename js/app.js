@@ -4363,7 +4363,7 @@ function toggleFullscreen() {
   var v2 = fsScoreboard(srcRows, title.textContent);
   if (v2) {
     overlay.classList.add("fs-v2");
-    overlay.classList.add("fsm-" + (window.__fsVariant || localStorage.getItem("fs_variant") || "frame"));
+    overlay.classList.add("fsm-frame");
     club.appendChild(v2);
   } else {
     club.appendChild(head);
@@ -4405,7 +4405,7 @@ function fsScoreboard(srcRows, titleText) {
   try {
     var fa = function (v) { return Number(v || 0).toLocaleString("fa-IR"); };
     var esc = function (t) { var d = document.createElement("i"); d.textContent = t == null ? "" : String(t); return d.innerHTML; };
-    var mode = window.__fsVariant || localStorage.getItem("fs_variant") || "frame";
+    var mode = "frame";
     var chip = document.querySelector("#seasonBar button[data-season].active");
     var season = chip ? String(chip.textContent || "").replace(/\s+/g, " ").trim() : "";
     if (season === "کل") season = "";
