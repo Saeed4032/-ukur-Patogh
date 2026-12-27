@@ -149,7 +149,7 @@
 
   /* دعوت‌های بازی آنلاین در همهٔ تب‌ها دیده می‌شوند، پس این یکی از اول بار می‌شود */
   var net = el("script");
-  net.src = "js/narde-online.js?v=2";
+  net.src = "js/narde-online.js?v=3";
   document.body.appendChild(net);
 
   /* بارگذاری تنبل موتور و تخته، فقط بار اول */
@@ -158,7 +158,7 @@
   function loadNarde() {
     if (loading || loaded) return;
     loading = true;
-    var files = ["js/narde-core.js", "js/narde-board.js?v=5"];
+    var files = ["js/narde-core.js", "js/narde-board.js?v=6"];
     (function next(i) {
       if (i >= files.length) {
         loaded = true;
