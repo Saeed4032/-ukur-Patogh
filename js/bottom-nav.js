@@ -44,23 +44,28 @@
         '<div class="nb-seat" id="nbSeatBot"></div>' +
       '</div>' +
       '<div class="nb-sheet" id="nbSheet" role="dialog" aria-label="بازی تازه" hidden>' +
-        '<div class="nb-sheet-top">' +
-          '<div class="nb-seg" id="nbModes" role="group" aria-label="با کی بازی می‌کنی">' +
-            '<button type="button" data-mode="hotseat">دونفره، همین گوشی</button>' +
-            '<button type="button" data-mode="cpu">با کامپیوتر</button>' +
-            '<button type="button" data-mode="online">آنلاین، دو گوشی</button>' +
+        '<aside class="nb-sheet-side">' +
+          '<div class="nb-sheet-brand"><span>پاتوق تخته‌نرد</span><h2>بازی تازه</h2></div>' +
+          '<div class="nb-modes" id="nbModes" role="group" aria-label="با کی بازی می‌کنی">' +
+            '<button type="button" data-mode="online"><i class="nb-mode-ic"><svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="7" height="14" rx="1.8"/><rect x="14.5" y="5" width="7" height="14" rx="1.8"/><path d="M10.5 10h3M12.6 8.2l1.6 1.8-1.6 1.8M13.5 14h-3M11.4 12.2 9.8 14l1.6 1.8"/></svg></i><span class="nb-mode-tx"><b>آنلاین</b><small>هر کس با گوشی خودش</small></span></button>' +
+            '<button type="button" data-mode="hotseat"><i class="nb-mode-ic"><svg viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2.4"/><circle cx="12" cy="9" r="1.6"/><circle cx="12" cy="15" r="1.6"/></svg></i><span class="nb-mode-tx"><b>دونفره</b><small>روی همین گوشی</small></span></button>' +
+            '<button type="button" data-mode="cpu"><i class="nb-mode-ic"><svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/><rect x="9.5" y="9.5" width="5" height="5" rx="1"/><path d="M9 3v3M15 3v3M9 18v3M15 18v3M3 9h3M3 15h3M18 9h3M18 15h3"/></svg></i><span class="nb-mode-tx"><b>با کامپیوتر</b><small>تمرین تک‌نفره</small></span></button>' +
           '</div>' +
-          '<button type="button" id="nbSheetX" class="nb-icon" aria-label="برگشت به تخته">✕</button>' +
-        '</div>' +
-        '<p class="nb-sheet-hint" id="nbSheetHint"></p>' +
-        '<div class="nb-people" id="nbPeople"></div>' +
-        '<div class="nb-sheet-end">' +
-          '<div class="nb-seg is-two" id="nbRules" role="group" aria-label="قواعد بازی">' +
-            '<button type="button" data-rules="iranian">ایرانی</button>' +
-            '<button type="button" data-rules="standard">استاندارد</button>' +
+          '<div class="nb-rules-box"><span class="nb-lbl">قواعد بازی</span>' +
+            '<div class="nb-seg is-two" id="nbRules" role="group" aria-label="قواعد بازی">' +
+              '<button type="button" data-rules="iranian">ایرانی</button>' +
+              '<button type="button" data-rules="standard">استاندارد</button>' +
+            '</div>' +
           '</div>' +
-          '<button type="button" id="nbStart" class="nb-btn is-primary">شروع</button>' +
-        '</div>' +
+        '</aside>' +
+        '<section class="nb-sheet-main">' +
+          '<header class="nb-sheet-head">' +
+            '<div class="nb-sheet-ttl"><h3 id="nbSheetTitle"></h3><p class="nb-sheet-hint" id="nbSheetHint"></p></div>' +
+            '<button type="button" id="nbSheetX" class="nb-icon" aria-label="برگشت به تخته">✕</button>' +
+          '</header>' +
+          '<div class="nb-people" id="nbPeople"></div>' +
+          '<div class="nb-sheet-end"><button type="button" id="nbStart" class="nb-btn is-primary">شروع بازی</button></div>' +
+        '</section>' +
       '</div>' +
     '</div>';
 
@@ -86,6 +91,12 @@
     css.rel = "stylesheet";
     css.href = "css/narde.css?v=3";
     document.head.appendChild(css);
+  }
+  if (!document.querySelector('link[href^="css/narde-sheet.css"]')) {
+    var css2 = el("link");
+    css2.rel = "stylesheet";
+    css2.href = "css/narde-sheet.css?v=1";
+    document.head.appendChild(css2);
   }
 
   /* بخش بازی، پیش از تب «جدول» */
@@ -139,7 +150,7 @@
   function loadNarde() {
     if (loading || loaded) return;
     loading = true;
-    var files = ["js/narde-core.js", "js/narde-board.js?v=3"];
+    var files = ["js/narde-core.js", "js/narde-board.js?v=4"];
     (function next(i) {
       if (i >= files.length) {
         loaded = true;
