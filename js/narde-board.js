@@ -187,12 +187,13 @@
     return {
       mode: o.mode === "cpu" ? "cpu" : "hotseat",
       rules: o.rules === "standard" ? "standard" : "iranian",
+      color: o.color === "black" || o.color === "random" ? o.color : "white",
       players: [0, 1].map(function (i) { return typeof pl[i] === "string" ? pl[i] : ""; })
     };
   }
   function saveCfg() {
     try {
-      localStorage.setItem(KEY, JSON.stringify({ mode: S.mode, rules: S.rules, players: S.mode === "hotseat" ? S.names : readCfg().players }));
+      localStorage.setItem(KEY, JSON.stringify({ mode: S.mode, rules: S.rules, color: S.color || readCfg().color, players: S.mode === "hotseat" ? S.names : readCfg().players }));
     } catch (e) {}
   }
 
@@ -278,7 +279,8 @@
     if (el.newBtn) el.newBtn.addEventListener("click", function () { openSheet(); });
     if ($("nbOverNew")) $("nbOverNew").addEventListener("click", function () {
       if (S && S.mode === "online") { rematch(); return; }
-      newGame({ mode: S.mode, rules: S.rules, players: S.names });
+      if (S.mode === "cpu") newGame({ mode: "cpu", rules: S.rules, color: S.color });
+      else newGame({ mode: S.mode, rules: S.rules, players: S.names, color: "white" });
     });
     if ($("nbOverSet")) $("nbOverSet").addEventListener("click", function () { openSheet(); });
     if (el.close) el.close.addEventListener("click", function () { close(); });
@@ -314,6 +316,8 @@
       mode: g.mode,
       rules: g.rules,
       names: g.names || ["", ""],
+      me: g.me || 0,
+      color: g.color || "white",
       sel: null,
       legal: [],
       history: [],
@@ -331,13 +335,26 @@
     var cfg = readCfg();
     var mode = (opts && opts.mode) || cfg.mode;
     if (mode === "online") mode = "hotseat";
-    var names = (opts && opts.players) || (mode === "hotseat" ? cfg.players : null);
-    if (mode === "cpu") names = [myName(), "کامپیوتر"];
-    reset({ mode: mode, rules: (opts && opts.rules) || cfg.rules, names: names });
+    var names = ((opts && opts.players) || (mode === "hotseat" ? cfg.players : ["", ""])).slice(0, 2);
+    var color = (opts && opts.color) || cfg.color;
+    var side = color === "black" ? 1 : color === "random" ? (Math.random() < 0.5 ? 0 : 1) : 0;
+    var me = 0;
+    if (mode === "cpu") {
+      me = side;
+      names = [];
+      names[me] = myName();
+      names[1 - me] = "کامپیوتر";
+    } else if (side === 1) {
+      names = [names[1] || "", names[0] || ""];
+    }
+    reset({ mode: mode, rules: (opts && opts.rules) || cfg.rules, names: names, me: me, color: color, flip: mode === "cpu" && me === 1 });
     saveCfg();
-    msg(mode === "cpu" ? "تو سفیدی. تاس بریز." : label(0) + " سفید است و شروع می‌کند.");
+    var lot = color === "random" ? "قرعه: " : "";
+    if (mode === "cpu") msg(lot + (me === 0 ? "تو سفیدی و شروع می‌کنی. تاس بریز." : "تو سیاهی؛ کامپیوتر سفید است و شروع می‌کند."));
+    else msg(lot + label(0) + " سفید است و شروع می‌کند.");
     render();
     fit();
+    if (mode === "cpu" && me === 1) later(cpuTurn, 900);
   }
 
   function myName() {
@@ -347,7 +364,7 @@
   /* اسمی که روی صفحه می‌آید */
   function label(p) {
     if (S.names[p]) return S.names[p];
-    if (S.mode === "cpu" && p === 0) return "تو";
+    if (S.mode === "cpu" && p === S.me) return "تو";
     return p ? "سیاه" : "سفید";
   }
 
@@ -378,7 +395,7 @@
   function isHuman() {
     if (!S) return false;
     if (S.mode === "online") return S.state.turn === S.me;
-    return S.mode === "hotseat" || S.state.turn === 0;
+    return S.mode === "hotseat" || S.state.turn === S.me;
   }
   function canPlay() {
     return !!S && !S.over && !S.busy && isHuman();
@@ -654,7 +671,7 @@
     liftDice();
     S.state = C.endTurn(S.state);
     render();
-    if (S.mode === "cpu" && S.state.turn === 1) later(cpuTurn, 450);
+    if (S.mode === "cpu" && S.state.turn !== S.me) later(cpuTurn, 450);
   }
 
   /* ---------- کامپیوتر ---------- */
@@ -665,7 +682,7 @@
     S.sel = null;
     S.legal = [];
     sfx("shake");
-    throwDice(d, 1);
+    throwDice(d, 1 - S.me);
     render();
     later(function () { cpuRoll(d); }, reduceMotion ? 0 : THROW + 350);
   }
@@ -676,7 +693,7 @@
     S.remaining = C.expand(d);
     render();
 
-    var pick = C.best(S.state, S.remaining, 1);
+    var pick = C.best(S.state, S.remaining, 1 - S.me);
     var moves = pick.moves.slice();
     var k = 0;
 
@@ -741,7 +758,7 @@
     var w = res.winner;
     var kindText = res.kind === 3 ? "مارس سیاه، ۳ برابر" : res.kind === 2 ? "مارس، ۲ برابر" : "برد ساده، ۱ برابر";
     var title;
-    if (S.mode === "cpu") title = w === 0 ? "بردی!" : "کامپیوتر برد";
+    if (S.mode === "cpu") title = w === S.me ? "بردی!" : "کامپیوتر برد";
     else if (S.mode === "online") title = w === S.me ? "بردی!" : label(w) + " برد";
     else title = label(w) + " برد!";
     if (res.left) kindText = res.left === "me" ? "بازی را ترک کردی." : label(w === 0 ? 1 : 0) + " بازی را ترک کرد.";
@@ -1087,7 +1104,10 @@
     render();
     fit();
     if (g.status === "done") finishRow(g);
-    else if (g.ver === 1) msg(me === 0 ? "قرعه به تو افتاد: سفیدی و شروع می‌کنی." : "قرعه: " + label(0) + " سفید است و شروع می‌کند.");
+    else if (g.ver === 1) {
+      var lot = !g.host_color || g.host_color === "random";
+      msg(me === 0 ? (lot ? "قرعه به تو افتاد: " : "") + "سفیدی و شروع می‌کنی." : (lot ? "قرعه: " : "") + label(0) + " سفید است و شروع می‌کند.");
+    }
   }
 
   function finishRow(g) {
@@ -1258,7 +1278,7 @@
   function rematch() {
     var o = net(), id = S.rival, rules = S.rules;
     openSheet("online");
-    o.invite(id, rules).then(paintSheet, function (e) { note = e.message; paintSheet(); });
+    o.invite(id, rules, readCfg().color).then(paintSheet, function (e) { note = e.message; paintSheet(); });
   }
 
   /* ---------- برگهٔ «بازی تازه» ---------- */
@@ -1268,7 +1288,7 @@
 
   function openSheet(mode) {
     var cfg = readCfg();
-    pick = { mode: mode || (S && S.mode) || cfg.mode, rules: S ? S.rules : cfg.rules, players: cfg.players.filter(Boolean) };
+    pick = { mode: mode || (S && S.mode) || cfg.mode, rules: S ? S.rules : cfg.rules, color: cfg.color, players: cfg.players.filter(Boolean) };
     note = "";
     dropDrag();
     el.sheet.hidden = false;
@@ -1292,6 +1312,17 @@
       paintSheet();
       refreshPeople();
     });
+    $("nbColors").addEventListener("click", function (e) {
+      var b = e.target.closest("button");
+      if (!b) return;
+      pick.color = b.getAttribute("data-color");
+      try {
+        var c = JSON.parse(localStorage.getItem(KEY) || "{}") || {};
+        c.color = pick.color;
+        localStorage.setItem(KEY, JSON.stringify(c));
+      } catch (x) {}
+      paintSheet();
+    });
     $("nbRules").addEventListener("click", function (e) {
       var b = e.target.closest("button");
       if (!b) return;
@@ -1301,7 +1332,7 @@
     $("nbStart").addEventListener("click", function () {
       var o = net();
       closeSheet();
-      newGame({ mode: pick.mode, rules: pick.rules, players: pick.mode === "hotseat" ? [pick.players[0] || "", pick.players[1] || ""] : null });
+      newGame({ mode: pick.mode, rules: pick.rules, color: pick.color, players: pick.mode === "hotseat" ? [pick.players[0] || "", pick.players[1] || ""] : null });
       skipped = o && o.game ? o.game.id : null;
     });
     $("nbPeople").addEventListener("click", function (e) {
@@ -1318,7 +1349,7 @@
       }
       if (act === "resume") { if (o.game) { skipped = null; openOnline(o.game); closeSheet(); } return; }
       b.disabled = true;
-      var job = act === "invite" ? o.invite(id, pick.rules) :
+      var job = act === "invite" ? o.invite(id, pick.rules, pick.color) :
         act === "yes" ? o.answer(id, true) :
         act === "no" ? o.answer(id, false) : o.leave(id);
       job.then(paintSheet, function (x) { note = x.message; paintSheet(); o.refresh(); });
@@ -1346,26 +1377,40 @@
     return '<div class="nb-empty"><i>' + ICON[icon] + "</i><b>" + esc(title) + "</b>" + (text ? "<small>" + esc(text) + "</small>" : "") + "</div>";
   }
 
+  function colorNote(g, mine) {
+    var c = g.host_color;
+    if (c !== "white" && c !== "black") return c === "random" ? "، رنگ با قرعه" : "";
+    var hostWhite = c === "white";
+    return "، تو " + ((mine ? hostWhite : !hostWhite) ? "سفید" : "سیاه");
+  }
+
   function paintSheet() {
     if (!pick || !el.sheet) return;
     var o = net(), hint = "", html = "", title = "";
     el.sheet.querySelectorAll("[data-mode]").forEach(function (b) { b.classList.toggle("is-on", b.getAttribute("data-mode") === pick.mode); });
     el.sheet.querySelectorAll("[data-rules]").forEach(function (b) { b.classList.toggle("is-on", b.getAttribute("data-rules") === pick.rules); });
+    el.sheet.querySelectorAll("[data-color]").forEach(function (b) { b.classList.toggle("is-on", b.getAttribute("data-color") === pick.color); });
+    $("nbColorLbl").textContent = pick.mode === "hotseat" ? "رنگ نفر اول" : "رنگ مهره‌های تو";
     el.sheet.setAttribute("data-mode", pick.mode);
     $("nbStart").hidden = pick.mode === "online";
 
     if (pick.mode === "hotseat") {
       title = "بازیکن‌ها را انتخاب کن";
-      hint = "اولی با سفید، دومی با سیاه. بی‌نام هم می‌شود شروع کرد.";
+      var c0 = pick.color === "black" ? "سیاه" : pick.color === "random" ? "" : "سفید";
+      hint = c0 ? "نفر اول " + c0 + " است و دومی " + (c0 === "سفید" ? "سیاه" : "سفید") + ". سفید شروع می‌کند." : "رنگ‌ها با قرعه پخش می‌شود. سفید شروع می‌کند.";
       var names = window.__playerNames ? window.__playerNames() : [];
       html = names.map(function (n) {
         var at = pick.players.indexOf(n);
-        return chip("pick", n, n, at >= 0 ? "is-on" : "", at >= 0 ? '<span class="nb-coin p' + at + '"></span>' : "", at === 0 ? "سفید" : at === 1 ? "سیاه" : "");
+        var sd = pick.color === "black" ? 1 - at : at;
+        var coin = at < 0 ? "" : pick.color === "random" ? '<span class="nb-coin nb-coin-q">؟</span>' : '<span class="nb-coin p' + sd + '"></span>';
+        return chip("pick", n, n, at >= 0 ? "is-on" : "", coin, at < 0 ? "" : pick.color === "random" ? (at ? "نفر دوم" : "نفر اول") : sd ? "سیاه" : "سفید");
       }).join("");
       if (!names.length) html = empty("people", "هنوز بازیکنی ثبت نشده", "بدون انتخاب هم می‌توانی شروع کنی.");
     } else if (pick.mode === "cpu") {
       title = "تمرین با کامپیوتر";
-      html = empty("cpu", "تو با سفید شروع می‌کنی", "کامپیوتر با سیاه بازی می‌کند؛ برای گرم شدن قبل از بازی اصلی.");
+      html = pick.color === "black" ? empty("cpu", "تو با سیاه بازی می‌کنی", "کامپیوتر سفید است و اول تاس می‌ریزد.") :
+        pick.color === "random" ? empty("cpu", "رنگ‌ها با قرعه", "هر کس سفید شد، شروع می‌کند.") :
+        empty("cpu", "تو با سفید شروع می‌کنی", "کامپیوتر با سیاه بازی می‌کند؛ برای گرم شدن قبل از بازی اصلی.");
     } else if (!o || !o.uid()) {
       title = "بازی آنلاین";
       html = empty("lock", "اول با حساب خودت وارد شو", "بازی آنلاین فقط بین کسانی است که حساب دارند.");
@@ -1380,13 +1425,13 @@
     } else {
       o.incoming.forEach(function (g) {
         var n = o.nameOf(g.host);
-        html += row(n + " دعوتت کرده", n, [["yes", g.id, "بازی می‌کنم", 1], ["no", g.id, "الان نه"]], "is-feature is-call", "قواعد " + (g.rules === "standard" ? "استاندارد" : "ایرانی"));
+        html += row(n + " دعوتت کرده", n, [["yes", g.id, "بازی می‌کنم", 1], ["no", g.id, "الان نه"]], "is-feature is-call", "قواعد " + (g.rules === "standard" ? "استاندارد" : "ایرانی") + colorNote(g, false));
       });
       if (o.outgoing) {
         var n2 = o.nameOf(o.outgoing.guest);
         title = "منتظر جواب";
         hint = "وقتی " + n2 + " قبول کند، تخته خودش باز می‌شود.";
-        html += row("دعوت برای " + n2 + " رفت", n2, [["leave", o.outgoing.id, "پس گرفتن"]], "is-wait", "قواعد " + (o.outgoing.rules === "standard" ? "استاندارد" : "ایرانی"));
+        html += row("دعوت برای " + n2 + " رفت", n2, [["leave", o.outgoing.id, "پس گرفتن"]], "is-wait", "قواعد " + (o.outgoing.rules === "standard" ? "استاندارد" : "ایرانی") + colorNote(o.outgoing, true));
       } else {
         title = o.incoming.length ? "دعوت تازه" : "حریفت را انتخاب کن";
         var on = window.__onlineNames ? window.__onlineNames() : [];
