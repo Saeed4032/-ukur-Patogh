@@ -1,0 +1,306 @@
+/* پاتوق — برگهٔ «بازی تازه» (ورود به بازی آنلاین)، طراحی مشکی و طلایی */
+#narde .nb-sheet {
+  display: grid;
+  grid-template-columns: minmax(210px, 32%) 1fr;
+  grid-template-rows: minmax(0, 1fr);
+  gap: 0;
+  padding: 0;
+  background:
+    radial-gradient(120% 90% at 100% 0%, rgba(212, 175, 55, 0.13), transparent 55%),
+    radial-gradient(90% 80% at 0% 100%, rgba(120, 72, 28, 0.25), transparent 60%),
+    linear-gradient(180deg, rgba(16, 11, 6, 0.97), rgba(9, 6, 3, 0.98));
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  animation: nbsIn 0.28s ease-out;
+}
+#narde .nb-sheet[hidden] { display: none; }
+@keyframes nbsIn { from { opacity: 0; transform: scale(0.985); } to { opacity: 1; transform: none; } }
+
+/* ---------- ستون انتخاب نوع بازی ---------- */
+#narde .nb-sheet-side {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 0;
+  overflow: auto;
+  padding: 14px 14px 12px max(14px, env(safe-area-inset-right));
+  border-inline-end: 1px solid rgba(244, 207, 106, 0.16);
+  background: linear-gradient(180deg, rgba(255, 236, 180, 0.045), rgba(0, 0, 0, 0.25));
+}
+html.narde-need-rotate #narde .nb-sheet-side { padding-right: max(14px, env(safe-area-inset-top)); }
+#narde .nb-sheet-brand span {
+  display: block;
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: rgba(244, 207, 106, 0.7);
+}
+#narde .nb-sheet-brand h2 {
+  margin: 1px 0 0;
+  font-size: 1.32rem;
+  font-weight: 900;
+  line-height: 1.25;
+  background: linear-gradient(90deg, #fff3c9, #d4af37 60%, #f6e3a1);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+#narde .nb-modes { display: flex; flex-direction: column; gap: 7px; }
+#narde .nb-modes button {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 52px;
+  padding: 7px 10px;
+  border: 1px solid rgba(244, 207, 106, 0.14);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.04);
+  color: #e9d9b4;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  transition: background 0.2s, border-color 0.2s, transform 0.15s;
+}
+#narde .nb-modes button:active { transform: scale(0.98); }
+#narde .nb-mode-ic {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+  background: rgba(244, 207, 106, 0.1);
+  color: #d9bd6a;
+}
+#narde .nb-mode-ic svg,
+#narde .nb-empty i svg {
+  width: 21px;
+  height: 21px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#narde .nb-mode-tx { display: flex; flex-direction: column; min-width: 0; }
+#narde .nb-mode-tx b { font-size: 0.92rem; font-weight: 800; }
+#narde .nb-mode-tx small { font-size: 0.7rem; color: rgba(233, 217, 180, 0.6); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#narde .nb-modes button.is-on {
+  border-color: rgba(244, 207, 106, 0.75);
+  background: linear-gradient(135deg, rgba(251, 227, 154, 0.2), rgba(168, 128, 31, 0.14));
+  box-shadow: 0 0 0 1px rgba(244, 207, 106, 0.25), 0 6px 18px rgba(0, 0, 0, 0.35);
+  color: #fff3d8;
+}
+#narde .nb-modes button.is-on .nb-mode-ic {
+  background: linear-gradient(180deg, #fbe39a, #d4af37 55%, #a8801f);
+  color: #1a1206;
+  box-shadow: 0 0 12px rgba(244, 207, 106, 0.35);
+}
+#narde .nb-modes button.is-on .nb-mode-tx small { color: rgba(255, 236, 190, 0.78); }
+#narde .nb-rules-box { margin-top: auto; display: flex; flex-direction: column; gap: 5px; }
+#narde .nb-lbl { font-size: 0.68rem; font-weight: 700; color: rgba(244, 207, 106, 0.65); }
+#narde .nb-sheet .nb-seg {
+  border: 1px solid rgba(244, 207, 106, 0.3);
+  border-radius: 11px;
+  background: rgba(0, 0, 0, 0.4);
+}
+#narde .nb-sheet .nb-seg button { min-height: 36px; border-radius: 8px; color: #c9b679; }
+#narde .nb-sheet .nb-seg button.is-on {
+  background: linear-gradient(180deg, #fbe39a 0%, #d4af37 55%, #a8801f 100%);
+  color: #1a1206;
+}
+
+/* ---------- ستون اصلی ---------- */
+#narde .nb-sheet-main {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  min-height: 0;
+  padding: 14px max(14px, env(safe-area-inset-left)) 12px 16px;
+}
+html.narde-need-rotate #narde .nb-sheet-main { padding-left: max(14px, env(safe-area-inset-bottom)); }
+#narde .nb-sheet-head { display: flex; align-items: flex-start; gap: 12px; }
+#narde .nb-sheet-ttl { flex: 1 1 auto; min-width: 0; }
+#narde .nb-sheet-ttl h3 { margin: 0; font-size: 1.08rem; font-weight: 900; color: #fff3d8; }
+#narde .nb-sheet-hint { margin: 2px 0 0; font-size: 0.78rem; line-height: 1.6; color: rgba(233, 217, 180, 0.68); }
+#narde .nb-sheet-hint.is-bad { color: #ffb4a4; }
+#narde .nb-sheet .nb-icon {
+  flex: 0 0 auto;
+  width: 38px;
+  height: 38px;
+  border: 1px solid rgba(244, 207, 106, 0.3);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.05);
+  color: #f6e3a1;
+}
+#narde .nb-people {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(178px, 1fr));
+  align-content: start;
+  gap: 8px;
+  padding: 2px;
+}
+#narde .nb-sub { grid-column: 1 / -1; margin: 4px 0 0; font-size: 0.72rem; font-weight: 700; color: rgba(244, 207, 106, 0.6); }
+
+/* کارت بازیکن */
+#narde .nb-chip {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 60px;
+  padding: 7px 10px;
+  border: 1px solid rgba(244, 207, 106, 0.12);
+  border-radius: 14px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.025));
+  color: #f3e4c2;
+  transition: border-color 0.2s, background 0.2s, transform 0.15s;
+}
+#narde .nb-chip:active { transform: scale(0.98); }
+#narde .nb-chip-av { position: relative; flex: 0 0 auto; display: grid; line-height: 0; }
+#narde .nb-chip.is-live .nb-chip-av::after {
+  content: "";
+  position: absolute;
+  bottom: 1px;
+  left: 1px;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: #6fce7c;
+  box-shadow: 0 0 0 2.5px #15100a, 0 0 8px rgba(111, 206, 124, 0.7);
+}
+#narde .nb-chip-tx { flex: 1 1 auto; display: flex; flex-direction: column; min-width: 0; }
+#narde .nb-chip-tx b { font-size: 0.9rem; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#narde .nb-chip-tx small { font-size: 0.68rem; color: rgba(233, 217, 180, 0.5); }
+#narde .nb-chip.is-live .nb-chip-tx small { color: #8fdc9a; }
+#narde .nb-pill {
+  flex: 0 0 auto;
+  padding: 5px 11px;
+  border: 1px solid rgba(244, 207, 106, 0.45);
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: #f4cf6a;
+}
+#narde .nb-chip.is-live .nb-pill {
+  border-color: transparent;
+  background: linear-gradient(180deg, #fbe39a, #d4af37 55%, #a8801f);
+  color: #1a1206;
+}
+#narde .nb-chip.is-on {
+  border-color: rgba(244, 207, 106, 0.8);
+  background: linear-gradient(135deg, rgba(251, 227, 154, 0.2), rgba(168, 128, 31, 0.12));
+}
+#narde .nb-chip .nb-coin { width: 28px; height: 28px; flex: 0 0 auto; }
+#narde .nb-chip:disabled { opacity: 0.5; }
+
+/* کارت‌های بزرگ: دعوت، انتظار، بازی باز */
+#narde .nb-line {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid rgba(244, 207, 106, 0.2);
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.05);
+}
+#narde .nb-line.is-feature {
+  border-color: rgba(244, 207, 106, 0.6);
+  background:
+    radial-gradient(120% 140% at 100% 0%, rgba(251, 227, 154, 0.2), transparent 60%),
+    linear-gradient(180deg, rgba(255, 240, 200, 0.07), rgba(0, 0, 0, 0.2));
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 240, 200, 0.12);
+}
+#narde .nb-line-av { position: relative; flex: 0 0 auto; display: grid; line-height: 0; }
+#narde .nb-line.is-call .nb-line-av::before,
+#narde .nb-line.is-wait .nb-line-av::before {
+  content: "";
+  position: absolute;
+  inset: -5px;
+  border-radius: 50%;
+  border: 2px solid rgba(244, 207, 106, 0.7);
+  animation: nbsPulse 1.6s ease-out infinite;
+}
+@keyframes nbsPulse { from { transform: scale(0.92); opacity: 1; } to { transform: scale(1.3); opacity: 0; } }
+#narde .nb-line-tx { flex: 1 1 auto; display: flex; flex-direction: column; min-width: 0; }
+#narde .nb-line-tx b { font-size: 1rem; font-weight: 900; color: #fff3d8; }
+#narde .nb-line-tx small { font-size: 0.74rem; color: rgba(233, 217, 180, 0.62); }
+#narde .nb-line-act { display: flex; gap: 8px; flex: 0 0 auto; }
+#narde .nb-line .nb-btn {
+  min-width: 0;
+  min-height: 42px;
+  padding: 0 16px;
+  border: 1px solid rgba(244, 207, 106, 0.3);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.06);
+  color: #f3e4c2;
+  font-weight: 800;
+}
+#narde .nb-line .nb-btn.is-primary {
+  border-color: transparent;
+  background: linear-gradient(180deg, #fbe39a 0%, #d4af37 55%, #a8801f 100%);
+  color: #1a1206;
+  box-shadow: 0 0 14px rgba(244, 207, 106, 0.35);
+}
+
+/* حالت خالی */
+#narde .nb-empty {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 150px;
+  padding: 18px;
+  border: 1px dashed rgba(244, 207, 106, 0.25);
+  border-radius: 16px;
+  text-align: center;
+}
+#narde .nb-empty i {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  margin-bottom: 4px;
+  border-radius: 16px;
+  background: rgba(244, 207, 106, 0.1);
+  color: #f4cf6a;
+}
+#narde .nb-empty i svg { width: 28px; height: 28px; }
+#narde .nb-empty b { font-size: 0.95rem; color: #fff3d8; }
+#narde .nb-empty small { max-width: 320px; font-size: 0.76rem; line-height: 1.7; color: rgba(233, 217, 180, 0.6); }
+
+#narde .nb-sheet-end { display: flex; justify-content: flex-end; }
+#narde .nb-sheet-end .nb-btn {
+  min-width: 170px;
+  min-height: 46px;
+  border: 0;
+  border-radius: 14px;
+  background: linear-gradient(180deg, #fbe39a 0%, #d4af37 55%, #a8801f 100%);
+  color: #1a1206;
+  font-size: 1rem;
+  font-weight: 900;
+  box-shadow: 0 0 18px rgba(244, 207, 106, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+}
+
+/* گوشی‌های کوتاه */
+@media (max-height: 360px) and (orientation: landscape), (max-width: 360px) and (orientation: portrait) {
+  #narde .nb-sheet-side, #narde .nb-sheet-main { gap: 7px; padding-top: 9px; padding-bottom: 8px; }
+  #narde .nb-sheet-brand span { display: none; }
+  #narde .nb-sheet-brand h2 { font-size: 1.08rem; }
+  #narde .nb-modes { gap: 5px; }
+  #narde .nb-modes button { min-height: 44px; padding: 5px 8px; }
+  #narde .nb-mode-ic { width: 30px; height: 30px; }
+  #narde .nb-mode-tx small { display: none; }
+  #narde .nb-chip { min-height: 52px; }
+  #narde .nb-empty { min-height: 110px; padding: 12px; }
+  #narde .nb-sheet-end .nb-btn { min-height: 40px; }
+}

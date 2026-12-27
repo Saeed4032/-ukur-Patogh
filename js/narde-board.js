@@ -1325,62 +1325,89 @@
     });
   }
 
-  function chip(act, id, name, cls, tail) {
+  function av(name, size) { return window.__avatarHTML ? window.__avatarHTML(name, size) : ""; }
+  function chip(act, id, name, cls, tail, sub) {
     return '<button type="button" class="nb-chip ' + (cls || "") + '" data-act="' + act + '" data-id="' + esc(id).replace(/"/g, "&quot;") + '">' +
-      (window.__avatarHTML ? window.__avatarHTML(name, 44) : "") + "<span>" + esc(name) + "</span>" + (tail || "") + "</button>";
+      '<span class="nb-chip-av">' + av(name, 44) + "</span>" +
+      '<span class="nb-chip-tx"><b>' + esc(name) + "</b>" + (sub ? "<small>" + sub + "</small>" : "") + "</span>" + (tail || "") + "</button>";
   }
-  function row(text, name, btns) {
-    return '<div class="nb-line">' + (window.__avatarHTML ? window.__avatarHTML(name, 44) : "") + "<b>" + esc(text) + "</b>" +
-      btns.map(function (b) { return '<button type="button" class="nb-btn' + (b[3] ? " is-primary" : "") + '" data-act="' + b[0] + '" data-id="' + b[1] + '">' + b[2] + "</button>"; }).join("") + "</div>";
+  function row(text, name, btns, cls, sub) {
+    return '<div class="nb-line ' + (cls || "") + '"><span class="nb-line-av">' + av(name, 52) + "</span>" +
+      '<div class="nb-line-tx"><b>' + esc(text) + "</b>" + (sub ? "<small>" + esc(sub) + "</small>" : "") + "</div>" +
+      '<div class="nb-line-act">' + btns.map(function (b) { return '<button type="button" class="nb-btn' + (b[3] ? " is-primary" : "") + '" data-act="' + b[0] + '" data-id="' + b[1] + '">' + b[2] + "</button>"; }).join("") + "</div></div>";
+  }
+  var ICON = {
+    cpu: '<svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/><rect x="9.5" y="9.5" width="5" height="5" rx="1"/><path d="M9 3v3M15 3v3M9 18v3M15 18v3M3 9h3M3 15h3M18 9h3M18 15h3"/></svg>',
+    lock: '<svg viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2.2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg>',
+    cloud: '<svg viewBox="0 0 24 24"><path d="M7 18.5h10a4 4 0 0 0 .6-7.95A5.5 5.5 0 0 0 7 9.5a4.5 4.5 0 0 0 0 9z"/></svg>',
+    people: '<svg viewBox="0 0 24 24"><circle cx="9" cy="8.5" r="3.2"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0"/><circle cx="17" cy="9.5" r="2.5"/><path d="M15.5 14.2A4.5 4.5 0 0 1 21 18.5"/></svg>'
+  };
+  function empty(icon, title, text) {
+    return '<div class="nb-empty"><i>' + ICON[icon] + "</i><b>" + esc(title) + "</b>" + (text ? "<small>" + esc(text) + "</small>" : "") + "</div>";
   }
 
   function paintSheet() {
     if (!pick || !el.sheet) return;
-    var o = net(), hint = "", html = "";
+    var o = net(), hint = "", html = "", title = "";
     el.sheet.querySelectorAll("[data-mode]").forEach(function (b) { b.classList.toggle("is-on", b.getAttribute("data-mode") === pick.mode); });
     el.sheet.querySelectorAll("[data-rules]").forEach(function (b) { b.classList.toggle("is-on", b.getAttribute("data-rules") === pick.rules); });
+    el.sheet.setAttribute("data-mode", pick.mode);
     $("nbStart").hidden = pick.mode === "online";
 
     if (pick.mode === "hotseat") {
-      hint = "نفر اول سفید است و نفر دوم سیاه. بدون انتخاب هم می‌شود شروع کرد.";
+      title = "بازیکن‌ها را انتخاب کن";
+      hint = "اولی با سفید، دومی با سیاه. بی‌نام هم می‌شود شروع کرد.";
       var names = window.__playerNames ? window.__playerNames() : [];
       html = names.map(function (n) {
         var at = pick.players.indexOf(n);
-        return chip("pick", n, n, at >= 0 ? "is-on" : "", at >= 0 ? '<span class="nb-coin p' + at + '"></span>' : "");
+        return chip("pick", n, n, at >= 0 ? "is-on" : "", at >= 0 ? '<span class="nb-coin p' + at + '"></span>' : "", at === 0 ? "سفید" : at === 1 ? "سیاه" : "");
       }).join("");
+      if (!names.length) html = empty("people", "هنوز بازیکنی ثبت نشده", "بدون انتخاب هم می‌توانی شروع کنی.");
     } else if (pick.mode === "cpu") {
-      hint = "تو سفیدی و شروع می‌کنی.";
+      title = "تمرین با کامپیوتر";
+      html = empty("cpu", "تو با سفید شروع می‌کنی", "کامپیوتر با سیاه بازی می‌کند؛ برای گرم شدن قبل از بازی اصلی.");
     } else if (!o || !o.uid()) {
-      hint = "برای بازی آنلاین باید با حساب خودت وارد شوی.";
+      title = "بازی آنلاین";
+      html = empty("lock", "اول با حساب خودت وارد شو", "بازی آنلاین فقط بین کسانی است که حساب دارند.");
     } else if (o.missing) {
-      hint = "بازی آنلاین هنوز روی سرور فعال نشده.";
+      title = "بازی آنلاین";
+      html = empty("cloud", "بازی آنلاین هنوز روی سرور فعال نشده");
     } else if (o.game) {
-      hint = "هر بار یک بازی آنلاین.";
+      title = "بازی نیمه‌تمام";
+      hint = "هر بار فقط یک بازی آنلاین باز است.";
       var n1 = o.nameOf(o.rival(o.game));
-      html = row("بازی‌ات با " + n1 + " باز است", n1, [["resume", o.game.id, "ادامه", 1], ["leave", o.game.id, "ترک بازی"]]);
+      html = row("بازی با " + n1, n1, [["resume", o.game.id, "ادامهٔ بازی", 1], ["leave", o.game.id, "ترک"]], "is-feature", "از همان جایی که ماندی ادامه بده");
     } else {
       o.incoming.forEach(function (g) {
         var n = o.nameOf(g.host);
-        html += row(n + " دعوتت کرده", n, [["yes", g.id, "بازی می‌کنم", 1], ["no", g.id, "الان نه"]]);
+        html += row(n + " دعوتت کرده", n, [["yes", g.id, "بازی می‌کنم", 1], ["no", g.id, "الان نه"]], "is-feature is-call", "قواعد " + (g.rules === "standard" ? "استاندارد" : "ایرانی"));
       });
       if (o.outgoing) {
         var n2 = o.nameOf(o.outgoing.guest);
-        hint = "تا وقتی اپ را باز کند و قبول کند، منتظر بمان.";
-        html += row("منتظر " + n2, n2, [["leave", o.outgoing.id, "پس گرفتن دعوت"]]);
+        title = "منتظر جواب";
+        hint = "وقتی " + n2 + " قبول کند، تخته خودش باز می‌شود.";
+        html += row("دعوت برای " + n2 + " رفت", n2, [["leave", o.outgoing.id, "پس گرفتن"]], "is-wait", "قواعد " + (o.outgoing.rules === "standard" ? "استاندارد" : "ایرانی"));
       } else {
+        title = o.incoming.length ? "دعوت تازه" : "حریفت را انتخاب کن";
         var on = window.__onlineNames ? window.__onlineNames() : [];
         var list = o.people.filter(function (p) { return !p.me; }).sort(function (a, b) {
           return (on.indexOf(b.name) >= 0) - (on.indexOf(a.name) >= 0);
         });
-        hint = !o.ready ? "در حال گرفتن فهرست…" : list.length ? "یکی را بزن تا دعوت شود. نقطهٔ سبز یعنی الان در اپ است." : "هنوز کس دیگری حساب ندارد.";
+        var live = list.filter(function (p) { return on.indexOf(p.name) >= 0; }).length;
+        hint = !o.ready ? "در حال گرفتن فهرست…" : list.length ? (live ? live + " نفر الان در اپ هستند. روی هر کس بزنی دعوت می‌شود." : "روی هر کس بزنی دعوت می‌شود.") : "";
+        if (o.incoming.length && list.length) html += '<p class="nb-sub">یا یک نفر دیگر را دعوت کن</p>';
         html += list.map(function (p) {
-          return chip("invite", p.id, p.name, "", on.indexOf(p.name) >= 0 ? '<i class="nb-dot" title="آنلاین"></i>' : "");
+          var here = on.indexOf(p.name) >= 0;
+          return chip("invite", p.id, p.name, here ? "is-live" : "", '<span class="nb-pill">دعوت</span>', here ? "الان در اپ" : "بیرون از اپ");
         }).join("");
+        if (o.ready && !list.length) html += empty("people", "هنوز کس دیگری حساب ندارد", "وقتی دوستانت حساب بسازند، اینجا می‌آیند.");
       }
       if (o.note && !note) hint = o.note;
     }
+    $("nbSheetTitle").textContent = title;
     $("nbSheetHint").textContent = note || hint;
     $("nbSheetHint").classList.toggle("is-bad", !!note);
+    $("nbSheetHint").hidden = !(note || hint);
     $("nbPeople").innerHTML = html;
   }
 
