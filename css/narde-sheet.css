@@ -316,14 +316,14 @@ html.narde-need-rotate #narde .nb-sheet-main { padding-left: max(14px, env(safe-
   border-radius: 50%;
   box-shadow: inset 0 -2px 3px rgba(0, 0, 0, 0.35), 0 0 0 1px rgba(0, 0, 0, 0.45);
 }
-#narde .nb-sw.is-w { background: radial-gradient(circle at 35% 30%, #fffaf0, #e7d8b8 60%, #bfa983); }
-#narde .nb-sw.is-b { background: radial-gradient(circle at 35% 30%, #6b5a4a, #2a1f17 60%, #120c08); box-shadow: inset 0 -2px 3px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(244, 207, 106, 0.45); }
-#narde .nb-sw.is-r { background: conic-gradient(#f3e6c8 0 50%, #2a1f17 50% 100%); }
+#narde .nb-sw.is-w { background: radial-gradient(circle at 35% 30%, #ffffff, #e6e6e6 60%, #a9a9a9); }
+#narde .nb-sw.is-b { background: radial-gradient(circle at 35% 30%, #555, #161616 60%, #000); box-shadow: inset 0 -2px 3px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(244, 207, 106, 0.45); }
+#narde .nb-sw.is-r { background: conic-gradient(#f4f4f4 0 50%, #111 50% 100%); }
 #narde .nb-coin-q {
   display: grid;
   place-items: center;
   border-radius: 50%;
-  background: conic-gradient(#f3e6c8 0 50%, #2a1f17 50% 100%);
+  background: conic-gradient(#f4f4f4 0 50%, #111 50% 100%);
   color: #d4af37;
   font-size: 0.8rem;
   font-weight: 900;
