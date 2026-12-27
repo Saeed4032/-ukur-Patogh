@@ -318,6 +318,7 @@
       names: g.names || ["", ""],
       me: g.me || 0,
       color: g.color || "white",
+      open: g.mode === "online" ? null : { d: [0, 0] },
       sel: null,
       legal: [],
       history: [],
@@ -350,11 +351,10 @@
     reset({ mode: mode, rules: (opts && opts.rules) || cfg.rules, names: names, me: me, color: color, flip: mode === "cpu" && me === 1 });
     saveCfg();
     var lot = color === "random" ? "قرعه: " : "";
-    if (mode === "cpu") msg(lot + (me === 0 ? "تو سفیدی و شروع می‌کنی. تاس بریز." : "تو سیاهی؛ کامپیوتر سفید است و شروع می‌کند."));
-    else msg(lot + label(0) + " سفید است و شروع می‌کند.");
+    if (mode === "cpu") msg(lot + (me === 0 ? "تو سفیدی. " : "تو سیاهی. ") + "تاس شروع را بریز؛ تاس کمتر شروع می‌کند.");
+    else msg("هر کدام یک تاس شروع بریزید؛ تاس کمتر شروع می‌کند.");
     render();
     fit();
-    if (mode === "cpu" && me === 1) later(cpuTurn, 900);
   }
 
   function myName() {
@@ -473,11 +473,16 @@
   var THROW = 1150;
 
   /* پرتاب واقعی: از سمت بازیکن می‌آیند، می‌غلتند، سه بار می‌پرند و می‌ایستند */
-  function throwDice(vals, player, still) {
-    clearDice();
+  var lastRest = null;
+  /* slot: فقط یک تاس (تاس شروع) در جای ۰ یا ۱ می‌افتد و تاس دیگر می‌ماند */
+  function throwDice(vals, player, still, slot) {
+    var one = slot === 0 || slot === 1;
+    if (!one || !cubes.length) clearDice();
     var u = U;
-    var rest = restSpots();
-    [0, 1].forEach(function (k) {
+    var rest = one && cubes.length && lastRest ? lastRest : restSpots();
+    lastRest = rest;
+    (one ? [slot] : [0, 1]).forEach(function (k) {
+      var val = one ? vals[0] : vals[k];
       var node = document.createElement("div");
       node.className = "nb-cube";
       var inner = document.createElement("div");
@@ -497,11 +502,11 @@
       var turn = Math.random() * 70 - 35;
       var calc = function (x, y) { return "translate(calc(var(--u) * " + x.toFixed(2) + "),calc(var(--u) * " + y.toFixed(2) + "))"; };
       node.style.transform = calc(p.x, p.y);
-      inner.style.transform = "rotateZ(" + turn.toFixed(1) + "deg) " + SHOW[vals[k]];
+      inner.style.transform = "rotateZ(" + turn.toFixed(1) + "deg) " + SHOW[val];
       sh.style.transform = calc(p.x + 0.9, p.y + 1.2) + " rotate(" + turn.toFixed(1) + "deg)";
       el.board.appendChild(sh);
       el.board.appendChild(node);
-      cubes.push({ node: node, sh: sh, val: vals[k] });
+      cubes.push({ node: node, sh: sh, val: val });
       if (reduceMotion || still) return;
 
       var sx = p.x + (p.x > 78 ? 1 : -1) * (24 + k * 12);
@@ -525,7 +530,7 @@
         var x = sx + (p.x - sx) * e, y = sy + (p.y - sy) * e;
         var left = Math.pow(Math.max(0, 1 - t / 0.94), 1.7);
         fm.push({ transform: "translate(" + (x * u).toFixed(2) + "px," + ((y - h * 0.35) * u).toFixed(2) + "px) scale(" + (1 + h * 0.016).toFixed(3) + ")" });
-        fi.push({ transform: "rotateZ(" + (turn + spinZ * left).toFixed(1) + "deg) rotateX(" + (spinX * left).toFixed(1) + "deg) rotateY(" + (spinY * left).toFixed(1) + "deg) " + SHOW[vals[k]] });
+        fi.push({ transform: "rotateZ(" + (turn + spinZ * left).toFixed(1) + "deg) rotateX(" + (spinX * left).toFixed(1) + "deg) rotateY(" + (spinY * left).toFixed(1) + "deg) " + SHOW[val] });
         fs.push({
           transform: "translate(" + ((x + 0.9 + h * 0.5) * u).toFixed(2) + "px," + ((y + 1.2 + h * 0.6) * u).toFixed(2) + "px) rotate(" + (turn + spinZ * left).toFixed(1) + "deg) scale(" + (1 + h * 0.012).toFixed(3) + ")",
           opacity: Math.max(0.25, 1 - h * 0.05)
@@ -552,7 +557,70 @@
     cubes.forEach(function (c, k) { c.node.classList.toggle("is-used", S.dice.length > 0 && used[k]); });
   }
 
+  /* ---------- تاس شروع: هر طرف یک تاس؛ کمتر شروع می‌کند و با همان دو تاس بازی می‌کند ---------- */
+  function openSide() {
+    if (!S || !S.open || S.over || S.busy) return -1;
+    if (S.mode === "hotseat") return S.open.d[0] ? (S.open.d[1] ? -1 : 1) : 0;
+    return S.open.d[S.me] ? -1 : S.me;
+  }
+  function openRoll() {
+    var p = openSide();
+    if (p < 0) return;
+    if (S.mode === "online") { netOpenRoll(); return; }
+    var v = C.rollDice()[0];
+    S.busy = true;
+    msg("");
+    sfx("shake");
+    throwDice([v], p, false, p);
+    render();
+    later(function () {
+      S.busy = false;
+      S.open.d[p] = v;
+      render();
+      var other = 1 - p;
+      if (!S.open.d[other] && S.mode === "cpu") { later(cpuOpen, 600); return; }
+      if (S.open.d[other]) resolveOpen();
+    }, reduceMotion ? 0 : THROW);
+  }
+  function cpuOpen() {
+    if (!S || !S.open) return;
+    var p = 1 - S.me, v = C.rollDice()[0];
+    S.busy = true;
+    sfx("shake");
+    throwDice([v], p, false, p);
+    render();
+    later(function () { S.busy = false; S.open.d[p] = v; resolveOpen(); }, reduceMotion ? 0 : THROW);
+  }
+  function openTie(v) {
+    S.busy = true;
+    render();
+    msg("هر دو " + fa(v) + " آوردید؛ دوباره تاس شروع بریزید.");
+    later(function () { S.busy = false; liftDice(); S.open.d = [0, 0]; render(); settle(); }, 1700);
+  }
+  function openMsg(first, d) {
+    var lo = Math.min(d[0], d[1]);
+    var mine = S.mode !== "hotseat" && first === S.me;
+    var pair = fa(d[0]) + " و " + fa(d[1]);
+    msg(mine ? "تاس تو کمتر بود (" + fa(lo) + ")؛ با " + pair + " شروع کن." : label(first) + " با تاس کمتر (" + fa(lo) + ") شروع می‌کند و با " + pair + " بازی می‌کند.");
+  }
+  function resolveOpen() {
+    var d = S.open.d.slice();
+    if (d[0] === d[1]) { openTie(d[0]); return; }
+    var first = d[0] < d[1] ? 0 : 1;
+    S.open = null;
+    S.state.turn = first;
+    if (S.mode === "cpu" && first !== S.me) {
+      render();
+      openMsg(first, d);
+      later(function () { cpuRoll(d); }, 1200);
+      return;
+    }
+    applyRoll(d);
+    if (S.legal.length) openMsg(first, d);
+  }
+
   function roll() {
+    if (S && S.open) { openRoll(); return; }
     if (!canPlay() || S.remaining.length || S.dice.length) return;
     if (S.mode === "online") { netRoll(); return; }
     var d = C.rollDice();
@@ -881,9 +949,11 @@
     renderSeats();
     if (el.roll) {
       var send_ = S.mode === "online" && S.ready && !S.over;
-      el.roll.disabled = send_ ? S.busy : !canPlay() || !!S.remaining.length || !!S.dice.length;
+      var os = S.open ? openSide() : -1;
+      el.roll.disabled = send_ ? S.busy : S.open ? os < 0 : !canPlay() || !!S.remaining.length || !!S.dice.length;
       el.roll.textContent = send_ ? "تمام" :
         S.over ? "پایان بازی" :
+        S.open ? (os < 0 ? (S.busy ? "تاس شروع…" : "منتظر تاس حریف") : S.mode === "hotseat" ? "تاس شروع " + label(os) : "تاس شروع") :
         !isHuman() ? "نوبت " + label(S.state.turn) : "تاس بریز";
     }
     if (el.undo) el.undo.disabled = !!S.busy || S.over || !S.history.length || !isHuman();
@@ -905,7 +975,7 @@
       var html = face(S.names[p], p, 38) + '<span class="nb-who"><b>' + esc(label(p)) + "</b><small>" +
         '<span class="nb-coin p' + p + '"></span>' + fa(C.pipCount(S.state, p)) + " خال مانده</small></span>";
       if (box.__h !== html) { box.__h = html; box.innerHTML = html; }
-      var on = !S.over && S.state.turn === p;
+      var on = !S.over && (S.open ? !S.open.d[p] : S.state.turn === p);
       box.classList.toggle("is-on", on);
       box.setAttribute("aria-label", (p ? "سیاه: " : "سفید: ") + label(p) + (on ? "، نوبت اوست" : ""));
     });
@@ -1095,7 +1165,11 @@
     S.ver = g.ver;
     S.state = fromRow(g);
     S.rival = o.rival(g);
-    if (g.dice.length) {
+    if (g.opening === true) {
+      var od = (g.open_dice || [0, 0]).map(function (v) { return v || 0; });
+      S.open = { d: od };
+      [0, 1].forEach(function (p) { if (od[p]) throwDice([od[p]], p, true, p); });
+    } else if (g.dice.length) {
       throwDice(g.dice, g.turn, true);
       S.dice = g.dice.slice();
       S.remaining = C.expand(g.dice);
@@ -1106,7 +1180,8 @@
     if (g.status === "done") finishRow(g);
     else if (g.ver === 1) {
       var lot = !g.host_color || g.host_color === "random";
-      msg(me === 0 ? (lot ? "قرعه به تو افتاد: " : "") + "سفیدی و شروع می‌کنی." : (lot ? "قرعه: " : "") + label(0) + " سفید است و شروع می‌کند.");
+      if (g.opening === true) msg((lot ? "قرعه: " : "") + (me === 0 ? "تو سفیدی" : "تو سیاهی") + ". تاس شروع را بریز؛ تاس کمتر شروع می‌کند.");
+      else msg(me === 0 ? (lot ? "قرعه به تو افتاد: " : "") + "سفیدی و شروع می‌کنی." : (lot ? "قرعه: " : "") + label(0) + " سفید است و شروع می‌کند.");
     }
   }
 
@@ -1152,6 +1227,14 @@
     var ev = g.ev || {}, foe = 1 - S.me;
     var ours = S.ver;
     if (ev.t === "left") { S.ver = g.ver; finishRow(g); return; }
+    if (ev.t === "open" && ev.by === foe && S.open && g.ver === ours + 1 && !S.open.d[foe]) {
+      S.busy = true;
+      sfx("shake");
+      throwDice([ev.die], foe, false, foe);
+      render();
+      later(function () { S.busy = false; applyOpen(g); }, reduceMotion ? 0 : THROW);
+      return;
+    }
     if (ev.by === foe && S.state.turn === foe && !S.over) {
       if (ev.t === "roll" && g.ver === ours + 1 && !S.dice.length) { S.ver = g.ver; watchRoll(ev, null); return; }
       if (ev.t === "play" && g.ver === ours + 1 && S.dice.length) { S.ver = g.ver; watchPlay(ev, g); return; }
@@ -1217,6 +1300,44 @@
         later(step, mv.hit ? 900 : 420);
       });
     })();
+  }
+
+  function netOpenRoll() {
+    var game = S;
+    S.busy = true;
+    msg("");
+    sfx("shake");
+    render();
+    net().openRoll(S.gid).then(function (g) {
+      if (S !== game) return;
+      throwDice([g.ev.die], S.me, false, S.me);
+      later(function () { S.busy = false; applyOpen(g); }, reduceMotion ? 0 : THROW);
+    }, function (e) { netFail(e, game); });
+  }
+
+  /* ردیف سرور بعد از یک تاس شروع */
+  function applyOpen(g) {
+    if (!S || !S.open) return;
+    var ev = g.ev || {};
+    S.ver = Math.max(S.ver, g.ver);
+    if (g.opening === true) {
+      if (ev.tie) { S.open.d = [ev.dice[0], ev.dice[1]]; openTie(ev.dice[0]); return; }
+      S.open.d[ev.by] = ev.die;
+      render();
+      settle();
+      return;
+    }
+    var d = g.dice.slice();
+    S.open = null;
+    if (cubes.length < 2) throwDice(d, g.turn, true);
+    S.state = fromRow(g);
+    S.dice = d;
+    S.remaining = C.expand(d);
+    S.legal = g.turn === S.me ? C.legalMoves(S.state, S.remaining) : [];
+    if (g.turn === S.me) autoBar();
+    render();
+    openMsg(g.turn, d);
+    settle();
   }
 
   function netRoll() {
@@ -1397,7 +1518,7 @@
     if (pick.mode === "hotseat") {
       title = "بازیکن‌ها را انتخاب کن";
       var c0 = pick.color === "black" ? "سیاه" : pick.color === "random" ? "" : "سفید";
-      hint = c0 ? "نفر اول " + c0 + " است و دومی " + (c0 === "سفید" ? "سیاه" : "سفید") + ". سفید شروع می‌کند." : "رنگ‌ها با قرعه پخش می‌شود. سفید شروع می‌کند.";
+      hint = c0 ? "نفر اول " + c0 + " است و دومی " + (c0 === "سفید" ? "سیاه" : "سفید") + ". تاس شروع کمتر، اول بازی می‌کند." : "رنگ‌ها با قرعه پخش می‌شود. تاس شروع کمتر، اول بازی می‌کند.";
       var names = window.__playerNames ? window.__playerNames() : [];
       html = names.map(function (n) {
         var at = pick.players.indexOf(n);
@@ -1408,9 +1529,8 @@
       if (!names.length) html = empty("people", "هنوز بازیکنی ثبت نشده", "بدون انتخاب هم می‌توانی شروع کنی.");
     } else if (pick.mode === "cpu") {
       title = "تمرین با کامپیوتر";
-      html = pick.color === "black" ? empty("cpu", "تو با سیاه بازی می‌کنی", "کامپیوتر سفید است و اول تاس می‌ریزد.") :
-        pick.color === "random" ? empty("cpu", "رنگ‌ها با قرعه", "هر کس سفید شد، شروع می‌کند.") :
-        empty("cpu", "تو با سفید شروع می‌کنی", "کامپیوتر با سیاه بازی می‌کند؛ برای گرم شدن قبل از بازی اصلی.");
+      html = empty("cpu", pick.color === "black" ? "تو با سیاه بازی می‌کنی" : pick.color === "random" ? "رنگ‌ها با قرعه" : "تو با سفید بازی می‌کنی",
+        "هر کدام یک تاس شروع می‌ریزید؛ تاس کمتر شروع می‌کند و با همان دو تاس بازی می‌کند.");
     } else if (!o || !o.uid()) {
       title = "بازی آنلاین";
       html = empty("lock", "اول با حساب خودت وارد شو", "بازی آنلاین فقط بین کسانی است که حساب دارند.");

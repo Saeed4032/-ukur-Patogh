@@ -242,6 +242,7 @@
   };
   O.answer = function (id, ok) { return rpc("narde_answer", { game: id, ok: ok }); };
   O.leave = function (id) { return rpc("narde_leave", { game: id }); };
+  O.openRoll = function (id) { return rpc("narde_open_roll", { game: id }); };
   O.roll = function (id, ver) { return rpc("narde_roll", { game: id, p_ver: ver }); };
   O.play = function (id, ver, moves) { return rpc("narde_play", { game: id, p_ver: ver, moves: moves }); };
   window.NardeOnline = O;
