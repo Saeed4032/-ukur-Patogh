@@ -103,7 +103,7 @@
   if (!document.querySelector('link[href^="css/narde-chat.css"]')) {
     var css3 = el("link");
     css3.rel = "stylesheet";
-    css3.href = "css/narde-chat.css?v=2";
+    css3.href = "css/narde-chat.css?v=3";
     document.head.appendChild(css3);
   }
   if (!document.querySelector('link[href^="css/narde-sheet.css"]')) {
@@ -158,7 +158,7 @@
   net.src = "js/narde-online.js?v=3";
   document.body.appendChild(net);
   var talk = el("script");
-  talk.src = "js/narde-chat.js?v=2";
+  talk.src = "js/narde-chat.js?v=3";
   document.body.appendChild(talk);
 
   /* بارگذاری تنبل موتور و تخته، فقط بار اول */
@@ -317,6 +317,9 @@
 (function () {
   var html = document.documentElement;
   function sync() {
+    /* وقتی صفحه‌کلید باز است ارتفاع کم می‌شود؛ نباید چرخش عوض شود */
+    var ae = document.activeElement;
+    if (ae && /^(INPUT|TEXTAREA)$/.test(ae.tagName) && ae.closest && ae.closest("#narde")) return;
     var want = html.classList.contains("narde-on") && window.innerHeight > window.innerWidth;
     var has = html.classList.contains("narde-need-rotate");
     if (want !== has) html.classList.toggle("narde-need-rotate", want);
