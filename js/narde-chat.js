@@ -104,9 +104,14 @@
 
   function setOpen(v) {
     if (!ui) return;
+    var was = open;
     open = !!v && !!gid;
     ui.box.hidden = !open;
     ui.btn.classList.toggle("is-on", open);
+    /* چت کنار تخته جا می‌گیرد، نه روی آن؛ تخته کوچک‌تر می‌شود ولی بازی ادامه دارد */
+    var app = $("nbApp");
+    if (app) app.classList.toggle("chat-open", open);
+    if (was !== open) refit();
     if (open) {
       unread = 0;
       badge();
@@ -114,6 +119,12 @@
       paint(true);
       if (missing) note("چت هنوز روی سرور فعال نشده؛ اسکریپت narde-chat.sql را در Supabase اجرا کن.");
     } else if (rec) stopRec(false);
+  }
+
+  function refit() {
+    var go = function () { try { window.dispatchEvent(new Event("resize")); } catch (e) {} };
+    if (window.requestAnimationFrame) requestAnimationFrame(go); else go();
+    setTimeout(go, 220);
   }
 
   function badge() {
@@ -142,6 +153,14 @@
     var near = ui.list.scrollHeight - ui.list.scrollTop - ui.list.clientHeight < 60;
     ui.list.innerHTML = msgs.length ? msgs.map(bubble).join("") : '<p class="nb-chat-empty">هنوز پیامی نیست. یک سلام بفرست یا با میکروفون پیام صوتی بگذار.</p>';
     if (scroll || near) ui.list.scrollTop = ui.list.scrollHeight;
+    if (playing) {
+      var cur = ui.list.querySelector('.nb-voice[data-path="' + playing.getAttribute("data-path") + '"]');
+      if (cur && cur !== playing) {
+        cur.className = playing.className;
+        cur.querySelector(".nb-voice-ic").textContent = playing.querySelector(".nb-voice-ic").textContent;
+        playing = cur;
+      }
+    }
   }
 
   function popup(m) {
@@ -171,6 +190,7 @@
     });
     msgs.sort(function (a, b) { return (a.pending ? 1e15 : a.id) - (b.pending ? 1e15 : b.id); });
     if (msgs.length > 150) msgs = msgs.slice(-150);
+    msgs.forEach(function (m) { if (m.kind === "voice" && !m.pending && m.audio_path) prefetch(m.audio_path); });
     if (!quiet) fresh.forEach(function (r) {
       if (r.sender === O.uid()) return;
       if (!open) { unread++; badge(); popup(r); }
@@ -267,7 +287,7 @@
   function pickType() {
     var MR = window.MediaRecorder;
     if (!MR || !MR.isTypeSupported) return "";
-    var list = ["audio/webm;codecs=opus", "audio/mp4", "audio/ogg;codecs=opus", "audio/webm"];
+    var list = ["audio/mp4;codecs=mp4a.40.2", "audio/aac", "audio/webm;codecs=opus", "audio/mp4", "audio/ogg;codecs=opus", "audio/webm"];
     for (var i = 0; i < list.length; i++) if (MR.isTypeSupported(list[i])) return list[i];
     return "";
   }
@@ -343,45 +363,94 @@
     });
   }
 
-  var player = null, playing = null;
+  /* پخش: یک پخش‌کنندهٔ ثابت که در همان لمس کاربر play می‌شود (آیفون بعد از انتظار شبکه اجازهٔ پخش نمی‌دهد).
+     نشانی فایل‌ها از قبل گرفته می‌شود تا لمس، بی‌انتظار پخش کند. */
+  var player = null, playing = null, fetching = {}, switching = false;
+  function getPlayer() {
+    if (player) return player;
+    player = document.createElement("audio");
+    player.preload = "auto";
+    player.setAttribute("playsinline", "");
+    player.setAttribute("webkit-playsinline", "");
+    player.addEventListener("playing", function () {
+      if (player.getAttribute("src") === SILENT) return;
+      switching = false;
+      var b = playing; if (!b) return;
+      b.classList.remove("is-loading"); b.classList.add("is-play");
+      b.querySelector(".nb-voice-ic").textContent = "❚❚";
+    });
+    player.addEventListener("pause", function () { if (playing && !switching && player.getAttribute("src") !== SILENT) reset(playing); });
+    player.addEventListener("ended", function () { if (playing && player.getAttribute("src") !== SILENT) reset(playing); });
+    player.addEventListener("timeupdate", function () {
+      var b = playing; if (!b || !b.isConnected) return;
+      var d = player.duration && isFinite(player.duration) ? player.duration : +b.getAttribute("data-dur") || 1;
+      b.querySelector(".nb-voice-bar span").style.width = Math.min(100, player.currentTime / d * 100) + "%";
+      b.querySelector("b").textContent = clock(player.currentTime);
+    });
+    player.addEventListener("error", function () {
+      if (!playing || player.getAttribute("src") === SILENT) return;
+      switching = false;
+      fail(playing, player.error && player.error.code);
+    });
+    return player;
+  }
+  function fail(btn, code) {
+    reset(btn);
+    toast(code === 4 ? "این گوشی قالب این پیام صوتی را پخش نمی‌کند." : "پخش پیام صوتی ممکن نشد. دوباره بزن.");
+  }
+  function start(btn, url) {
+    var p = getPlayer();
+    playing = btn;
+    switching = true;
+    btn.classList.add("is-loading");
+    if (p.getAttribute("src") !== url) { p.src = url; p.load && p.load(); }
+    else p.currentTime = 0;
+    var r = p.play();
+    if (r && r.catch) r.catch(function (e) {
+      if (playing !== btn) return;
+      if (e && e.name === "AbortError") return;
+      switching = false;
+      fail(btn, e && e.name === "NotSupportedError" ? 4 : 0);
+    });
+  }
   function play(btn) {
     var path = btn.getAttribute("data-path");
-    if (playing === btn && player && !player.paused) { player.pause(); return; }
-    if (player) { player.pause(); }
+    var p = getPlayer();
+    if (playing && playing.getAttribute("data-path") === path && !p.paused) { var was = playing; switching = false; p.pause(); reset(was); return; }
     if (playing) reset(playing);
+    if (!p.paused) { switching = true; p.pause(); }
+    if (urls[path]) { start(btn, urls[path]); return; }
+    /* نشانی هنوز نرسیده: همین حالا پخش‌کننده را در لمس کاربر باز می‌کنیم، بعد صدا را می‌گذاریم */
     playing = btn;
+    switching = true;
     btn.classList.add("is-loading");
+    try { p.src = SILENT; var u = p.play(); if (u && u.catch) u.catch(function () {}); } catch (e) {}
     getUrl(path).then(function (u) {
       if (playing !== btn) return;
-      player = new Audio(u);
-      player.onplay = function () { btn.classList.remove("is-loading"); btn.classList.add("is-play"); btn.querySelector(".nb-voice-ic").textContent = "❚❚"; };
-      player.onpause = player.onended = function () { reset(btn); };
-      player.ontimeupdate = function () {
-        var d = player.duration && isFinite(player.duration) ? player.duration : +btn.getAttribute("data-dur") || 1;
-        btn.querySelector(".nb-voice-bar span").style.width = Math.min(100, player.currentTime / d * 100) + "%";
-        btn.querySelector("b").textContent = clock(player.currentTime);
-      };
-      return player.play();
-    }).catch(function () {
-      reset(btn);
-      toast("پخش پیام صوتی ممکن نشد.");
-    });
+      start(btn, u);
+    }).catch(function () { if (playing === btn) fail(btn, 0); });
   }
   function reset(btn) {
     btn.classList.remove("is-play", "is-loading");
-    btn.querySelector(".nb-voice-ic").textContent = "▶";
-    btn.querySelector(".nb-voice-bar span").style.width = "0";
-    btn.querySelector("b").textContent = clock(+btn.getAttribute("data-dur") || 0);
+    if (btn.isConnected) {
+      btn.querySelector(".nb-voice-ic").textContent = "▶";
+      btn.querySelector(".nb-voice-bar span").style.width = "0";
+      btn.querySelector("b").textContent = clock(+btn.getAttribute("data-dur") || 0);
+    }
     if (playing === btn) playing = null;
   }
   function getUrl(path) {
     if (urls[path]) return Promise.resolve(urls[path]);
-    return sb.storage.from(BUCKET).createSignedUrl(path, 3600).then(function (r) {
+    if (fetching[path]) return fetching[path];
+    fetching[path] = sb.storage.from(BUCKET).createSignedUrl(path, 3600).then(function (r) {
       if (r.error || !r.data) throw r.error || new Error("no url");
       urls[path] = r.data.signedUrl;
       return urls[path];
-    });
+    }).finally(function () { delete fetching[path]; });
+    return fetching[path];
   }
+  function prefetch(path) { if (!urls[path] && !fetching[path] && sb) getUrl(path).catch(function () {}); }
+  var SILENT = "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=";
 
   /* ---------- راه‌اندازی ---------- */
   function hook() {
