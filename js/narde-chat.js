@@ -75,6 +75,7 @@
       if (b) sendText(b.textContent);
     });
     ui.mic.addEventListener("click", startRec);
+    armTyping();
     box.querySelector(".nb-chat-cancel").addEventListener("click", function () { stopRec(false); });
     box.querySelector(".nb-chat-done").addEventListener("click", function () { stopRec(true); });
     ui.list.addEventListener("click", function (e) {
@@ -82,6 +83,57 @@
       if (b) play(b);
     });
     return true;
+  }
+
+  /* تایپ وقتی گوشی عمودی است: صفحه‌کلید گوشی نمی‌چرخد، پس همان لحظه چت را صاف (عمودی)
+     بالای صفحه‌کلید نشان می‌دهیم؛ با بستن صفحه‌کلید به کنار تخته برمی‌گردد. */
+  function armTyping() {
+    var app = $("nbApp"), vv = window.visualViewport, full = 0, blurT = null;
+    function fitVV() {
+      if (!app) return;
+      var h = vv ? vv.height : window.innerHeight;
+      app.style.setProperty("--vvh", Math.round(h) + "px");
+      if (app.classList.contains("chat-typing")) {
+        try { window.scrollTo(0, 0); } catch (e) {}
+        /* جای دقیق پنل صاف را اندازه می‌گیریم و درست زیر لبهٔ بالای صفحهٔ دیدنی می‌گذاریم */
+        var box = ui.box;
+        box.style.setProperty("--tx", "0px"); box.style.setProperty("--ty", "0px");
+        var r = box.getBoundingClientRect();
+        var ox = vv ? vv.offsetLeft : 0, oy = vv ? vv.offsetTop : 0;
+        box.style.setProperty("--tx", Math.round(ox - r.left) + "px");
+        box.style.setProperty("--ty", Math.round(oy - r.top) + "px");
+        if (ui.list) ui.list.scrollTop = ui.list.scrollHeight;
+        /* صفحه‌کلید با دکمهٔ برگشت بسته شد ولی فوکوس ماند */
+        if (full && h > full * 0.9 && Date.now() - (app.__typeAt || 0) > 900) ui.input.blur();
+      }
+    }
+    ui.input.addEventListener("focus", function () {
+      clearTimeout(blurT);
+      if (!document.documentElement.classList.contains("narde-need-rotate")) return;
+      full = Math.max(window.innerHeight, vv ? vv.height : 0);
+      app.__typeAt = Date.now();
+      app.classList.add("chat-typing");
+      fitVV();
+      setTimeout(fitVV, 300);
+    });
+    ui.input.addEventListener("blur", function () {
+      clearTimeout(blurT);
+      blurT = setTimeout(function () {
+        if (document.activeElement === ui.input) return;
+        app.classList.remove("chat-typing");
+        ui.box.style.removeProperty("--tx"); ui.box.style.removeProperty("--ty");
+        app.style.removeProperty("--vvh");
+        try { window.scrollTo(0, 0); } catch (e) {}
+      }, 120);
+    });
+    if (vv) { vv.addEventListener("resize", fitVV); vv.addEventListener("scroll", fitVV); }
+    /* دکمه‌ها فوکوس را از ورودی نگیرند تا صفحه‌کلید باز بماند */
+    ui.form.addEventListener("pointerdown", function (e) {
+      if (e.target.closest(".nb-chat-send") && app.classList.contains("chat-typing")) e.preventDefault();
+    });
+    ui.box.querySelector(".nb-chat-quick").addEventListener("pointerdown", function (e) {
+      if (app.classList.contains("chat-typing")) e.preventDefault();
+    });
   }
 
   function onBoard() { return document.documentElement.classList.contains("narde-on") || ($("narde") && $("narde").classList.contains("active")); }

@@ -7,9 +7,15 @@
   if (!NARDE_TAB_ON || document.getElementById("narde")) return;
 
   var SECTION =
-    '<div class="nb-app" id="nbApp">' +
+    '<div class="nb-app nb-lay" id="nbApp">' +
       '<div class="nb-top">' +
         '<button type="button" id="nbClose" class="nb-icon" aria-label="بستن تخته">✕</button>' +
+        '<div class="nb-seats">' +
+          '<div class="nb-seat" id="nbSeatTop"></div>' +
+          '<div class="nb-seat" id="nbSeatBot"></div>' +
+        '</div>' +
+        '<button type="button" id="nbUndo" class="nb-btn nb-mini" aria-label="برگشت">↶ برگشت</button>' +
+        '<button type="button" id="nbNew" class="nb-btn nb-mini" aria-label="بازی تازه">بازی تازه</button>' +
       '</div>' +
       '<div class="nb-arena" id="nbArena">' +
         '<div class="nb-board" id="nbBoard">' +
@@ -22,6 +28,10 @@
             '<button type="button" class="nb-tray-half is-top" data-side="1" aria-label="مهره‌های بیرون‌رفتهٔ سیاه"></button>' +
             '<button type="button" class="nb-tray-half is-bot" data-side="0" aria-label="مهره‌های بیرون‌رفتهٔ سفید"></button>' +
           '</div>' +
+          '<div class="nb-center">' +
+            '<div class="nb-dice" id="nbDice" aria-live="polite"></div>' +
+            '<button type="button" id="nbRoll" class="nb-btn is-primary">تاس بریز</button>' +
+          '</div>' +
           '<div class="nb-msg" id="nbMsg" role="status" aria-live="polite"></div>' +
           '<div class="nb-over" id="nbOver" hidden>' +
             '<div class="nb-over-title" id="nbOverTitle"></div>' +
@@ -33,16 +43,7 @@
           '</div>' +
         '</div>' +
       '</div>' +
-      '<div class="nb-foot">' +
-        '<div class="nb-seat" id="nbSeatTop"></div>' +
-        '<div class="nb-dice" id="nbDice" aria-live="polite"></div>' +
-        '<div class="nb-actions">' +
-          '<button type="button" id="nbUndo" class="nb-btn">↶ برگشت</button>' +
-          '<button type="button" id="nbRoll" class="nb-btn is-primary">تاس بریز</button>' +
-          '<button type="button" id="nbNew" class="nb-btn">بازی تازه</button>' +
-        '</div>' +
-        '<div class="nb-seat" id="nbSeatBot"></div>' +
-      '</div>' +
+
       '<div class="nb-sheet" id="nbSheet" role="dialog" aria-label="بازی تازه" hidden>' +
         '<aside class="nb-sheet-side">' +
           '<div class="nb-sheet-brand"><span>پاتوق تخته‌نرد</span><h2>بازی تازه</h2></div>' +
@@ -103,7 +104,7 @@
   if (!document.querySelector('link[href^="css/narde-chat.css"]')) {
     var css3 = el("link");
     css3.rel = "stylesheet";
-    css3.href = "css/narde-chat.css?v=2";
+    css3.href = "css/narde-chat.css?v=3";
     document.head.appendChild(css3);
   }
   if (!document.querySelector('link[href^="css/narde-sheet.css"]')) {
@@ -111,6 +112,13 @@
     css2.rel = "stylesheet";
     css2.href = "css/narde-sheet.css?v=3";
     document.head.appendChild(css2);
+  }
+  /* چیدمان تازه: تاس وسط تخته، بازیکن‌ها در نوار بالا، ستون کنار فقط برای چت */
+  if (!document.querySelector('link[href^="css/narde-layout.css"]')) {
+    var css4 = el("link");
+    css4.rel = "stylesheet";
+    css4.href = "css/narde-layout.css?v=1";
+    document.head.appendChild(css4);
   }
 
   /* بخش بازی، پیش از تب «جدول» */
@@ -158,7 +166,7 @@
   net.src = "js/narde-online.js?v=3";
   document.body.appendChild(net);
   var talk = el("script");
-  talk.src = "js/narde-chat.js?v=2";
+  talk.src = "js/narde-chat.js?v=3";
   document.body.appendChild(talk);
 
   /* بارگذاری تنبل موتور و تخته، فقط بار اول */
@@ -317,6 +325,9 @@
 (function () {
   var html = document.documentElement;
   function sync() {
+    /* وقتی صفحه‌کلید باز است ارتفاع کم می‌شود؛ نباید چرخش عوض شود */
+    var ae = document.activeElement;
+    if (ae && /^(INPUT|TEXTAREA)$/.test(ae.tagName) && ae.closest && ae.closest("#narde")) return;
     var want = html.classList.contains("narde-on") && window.innerHeight > window.innerWidth;
     var has = html.classList.contains("narde-need-rotate");
     if (want !== has) html.classList.toggle("narde-need-rotate", want);
