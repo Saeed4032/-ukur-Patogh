@@ -413,3 +413,73 @@
 /* حالت قدیمی (پشتیبان) دست‌نخورده می‌ماند */
 #vsLegacy { display: contents; }
 #versus:not(.vp-mode) #vsPro { display: none; }
+
+/* ===== طرح ۲: قاب واحد مسابقه + جزئیات در زبانه‌ها ===== */
+.vp-hero-top { display: flex; justify-content: center; margin-bottom: 10px; }
+.vp-hero-top .vp-seg button { padding: 6px 12px; font-size: 0.74rem; }
+
+.vp-split { display: flex; flex-direction: column; gap: 14px; }
+.vp-col { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+
+.vp-hero { display: block; padding: 14px 12px 14px; }
+.vp-hero-row { display: grid; grid-template-columns: 1fr auto 1fr; align-items: stretch; gap: 6px; margin-bottom: 14px; }
+.vp-hero .vp-corner { gap: 5px; padding: 8px 4px 6px; }
+.vp-hero .vp-corner-ava { width: 64px; height: 64px; }
+.vp-hero .vp-corner-ava .avatar { width: 60px !important; height: 60px !important; font-size: 1.35rem !important; }
+.vp-hero .vp-corner.is-active { border-color: color-mix(in srgb, var(--c) 55%, transparent); }
+.vp-corner-score {
+  font-size: 2.9rem;
+  font-weight: 900;
+  line-height: 1;
+  margin-top: 2px;
+  color: color-mix(in srgb, var(--c) 45%, #5b5a56);
+  transition: color 0.3s;
+}
+.vp-corner.is-lead .vp-corner-score { color: var(--c); text-shadow: 0 0 24px color-mix(in srgb, var(--c) 40%, transparent); }
+.vp-hero .vp-mid { gap: 8px; }
+.vp-hero .vp-vs { font-size: 1.1rem; }
+.vp-games {
+  display: flex; flex-direction: column; align-items: center;
+  min-width: 46px; padding: 6px 8px; border-radius: 14px;
+  border: 1px solid var(--vp-line); background: rgba(255, 255, 255, 0.03);
+}
+.vp-games b { font-size: 1.05rem; font-weight: 900; line-height: 1.2; }
+.vp-games small { font-size: 0.64rem; }
+.vp-hero .vp-verdict { margin-top: 12px; }
+.vp-hint { margin: 8px 0 0; text-align: center; font-size: 0.66rem; color: var(--vp-muted); opacity: 0.7; }
+
+.vp-tabs {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; padding: 4px;
+  border-radius: 16px; border: 1px solid var(--vp-line); background: rgba(255, 255, 255, 0.03);
+}
+.vp-tabs button {
+  appearance: none; border: 0; background: none; color: var(--vp-muted);
+  min-height: 38px; border-radius: 12px; font-size: 0.78rem; font-weight: 700; cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+}
+.vp-tabs button.on {
+  color: #1a1408;
+  background: linear-gradient(180deg, #f1cf6c, #c99a2e);
+  box-shadow: 0 6px 16px rgba(212, 175, 55, 0.22);
+}
+
+/* گوشی افقی: قاب سمت راست، جزئیات سمت چپ */
+@media (orientation: landscape) and (max-height: 540px) {
+  #versus .vp { max-width: 980px; gap: 10px; }
+  .vp-head.is-ready { display: none; }
+  .vp-split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); align-items: start; gap: 12px; }
+  .vp-split > .vp-col:first-child { position: sticky; top: 0; }
+  .vp-hero-row { margin-bottom: 10px; }
+  .vp-hero .vp-corner-ava { width: 54px; height: 54px; }
+  .vp-hero .vp-corner-ava .avatar { width: 50px !important; height: 50px !important; }
+  .vp-corner-score { font-size: 2.2rem; }
+  .vp-hero { padding: 10px 12px 10px; }
+  .vp-hero-top { margin-bottom: 4px; }
+  .vp-hero .vp-corner { padding: 4px; gap: 3px; }
+  .vp-hero .vp-mid { gap: 5px; }
+  .vp-hero .vp-vs { font-size: 0.95rem; }
+  .vp-hero .vp-verdict { margin-top: 8px; font-size: 0.86rem; }
+  .vp-hint { display: none; }
+  /* جا برای دکمهٔ تنظیمات گوشهٔ بالا-چپ */
+  .vp-split > .vp-col:last-child > .vp-tabs:first-child { margin-left: 52px; }
+}
