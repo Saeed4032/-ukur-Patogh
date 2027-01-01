@@ -7,7 +7,13 @@
   "use strict";
 
   var DAY = 86400000;
-  var state = { a: "", b: "", slot: "a", period: "all", more: false, loaded: false };
+  var state = { a: "", b: "", slot: "a", period: "all", more: false, loaded: false, pick: "", tab: "cmp", key: "", anim: "" };
+  var TABS = [
+    { k: "cmp", label: "مقایسه" },
+    { k: "flow", label: "نمودار" },
+    { k: "form", label: "فرم اخیر" },
+    { k: "hist", label: "تاریخچه" },
+  ];
   var PERIODS = [
     { k: "all", label: "همه" },
     { k: "30", label: "۳۰ روز" },
@@ -71,22 +77,26 @@
   }
 
   // ---------- اجزا ----------
-  function head() {
+  function head(ready) {
     return (
-      '<header class="vp-head vp-reveal"><div><h2 class="vp-title">رودررو</h2>' +
-      '<p class="vp-sub">دو بازیکن رو رو در روی هم بنشون و کل تاریخچه‌شون رو ببین.</p></div></header>'
+      '<header class="vp-head vp-reveal' + (ready ? " is-ready" : "") + '"><div><h2 class="vp-title">رودررو</h2>' +
+      (ready ? "" : '<p class="vp-sub">دو بازیکن رو رو در روی هم بنشون و کل تاریخچه‌شون رو ببین.</p>') +
+      "</div></header>"
     );
   }
 
-  function corner(slot, name) {
-    var on = state.slot === slot;
-    var cls = "vp-corner vp-corner-" + slot + (on ? " is-active" : "") + (name ? " is-set" : "");
+  function corner(slot, name, score, lead) {
+    var on = score == null ? state.slot === slot : state.pick === slot;
+    var cls = "vp-corner vp-corner-" + slot + (on ? " is-active" : "") + (name ? " is-set" : "") + (lead ? " is-lead" : "");
     var label = slot === "a" ? "گوشه‌ی طلایی" : "گوشه‌ی نقره‌ای";
     return (
       '<button type="button" class="' + cls + '" data-vp-slot="' + slot + '" aria-pressed="' + on + '">' +
       '<span class="vp-corner-ava">' + (name ? S.avatarHTML(name, 72) : '<span class="vp-ghost">+</span>') + "</span>" +
       '<span class="vp-corner-name">' + (name ? E(name) : "انتخاب بازیکن") + "</span>" +
-      '<span class="vp-corner-tag">' + label + "</span></button>"
+      (score == null
+        ? '<span class="vp-corner-tag">' + label + "</span>"
+        : '<span class="vp-corner-score" data-n="' + score + '">' + N(score) + "</span>") +
+      "</button>"
     );
   }
 
@@ -105,9 +115,10 @@
   }
 
   function picker() {
-    var hint = state.slot === "a" ? "بازیکن گوشه‌ی طلایی رو انتخاب کن" : "بازیکن گوشه‌ی نقره‌ای رو انتخاب کن";
+    var sl = state.pick || state.slot;
+    var hint = sl === "a" ? "بازیکن گوشه‌ی طلایی رو انتخاب کن" : "بازیکن گوشه‌ی نقره‌ای رو انتخاب کن";
     return (
-      '<div class="vp-pick vp-reveal"><div class="vp-pick-h"><span class="vp-dot vp-dot-' + state.slot + '"></span>' + hint + "</div>" +
+      '<div class="vp-pick vp-reveal' + (state.anim === "pick" ? " vp-swapin" : "") + '"><div class="vp-pick-h"><span class="vp-dot vp-dot-' + sl + '"></span>' + hint + "</div>" +
       '<div class="vp-pick-row">' +
       S.players
         .map(function (p) {
@@ -132,7 +143,8 @@
     );
   }
 
-  function scoreboard(sa, sb, list, all) {
+  /* قاب اصلی: دو بازیکن، نتیجه، نوار برتری و خلاصه */
+  function hero(sa, sb, list, all) {
     var t = list.length;
     var ra = t ? sa.wins / t : 0.5;
     var diff = sa.wins - sb.wins;
@@ -140,19 +152,48 @@
     if (!t) verdict = "در این بازه بازی‌ای بین این دو نیست";
     else if (!diff) verdict = "کاملاً مساوی؛ رقابت نفس‌گیره";
     else verdict = E(first(diff > 0 ? sa.name : sb.name)) + " با " + N(Math.abs(diff)) + " برد اختلاف جلوتره";
+    var meta = [];
+    var cur = sa.cur >= sb.cur ? sa : sb;
+    if (t && cur.cur > 1) meta.push("🔥 " + E(first(cur.name)) + " " + N(cur.cur) + " برد پیاپی");
     var last = all.length ? all[all.length - 1] : null;
+    if (last) meta.push("آخرین بازی " + S.pdate(last.timestamp));
     return (
-      '<section class="vp-card vp-board vp-reveal">' +
-      '<div class="vp-board-top">' + periodSeg() + "</div>" +
-      '<div class="vp-score"><div class="vp-score-n vp-a' + (diff > 0 ? " is-lead" : "") + '"><b>' + N(sa.wins) + "</b><small>" + E(first(sa.name)) + "</small></div>" +
-      '<div class="vp-score-sep"><span>' + N(t) + "</span><small>بازی</small></div>" +
-      '<div class="vp-score-n vp-b' + (diff < 0 ? " is-lead" : "") + '"><b>' + N(sb.wins) + "</b><small>" + E(first(sb.name)) + "</small></div></div>" +
+      '<section class="vp-stage vp-hero vp-reveal">' +
+      '<div class="vp-hero-top">' + periodSeg() + "</div>" +
+      '<div class="vp-hero-row">' +
+      corner("a", sa.name, sa.wins, diff > 0) +
+      '<div class="vp-mid"><span class="vp-vs">VS</span>' +
+      '<span class="vp-games"><b>' + N(t) + "</b><small>بازی</small></span>" +
+      '<button type="button" class="vp-swap" data-vp-swap aria-label="جابه‌جایی گوشه‌ها">⇄</button></div>' +
+      corner("b", sb.name, sb.wins, diff < 0) +
+      "</div>" +
       '<div class="vp-tug" style="--ra:' + (ra * 100).toFixed(2) + '%"><span class="vp-tug-a"></span><span class="vp-tug-b"></span><i class="vp-tug-knot"></i></div>' +
       '<div class="vp-tug-l"><span>' + (t ? pct(ra) : "—") + "</span><span>" + (t ? pct(1 - ra) : "—") + "</span></div>" +
       '<p class="vp-verdict">' + verdict + "</p>" +
-      (last ? '<p class="vp-last">آخرین رویارویی: ' + S.pdate(last.timestamp) + " · برد " + E(first(last.winner)) + "</p>" : "") +
+      (meta.length ? '<p class="vp-last">' + meta.join(" · ") + "</p>" : "") +
+      (state.pick ? "" : '<p class="vp-hint">برای عوض کردن بازیکن روی عکسش بزن</p>') +
       "</section>"
     );
+  }
+
+  function tabs() {
+    return (
+      '<div class="vp-tabs vp-reveal" role="tablist">' +
+      TABS.map(function (x) {
+        var on = state.tab === x.k;
+        return '<button type="button" role="tab" aria-selected="' + on + '" class="' + (on ? "on" : "") + '" data-vp-tab="' + x.k + '">' + x.label + "</button>";
+      }).join("") +
+      "</div>"
+    );
+  }
+
+  function detail(list, sa, sb) {
+    var a = state.a, b = state.b, out = "";
+    if (state.tab === "flow") out = flow(list, a, b) || card("جریان رقابت", "", '<p class="vp-empty">برای نمودار حداقل دو بازی لازمه.</p>');
+    else if (state.tab === "form") out = form(list, a, sa, sb);
+    else if (state.tab === "hist") out = history(list, a);
+    else out = compare(sa, sb);
+    return out;
   }
 
   function compareRow(label, va, vb, ta, tb) {
@@ -313,32 +354,76 @@
     if (state.a && !state.b) state.slot = "b";
     else if (!state.a) state.slot = "a";
 
-    var html = head();
+    var ready = !!(state.a && state.b);
+    if (!ready) state.pick = "";
+    var html = head(ready);
     if (S.players.length < 2) {
       html += '<div class="vp-card vp-empty-big vp-reveal"><span>🎲</span><b>حداقل دو بازیکن لازم است</b><small>از تب ثبت، بازیکن‌ها رو اضافه کن.</small></div>';
     } else {
-      html += stage();
-      if (state.a && state.b) {
+      if (ready) {
         var all = pairGames(state.a, state.b);
         var list = inPeriod(all);
         var sa = side(state.a, list), sb = side(state.b, list);
-        html += scoreboard(sa, sb, list, all);
-        if (list.length) html += compare(sa, sb) + flow(list, state.a, state.b) + form(list, state.a, sa, sb) + history(list, state.a);
-        else if (!all.length) html += '<div class="vp-card vp-empty-big vp-reveal"><span>🤝</span><b>هنوز رودررو نشده‌اند</b><small>اولین بازی‌شون رو از تب ثبت وارد کن.</small></div>';
+        var key = state.a + "\u0001" + state.b + "\u0001" + state.period;
+        var intro = key !== state.key;
+        state.key = key;
+        var left = hero(sa, sb, list, all).replace("vp-hero vp-reveal", "vp-hero vp-reveal" + (intro ? " is-intro" : "")) + (state.pick ? picker() : "");
+        var right = "";
+        if (list.length) right = tabs() + '<div class="vp-panel' + (state.anim === "tab" || intro ? " vp-swapin" : "") + '">' + detail(list, sa, sb) + "</div>";
+        else if (!all.length) right = '<div class="vp-card vp-empty-big vp-reveal"><span>🤝</span><b>هنوز رودررو نشده‌اند</b><small>اولین بازی‌شون رو از تب ثبت وارد کن.</small></div>';
+        html += '<div class="vp-split"><div class="vp-col">' + left + '</div><div class="vp-col">' + right + "</div></div>";
       } else {
-        html += rivalries();
+        state.key = "";
+        html += stage() + rivalries();
       }
     }
     root.innerHTML = html;
+    root.classList.toggle("vp-calm", !!(ready && !intro));
+    state.anim = "";
+    if (ready && intro) countUp(root);
     var cards = root.querySelectorAll(".vp-reveal");
     for (var i = 0; i < cards.length; i++) cards[i].style.animationDelay = Math.min(i * 60, 420) + "ms";
     return true;
   }
 
+  /* عدد بردها از صفر تا مقدار واقعی بالا می‌ره */
+  function countUp(root) {
+    var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduce || !window.requestAnimationFrame) return;
+    var els = root.querySelectorAll(".vp-corner-score[data-n]");
+    var t0 = 0, D = 700, DELAY = 250;
+    function frame(ts) {
+      if (!t0) t0 = ts;
+      var k = Math.min(1, Math.max(0, (ts - t0 - DELAY) / D));
+      var e = 1 - Math.pow(1 - k, 3);
+      for (var i = 0; i < els.length; i++) {
+        if (!els[i].isConnected) return;
+        els[i].textContent = N(Math.round(Number(els[i].getAttribute("data-n")) * e));
+      }
+      if (k < 1) requestAnimationFrame(frame);
+    }
+    for (var i = 0; i < els.length; i++) els[i].textContent = N(0);
+    requestAnimationFrame(frame);
+  }
+
   function onClick(e) {
-    var t = e.target.closest ? e.target.closest("[data-vp-slot],[data-vp-name],[data-vp-swap],[data-vp-period],[data-vp-more],[data-vp-pair]") : null;
+    var t = e.target.closest ? e.target.closest("[data-vp-slot],[data-vp-name],[data-vp-swap],[data-vp-period],[data-vp-more],[data-vp-pair],[data-vp-tab]") : null;
     if (!t) return;
-    if (t.hasAttribute("data-vp-slot")) {
+    if (t.hasAttribute("data-vp-tab")) {
+      if (state.tab === t.getAttribute("data-vp-tab")) return;
+      state.tab = t.getAttribute("data-vp-tab");
+      state.anim = "tab";
+    } else if (t.hasAttribute("data-vp-slot") && state.a && state.b) {
+      var ps = t.getAttribute("data-vp-slot");
+      state.pick = state.pick === ps ? "" : ps;
+      if (state.pick) state.anim = "pick";
+    } else if (t.hasAttribute("data-vp-name") && state.pick) {
+      var nm = t.getAttribute("data-vp-name"), other = state.pick === "a" ? "b" : "a";
+      if (state[other] === nm) state[other] = state[state.pick];
+      state[state.pick] = nm;
+      state.pick = "";
+      state.more = false;
+    } else if (t.hasAttribute("data-vp-slot")) {
       var slot = t.getAttribute("data-vp-slot");
       if (state.slot === slot && state[slot]) {
         state[slot] = "";
@@ -361,9 +446,10 @@
       state.period = t.getAttribute("data-vp-period");
     } else if (t.hasAttribute("data-vp-more")) {
       state.more = !state.more;
+      state.anim = "tab";
     } else if (t.hasAttribute("data-vp-pair")) {
       var p = t.getAttribute("data-vp-pair").split("\u0001");
-      state.a = p[0]; state.b = p[1]; state.more = false;
+      state.a = p[0]; state.b = p[1]; state.more = false; state.tab = "cmp";
     }
     save();
     render();
