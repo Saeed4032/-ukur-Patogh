@@ -483,3 +483,33 @@
   /* جا برای دکمهٔ تنظیمات گوشهٔ بالا-چپ */
   .vp-split > .vp-col:last-child > .vp-tabs:first-child { margin-left: 52px; }
 }
+
+/* ===== انیمیشن‌های کوتاه: فقط هنگام باز شدن یا عوض شدن دو بازیکن ===== */
+.vp-hero.is-intro .vp-corner-a { animation: vpInA 0.55s cubic-bezier(0.2, 0.9, 0.25, 1.05) both; }
+.vp-hero.is-intro .vp-corner-b { animation: vpInB 0.55s cubic-bezier(0.2, 0.9, 0.25, 1.05) both; }
+@keyframes vpInA { from { opacity: 0; transform: translateX(46px); } to { opacity: 1; transform: none; } }
+@keyframes vpInB { from { opacity: 0; transform: translateX(-46px); } to { opacity: 1; transform: none; } }
+.vp-hero.is-intro .vp-vs { animation: vpFlash 0.6s 0.3s cubic-bezier(0.2, 1.4, 0.4, 1) both; }
+@keyframes vpFlash {
+  0% { opacity: 0; transform: scale(2.2); filter: drop-shadow(0 0 0 rgba(244, 207, 106, 0)); }
+  55% { opacity: 1; transform: scale(0.92); filter: drop-shadow(0 0 14px rgba(244, 207, 106, 0.9)); }
+  100% { opacity: 1; transform: none; filter: drop-shadow(0 0 0 rgba(244, 207, 106, 0)); }
+}
+.vp-hero.is-intro .vp-games { animation: vpPop 0.4s 0.45s ease both; }
+.vp-hero.is-intro .vp-tug-knot { animation: vpKnot 0.9s 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+@keyframes vpKnot { from { right: 50%; } }
+.vp-hero.is-intro .vp-corner.is-lead .vp-corner-score { animation: vpGlow 0.9s 0.95s ease-out both; }
+@keyframes vpGlow { 0% { transform: none; } 40% { transform: scale(1.14); } 100% { transform: none; } }
+
+/* زبانه و انتخاب: جابه‌جایی نرم */
+.vp-swapin { animation: vpSwap 0.3s cubic-bezier(0.22, 0.9, 0.3, 1) both; }
+@keyframes vpSwap { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+/* لمس‌های بعدی: بدون تکرار انیمیشن‌های ورود */
+.vp-calm .vp-reveal:not(.vp-swapin),
+.vp-calm .vp-hero *,
+.vp-calm .vp-tabs * { animation: none !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  .vp-hero.is-intro *, .vp-swapin, .vp-swapin * { animation: none !important; }
+}

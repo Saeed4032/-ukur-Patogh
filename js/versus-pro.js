@@ -7,7 +7,7 @@
   "use strict";
 
   var DAY = 86400000;
-  var state = { a: "", b: "", slot: "a", period: "all", more: false, loaded: false, pick: "", tab: "cmp" };
+  var state = { a: "", b: "", slot: "a", period: "all", more: false, loaded: false, pick: "", tab: "cmp", key: "", anim: "" };
   var TABS = [
     { k: "cmp", label: "مقایسه" },
     { k: "flow", label: "نمودار" },
@@ -95,7 +95,7 @@
       '<span class="vp-corner-name">' + (name ? E(name) : "انتخاب بازیکن") + "</span>" +
       (score == null
         ? '<span class="vp-corner-tag">' + label + "</span>"
-        : '<span class="vp-corner-score">' + N(score) + "</span>") +
+        : '<span class="vp-corner-score" data-n="' + score + '">' + N(score) + "</span>") +
       "</button>"
     );
   }
@@ -118,7 +118,7 @@
     var sl = state.pick || state.slot;
     var hint = sl === "a" ? "بازیکن گوشه‌ی طلایی رو انتخاب کن" : "بازیکن گوشه‌ی نقره‌ای رو انتخاب کن";
     return (
-      '<div class="vp-pick vp-reveal"><div class="vp-pick-h"><span class="vp-dot vp-dot-' + sl + '"></span>' + hint + "</div>" +
+      '<div class="vp-pick vp-reveal' + (state.anim === "pick" ? " vp-swapin" : "") + '"><div class="vp-pick-h"><span class="vp-dot vp-dot-' + sl + '"></span>' + hint + "</div>" +
       '<div class="vp-pick-row">' +
       S.players
         .map(function (p) {
@@ -364,29 +364,59 @@
         var all = pairGames(state.a, state.b);
         var list = inPeriod(all);
         var sa = side(state.a, list), sb = side(state.b, list);
-        var left = hero(sa, sb, list, all) + (state.pick ? picker() : "");
+        var key = state.a + "\u0001" + state.b + "\u0001" + state.period;
+        var intro = key !== state.key;
+        state.key = key;
+        var left = hero(sa, sb, list, all).replace("vp-hero vp-reveal", "vp-hero vp-reveal" + (intro ? " is-intro" : "")) + (state.pick ? picker() : "");
         var right = "";
-        if (list.length) right = tabs() + detail(list, sa, sb);
+        if (list.length) right = tabs() + '<div class="vp-panel' + (state.anim === "tab" || intro ? " vp-swapin" : "") + '">' + detail(list, sa, sb) + "</div>";
         else if (!all.length) right = '<div class="vp-card vp-empty-big vp-reveal"><span>🤝</span><b>هنوز رودررو نشده‌اند</b><small>اولین بازی‌شون رو از تب ثبت وارد کن.</small></div>';
         html += '<div class="vp-split"><div class="vp-col">' + left + '</div><div class="vp-col">' + right + "</div></div>";
       } else {
+        state.key = "";
         html += stage() + rivalries();
       }
     }
     root.innerHTML = html;
+    root.classList.toggle("vp-calm", !!(ready && !intro));
+    state.anim = "";
+    if (ready && intro) countUp(root);
     var cards = root.querySelectorAll(".vp-reveal");
     for (var i = 0; i < cards.length; i++) cards[i].style.animationDelay = Math.min(i * 60, 420) + "ms";
     return true;
+  }
+
+  /* عدد بردها از صفر تا مقدار واقعی بالا می‌ره */
+  function countUp(root) {
+    var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduce || !window.requestAnimationFrame) return;
+    var els = root.querySelectorAll(".vp-corner-score[data-n]");
+    var t0 = 0, D = 700, DELAY = 250;
+    function frame(ts) {
+      if (!t0) t0 = ts;
+      var k = Math.min(1, Math.max(0, (ts - t0 - DELAY) / D));
+      var e = 1 - Math.pow(1 - k, 3);
+      for (var i = 0; i < els.length; i++) {
+        if (!els[i].isConnected) return;
+        els[i].textContent = N(Math.round(Number(els[i].getAttribute("data-n")) * e));
+      }
+      if (k < 1) requestAnimationFrame(frame);
+    }
+    for (var i = 0; i < els.length; i++) els[i].textContent = N(0);
+    requestAnimationFrame(frame);
   }
 
   function onClick(e) {
     var t = e.target.closest ? e.target.closest("[data-vp-slot],[data-vp-name],[data-vp-swap],[data-vp-period],[data-vp-more],[data-vp-pair],[data-vp-tab]") : null;
     if (!t) return;
     if (t.hasAttribute("data-vp-tab")) {
+      if (state.tab === t.getAttribute("data-vp-tab")) return;
       state.tab = t.getAttribute("data-vp-tab");
+      state.anim = "tab";
     } else if (t.hasAttribute("data-vp-slot") && state.a && state.b) {
       var ps = t.getAttribute("data-vp-slot");
       state.pick = state.pick === ps ? "" : ps;
+      if (state.pick) state.anim = "pick";
     } else if (t.hasAttribute("data-vp-name") && state.pick) {
       var nm = t.getAttribute("data-vp-name"), other = state.pick === "a" ? "b" : "a";
       if (state[other] === nm) state[other] = state[state.pick];
@@ -416,6 +446,7 @@
       state.period = t.getAttribute("data-vp-period");
     } else if (t.hasAttribute("data-vp-more")) {
       state.more = !state.more;
+      state.anim = "tab";
     } else if (t.hasAttribute("data-vp-pair")) {
       var p = t.getAttribute("data-vp-pair").split("\u0001");
       state.a = p[0]; state.b = p[1]; state.more = false; state.tab = "cmp";
