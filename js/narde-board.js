@@ -653,8 +653,9 @@
       later(endTurn, 1700);
       return;
     }
-    autoBar();
-    render();
+    S.noAuto = false;
+    S.forced = false;
+    ready();
   }
 
   /* ---------- حرکت ---------- */
@@ -676,6 +677,75 @@
       if (out[i] === v) { out.splice(i, 1); break; }
     }
     return out;
+  }
+
+  /* ---------- جمع تاس‌ها در یک حرکت ----------
+     از خانهٔ انتخاب‌شده، زنجیرهٔ حرکت‌های مجاز همان مهره را دنبال می‌کنیم؛
+     مقصدهایی که فقط با دو (یا چند) تاس پشت هم می‌رسند هم هدف می‌شوند. */
+  function combosFrom(from) {
+    var out = {}, direct = {};
+    movesFrom(from).forEach(function (m) { direct[m.to] = true; });
+    var queue = [{ st: S.state, rem: S.remaining, at: from, path: [], hitMid: 0 }];
+    while (queue.length) {
+      var q = queue.shift();
+      if (!q.rem.length) continue;
+      var legal = q.path.length ? C.legalMoves(q.st, q.rem) : S.legal;
+      for (var i = 0; i < legal.length; i++) {
+        var m = legal[i];
+        if (m.from !== q.at) continue;
+        var path = q.path.concat([m]);
+        if (path.length >= 2 && !direct[m.to]) {
+          var old = out[m.to];
+          if (!old || q.hitMid < old.hitMid || (q.hitMid === old.hitMid && path.length < old.path.length)) out[m.to] = { to: m.to, hit: m.hit, path: path, hitMid: q.hitMid };
+        }
+        if (m.to === 0) continue;
+        queue.push({ st: C.apply(q.st, m), rem: dropOne(q.rem, m.die), at: m.to, path: path, hitMid: q.hitMid + (m.hit ? 1 : 0) });
+      }
+    }
+    return out;
+  }
+  function comboSig() { return S.sel ? C.key(S.state) + "/" + S.remaining.join("") + "/" + S.sel.from : ""; }
+  function combos() {
+    if (!S.sel || S.busy) return {};
+    var k = comboSig();
+    if (S.comboKey !== k) { S.comboKey = k; S.combo = combosFrom(S.sel.from); }
+    return S.combo || {};
+  }
+  function playPath(path, start) {
+    S.chain = path.slice(1);
+    play(path[0], start);
+  }
+  /* حرکت بعدی زنجیره (جمع تاس یا حرکت اجباری) */
+  function runChain() {
+    if (!S.chain || !S.chain.length) { S.chain = null; return false; }
+    var nx = S.chain.shift();
+    var mv = findMove(nx.from, nx.to);
+    if (!mv) { S.chain = null; return false; }
+    S.busy = true;
+    later(function () { S.busy = false; play(mv); }, 120);
+    return true;
+  }
+
+  /* ---------- حرکت اجباری: وقتی فقط یک راه هست، خودش بازی می‌شود ---------- */
+  function autoForced() {
+    if (!S || S.over || S.busy || S.noAuto || S.chain || !S.legal.length || !isHuman() || !canPlay()) return;
+    var list = C.maximal(S.state, S.remaining);
+    var moves = null;
+    if (list.length === 1 && list[0].moves.length) moves = list[0].moves;
+    else if (S.legal.length === 1) moves = [S.legal[0]];
+    if (!moves) return;
+    var first = moves[0];
+    if (!findMove(first.from, first.to)) return;
+    S.forced = true;
+    msg("حرکت اجباری؛ خودکار بازی شد.");
+    S.chain = moves.slice(1);
+    S.busy = true;
+    later(function () { S.busy = false; play(findMove(first.from, first.to)); }, 450);
+  }
+  function ready() {
+    autoBar();
+    render();
+    autoForced();
   }
 
   function play(mv, start) {
@@ -705,6 +775,7 @@
     if (res) { render(); finish(res); return; }
 
     S.legal = S.remaining.length ? C.legalMoves(S.state, S.remaining) : [];
+    if (!S.legal.length) S.chain = null;
     if (S.mode === "online" && !S.legal.length) {
       S.ready = true;
       msg(S.remaining.length ? "ادامهٔ تاس ممکن نیست. «تمام» را بزن." : "");
@@ -712,7 +783,7 @@
       return;
     }
     if (!S.remaining.length) {
-      msg("");
+      if (!S.forced) msg("");
       render();
       later(endTurn, 900);
       return;
@@ -723,9 +794,9 @@
       later(endTurn, 1300);
       return;
     }
-    msg("");
-    autoBar();
-    render();
+    if (runChain()) { render(); return; }
+    if (!S.forced) msg("");
+    ready();
   }
 
   function endTurn() {
@@ -737,6 +808,9 @@
     S.history = [];
     S.moves = [];
     S.ready = false;
+    S.chain = null;
+    S.forced = false;
+    S.noAuto = false;
     liftDice();
     S.state = C.endTurn(S.state);
     render();
@@ -811,6 +885,9 @@
     S.moves = h.moves;
     S.ready = false;
     S.sel = null;
+    S.chain = null;
+    S.forced = false;
+    S.noAuto = true;
     S.legal = S.remaining.length ? C.legalMoves(S.state, S.remaining) : [];
     autoBar();
     render();
@@ -942,6 +1019,10 @@
         if (m.hit) hits[m.to] = true;
       }
     }
+    if (selFrom !== null && !S.busy) {
+      var cb = combos();
+      for (var t in cb) { targets[+t] = true; if (cb[t].hit) hits[+t] = true; }
+    }
     for (i = 1; i <= 24; i++) renderPoint(i, targets, hits, movable);
     renderBar(movable);
     renderTray(targets);
@@ -985,6 +1066,7 @@
   /* ---------- لمس  /* ---------- لمس ---------- */
   function onPoint() {
     if (!canPlay()) return;
+    S.forced = false;
     var pt = +this.getAttribute("data-pt");
     if (!S.remaining.length) { if (!S.dice.length) msg("اول تاس بریز."); else if (S.ready) msg("«تمام» را بزن، یا برگشت."); return; }
     if (S.state.bar[S.state.turn] > 0 && !(S.sel && S.sel.from === 0)) { msg("اول مهرهٔ وسط را وارد کن."); return; }
@@ -992,6 +1074,8 @@
     if (S.sel) {
       var mv = findMove(S.sel.from, pt);
       if (mv) { play(mv); return; }
+      var cp = combos()[pt];
+      if (cp) { playPath(cp.path); return; }
       if (S.sel.from === pt) { S.sel = null; render(); return; }
     }
     if (movesFrom(pt).length) {
@@ -1021,7 +1105,9 @@
     var side = +this.getAttribute("data-side");
     if (!S.sel || S.state.turn !== side) return;
     var mv = findMove(S.sel.from, 0);
+    var cp = mv ? null : combos()[0];
     if (mv) play(mv);
+    else if (cp) playPath(cp.path);
     else msg("این مهره را نمی‌شود بیرون برد.");
   }
 
@@ -1059,7 +1145,9 @@
   /* نزدیک‌ترین خانهٔ مجاز زیر مهره */
   function dropSpot() {
     var best = null, near = 8.5;
-    movesFrom(D.from).forEach(function (m) {
+    var cb = combos(), list = movesFrom(D.from);
+    for (var t in cb) list.push(cb[t]);
+    list.forEach(function (m) {
       var top = m.to ? G[m.to].top : (S.state.turn === 1) !== flip;
       if (top ? D.y > 56 : D.y < 44) return;
       var d = Math.abs(D.x - (m.to ? G[m.to].left + 5.925 : 160.9));
@@ -1122,6 +1210,7 @@
       var mv = e.type === "pointerup" ? D.over : null;
       var at = { x: D.x, y: D.y }, from = D.from, skin = D.skin, p = S.state.turn, game = S;
       dropDrag();
+      if (mv && mv.path) { playPath(mv.path, at); return; }
       if (mv) { play(mv, at); return; }
       var n = from ? S.state.pts[from].n : S.state.bar[p];
       S.busy = true;
@@ -1338,6 +1427,7 @@
     if (g.turn === S.me) autoBar();
     render();
     openMsg(g.turn, d);
+    if (g.turn === S.me) autoForced();
     settle();
   }
 
@@ -1358,8 +1448,9 @@
         if (g.ev.stuck) { stuckTurn(S.dice); return; }
         S.busy = false;
         S.legal = C.legalMoves(S.state, S.remaining);
-        autoBar();
-        render();
+        S.noAuto = false;
+        S.forced = false;
+        ready();
         settle();
       }, reduceMotion ? 0 : THROW);
     }, function (e) { netFail(e, game); });

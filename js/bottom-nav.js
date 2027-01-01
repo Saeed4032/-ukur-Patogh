@@ -175,7 +175,7 @@
   function loadNarde() {
     if (loading || loaded) return;
     loading = true;
-    var files = ["js/narde-core.js", "js/narde-board.js?v=8"];
+    var files = ["js/narde-core.js", "js/narde-board.js?v=9"];
     (function next(i) {
       if (i >= files.length) {
         loaded = true;
