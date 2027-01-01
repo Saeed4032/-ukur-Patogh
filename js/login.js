@@ -21,6 +21,32 @@
     });
   }
 
+  /* Enter روی نام کاربری: اگر رمز خالی است برو سراغ رمز */
+  var userInput = document.getElementById("supaUser");
+  if (userInput && passInput && userInput.addEventListener)
+    userInput.addEventListener(
+      "keydown",
+      function (ev) {
+        if (ev.key === "Enter" && !passInput.value) {
+          ev.preventDefault();
+          ev.stopImmediatePropagation();
+          passInput.focus();
+        }
+      },
+      true,
+    );
+
+  /* هشدار Caps Lock روی خانهٔ رمز */
+  var caps = document.getElementById("supaCaps");
+  if (passInput && caps && passInput.addEventListener) {
+    var capsCheck = function (ev) {
+      if (ev && ev.getModifierState) caps.hidden = !ev.getModifierState("CapsLock");
+    };
+    passInput.addEventListener("keydown", capsCheck);
+    passInput.addEventListener("keyup", capsCheck);
+    passInput.addEventListener("blur", function () { caps.hidden = true; });
+  }
+
   if (forgot)
     forgot.onclick = function () {
       err.className = "login-msg info";
