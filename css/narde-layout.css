@@ -101,7 +101,8 @@
   justify-content: center;
   gap: calc(var(--u) * 2.5);
 }
-#narde .nb-lay .nb-center .nb-die { width: calc(var(--u) * 10); height: calc(var(--u) * 10); }
+/* تاس‌های سه‌بعدی روی تخته می‌نشینند؛ ردیف تاس تخت فقط شمارندهٔ جفت (×۴) را نشان می‌دهد */
+#narde .nb-lay .nb-center .nb-die { display: none !important; }
 #narde .nb-lay .nb-center .nb-x { font-size: calc(var(--u) * 5.5); color: #f6e6c5; text-shadow: 0 1px 3px #000; }
 #narde .nb-lay .nb-center #nbRoll {
   position: absolute;
