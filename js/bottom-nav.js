@@ -117,7 +117,7 @@
   if (!document.querySelector('link[href^="css/narde-layout.css"]')) {
     var css4 = el("link");
     css4.rel = "stylesheet";
-    css4.href = "css/narde-layout.css?v=2";
+    css4.href = "css/narde-layout.css?v=3";
     document.head.appendChild(css4);
   }
 
