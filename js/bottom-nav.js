@@ -10,12 +10,12 @@
     '<div class="nb-app nb-lay" id="nbApp">' +
       '<div class="nb-top">' +
         '<button type="button" id="nbClose" class="nb-icon" aria-label="بستن تخته">✕</button>' +
-        '<div class="nb-seats">' +
-          '<div class="nb-seat" id="nbSeatTop"></div>' +
-          '<div class="nb-seat" id="nbSeatBot"></div>' +
-        '</div>' +
+      '</div>' +
+      '<div class="nb-side">' +
+        '<div class="nb-seat" id="nbSeatTop"></div>' +
         '<button type="button" id="nbUndo" class="nb-btn nb-mini" aria-label="برگشت">↶ برگشت</button>' +
         '<button type="button" id="nbNew" class="nb-btn nb-mini" aria-label="بازی تازه">بازی تازه</button>' +
+        '<div class="nb-seat" id="nbSeatBot"></div>' +
       '</div>' +
       '<div class="nb-arena" id="nbArena">' +
         '<div class="nb-board" id="nbBoard">' +
@@ -117,7 +117,7 @@
   if (!document.querySelector('link[href^="css/narde-layout.css"]')) {
     var css4 = el("link");
     css4.rel = "stylesheet";
-    css4.href = "css/narde-layout.css?v=1";
+    css4.href = "css/narde-layout.css?v=2";
     document.head.appendChild(css4);
   }
 
@@ -175,7 +175,7 @@
   function loadNarde() {
     if (loading || loaded) return;
     loading = true;
-    var files = ["js/narde-core.js", "js/narde-board.js?v=7"];
+    var files = ["js/narde-core.js", "js/narde-board.js?v=8"];
     (function next(i) {
       if (i >= files.length) {
         loaded = true;

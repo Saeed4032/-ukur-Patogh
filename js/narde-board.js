@@ -43,6 +43,7 @@
      واحد همه‌جا یک‌صدم ارتفاع تخته است (تخته ۱۷۰×۱۰۰). چون صفحه در حالت عمودی
      با CSS می‌چرخد، هیچ جایی از getBoundingClientRect استفاده نمی‌کنیم. */
   var U = 3;
+  var UX = 3; /* واحد افقی: تخته می‌تواند کمی کشیده‌تر از ۱.۷ شود */
   var MAN = 9;
   var G = geo(false);
   var flip = false;
@@ -116,9 +117,9 @@
       var x = a.x + (b.x - a.x) * e, y = a.y + (b.y - a.y) * e;
       var sc = 1 + 0.2 * lift;
       var flat = opts.tray && t > 0.7 ? 1 - 0.69 * (t - 0.7) / 0.3 : 1;
-      fm.push({ transform: "translate(" + ((x - 4.5) * u).toFixed(2) + "px," + ((y - 4.5 - 4 * lift) * u).toFixed(2) + "px) scale(" + sc.toFixed(3) + "," + (sc * flat).toFixed(3) + ")" });
+      fm.push({ transform: "translate(" + (x * UX - 4.5 * u).toFixed(2) + "px," + ((y - 4.5 - 4 * lift) * u).toFixed(2) + "px) scale(" + sc.toFixed(3) + "," + (sc * flat).toFixed(3) + ")" });
       fs.push({
-        transform: "translate(" + ((x - 4.5 + 4 * lift) * u).toFixed(2) + "px," + ((y - 4.5 + 5 * lift) * u).toFixed(2) + "px) scale(" + (1 + 0.1 * lift).toFixed(3) + ")",
+        transform: "translate(" + (x * UX + (4 * lift - 4.5) * u).toFixed(2) + "px," + ((y - 4.5 + 5 * lift) * u).toFixed(2) + "px) scale(" + (1 + 0.1 * lift).toFixed(3) + ")",
         opacity: Math.min(1, lift * 4) * (0.62 - 0.2 * lift)
       });
     }
@@ -256,7 +257,7 @@
       p.type = "button";
       p.className = "nb-pt " + (G[i].top ? "is-top" : "is-bot") + (i % 2 ? " tone-a" : " tone-b");
       p.setAttribute("data-pt", String(i));
-      p.style.left = "calc(var(--u) * " + G[i].left.toFixed(2) + ")";
+      p.style.left = "calc(var(--ux, var(--u)) * " + G[i].left.toFixed(2) + ")";
       p.innerHTML =
         '<span class="nb-stack" aria-hidden="true"></span>';
       p.addEventListener("click", onPoint);
@@ -500,7 +501,7 @@
 
       var p = rest[k];
       var turn = Math.random() * 70 - 35;
-      var calc = function (x, y) { return "translate(calc(var(--u) * " + x.toFixed(2) + "),calc(var(--u) * " + y.toFixed(2) + "))"; };
+      var calc = function (x, y) { return "translate(calc(var(--ux, var(--u)) * " + x.toFixed(2) + "),calc(var(--u) * " + y.toFixed(2) + "))"; };
       node.style.transform = calc(p.x, p.y);
       inner.style.transform = "rotateZ(" + turn.toFixed(1) + "deg) " + SHOW[val];
       sh.style.transform = calc(p.x + 0.9, p.y + 1.2) + " rotate(" + turn.toFixed(1) + "deg)";
@@ -1033,15 +1034,15 @@
   function boardXY(e) {
     var r = el.board.getBoundingClientRect();
     if (document.documentElement.classList.contains("narde-need-rotate"))
-      return { x: (e.clientY - r.top) / U, y: (r.right - e.clientX) / U };
-    return { x: (e.clientX - r.left) / U, y: (e.clientY - r.top) / U };
+      return { x: (e.clientY - r.top) / UX, y: (r.right - e.clientX) / U };
+    return { x: (e.clientX - r.left) / UX, y: (e.clientY - r.top) / U };
   }
 
   function moveDrag(p) {
     D.x = p.x;
     D.y = p.y - 4;
-    D.man.style.transform = "translate(" + ((D.x - 4.5) * U).toFixed(1) + "px," + ((D.y - 4.5) * U).toFixed(1) + "px) scale(1.14)";
-    D.sh.style.transform = "translate(" + ((D.x - 2) * U).toFixed(1) + "px," + ((D.y - 0.5) * U).toFixed(1) + "px)";
+    D.man.style.transform = "translate(" + (D.x * UX - 4.5 * U).toFixed(1) + "px," + ((D.y - 4.5) * U).toFixed(1) + "px) scale(1.14)";
+    D.sh.style.transform = "translate(" + (D.x * UX - 2 * U).toFixed(1) + "px," + ((D.y - 0.5) * U).toFixed(1) + "px)";
     var t = dropSpot();
     if (t !== D.over) {
       hover(D.over, false);
@@ -1582,14 +1583,16 @@
     var W = el.arena.clientWidth;
     var H = el.arena.clientHeight;
     if (!W || !H) return;
-    var ratio = 1.7;
-    var w = Math.min(W, H * ratio);
-    var h = w / ratio;
-    if (h > H) { h = H; w = h * ratio; }
+    /* نسبت پایه ۱.۷؛ اگر جا باشد تا ۲.۱ کشیده می‌شود (مهره‌ها گرد می‌مانند) */
+    var ratio = 1.7, most = 2.1;
+    var h = Math.min(H, W / ratio);
+    var w = Math.min(W, h * most);
     U = h / 100;
+    UX = w / 170;
     el.board.style.width = w.toFixed(2) + "px";
     el.board.style.height = h.toFixed(2) + "px";
     el.board.style.setProperty("--u", U.toFixed(4) + "px");
+    el.board.style.setProperty("--ux", UX.toFixed(4) + "px");
   }
 
   /* ---------- ورود/خروج از صفحه ---------- */
