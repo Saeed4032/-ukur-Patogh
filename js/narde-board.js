@@ -479,6 +479,11 @@
   function throwDice(vals, player, still, slot) {
     var one = slot === 0 || slot === 1;
     if (!one || !cubes.length) clearDice();
+    /* تاس‌های قبلی که هنوز در حال محو شدن‌اند، فوراً برداشته شوند تا هیچ‌وقت بیش از دو تاس دیده نشود */
+    el.board.querySelectorAll(".nb-cube, .nb-cube-sh").forEach(function (n) {
+      for (var i = 0; i < cubes.length; i++) if (cubes[i].node === n || cubes[i].sh === n) return;
+      if (n.parentNode) n.parentNode.removeChild(n);
+    });
     var u = U;
     var rest = one && cubes.length && lastRest ? lastRest : restSpots();
     lastRest = rest;
@@ -993,17 +998,14 @@
     if (!el.dice) return;
     el.dice.innerHTML = "";
     if (!S.dice.length) return;
+    /* تاس‌ها خودشان (سه‌بعدی) روی تخته‌اند؛ اینجا فقط شمارندهٔ جفت */
     if (S.dice[0] === S.dice[1]) {
-      el.dice.appendChild(dieEl(S.dice[0], !S.remaining.length));
       var x = document.createElement("span");
       x.className = "nb-x";
       x.textContent = "×" + fa(S.remaining.length);
       el.dice.appendChild(x);
       return;
     }
-    S.dice.forEach(function (v) {
-      el.dice.appendChild(dieEl(v, S.remaining.indexOf(v) < 0));
-    });
   }
 
   function render() {
