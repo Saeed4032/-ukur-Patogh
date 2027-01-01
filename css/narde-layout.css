@@ -1,64 +1,84 @@
-/* پاتوق تخته‌نرد — چیدمان تمام‌عرض:
-   تخته کل عرض را می‌گیرد، تاس و دکمهٔ ریختن وسط تخته (دو طرف لولا)،
-   بازیکن‌ها و دکمه‌های کوچک در نوار بالا. ستون کنار فقط وقتی چت باز است. */
+/* پاتوق تخته‌نرد — چیدمان تمام‌قد:
+   دو ریل باریک دو طرف تخته (راست: بستن/تمام‌صفحه/چت — چپ: بازیکن‌ها، برگشت، بازی تازه)،
+   تخته کل ارتفاع را می‌گیرد و تا جای خالی افقی کشیده می‌شود (--ux).
+   تاس و دکمهٔ ریختن وسط تخته. ستون چت فقط وقتی باز است. */
 
 #narde .nb-app.nb-lay {
-  grid-template-columns: minmax(0, 1fr) !important;
-  grid-template-rows: auto minmax(0, 1fr) !important;
-  column-gap: 8px;
-  row-gap: 4px;
+  grid-template-columns: 46px minmax(0, 1fr) 64px !important;
+  grid-template-rows: minmax(0, 1fr) !important;
+  column-gap: 6px;
+  row-gap: 0;
 }
 #narde .nb-app.nb-lay.chat-open {
-  grid-template-columns: minmax(0, 1fr) clamp(170px, 26%, 230px) !important;
+  grid-template-columns: 42px minmax(0, 1fr) 50px clamp(165px, 24%, 215px) !important;
+  column-gap: 4px;
 }
-#narde .nb-app.nb-lay > .nb-top { grid-column: 1 / -1 !important; grid-row: 1; }
-#narde .nb-app.nb-lay.chat-open > .nb-top { grid-column: 1 !important; }
-#narde .nb-app.nb-lay > .nb-arena { grid-column: 1; grid-row: 2; min-width: 0; min-height: 0; }
-#narde .nb-app.nb-lay.chat-open > .nb-chat { grid-column: 2; grid-row: 1 / -1; }
+#narde .nb-app.nb-lay.chat-open .nb-top > .nb-icon { width: 38px; height: 38px; }
+#narde .nb-app.nb-lay.chat-open .nb-side .nb-who small { display: none; }
+#narde .nb-app.nb-lay.chat-open .nb-side .nb-seat .avatar,
+#narde .nb-app.nb-lay.chat-open .nb-side .nb-seat > .nb-coin { width: 30px !important; height: 30px !important; }
+#narde .nb-app.nb-lay.chat-open .nb-side .nb-mini { font-size: 0.58rem; }
+#narde .nb-app.nb-lay > .nb-top,
+#narde .nb-app.nb-lay.chat-open > .nb-top { grid-column: 1 !important; grid-row: 1 !important; }
+#narde .nb-app.nb-lay > .nb-arena { grid-column: 2 !important; grid-row: 1 !important; min-width: 0; min-height: 0; }
+#narde .nb-app.nb-lay > .nb-side { grid-column: 3; grid-row: 1; }
+#narde .nb-app.nb-lay.chat-open > .nb-chat { grid-column: 4 !important; grid-row: 1 / -1 !important; }
 
-/* نوار بالا: آیکن‌ها، دو بازیکن، برگشت و بازی تازه */
+/* ریل آیکن‌ها */
 #narde .nb-lay .nb-top {
   display: flex !important;
+  flex-direction: column;
   align-items: center;
-  gap: 6px;
-  min-height: 36px;
+  justify-content: flex-start;
+  gap: 8px;
+  padding: 0 !important;
+  min-height: 0;
 }
-#narde .nb-lay .nb-top > .nb-icon { flex: 0 0 auto; }
-#narde .nb-lay .nb-seats {
-  order: 5;
-  flex: 1 1 auto;
-  min-width: 0;
-  display: flex;
-  justify-content: center;
-  gap: 6px;
-}
-#narde .nb-lay .nb-seat {
-  flex: 0 1 190px;
-  min-width: 0;
-  gap: 6px;
-  padding: 2px 10px 2px 4px;
-  border-radius: 999px;
-  background: rgba(0, 0, 0, 0.35);
-}
-#narde .nb-lay .nb-seat .avatar,
-#narde .nb-lay .nb-seat > .nb-coin { width: 28px !important; height: 28px !important; font-size: 0.8rem; }
-#narde .nb-lay .nb-who { display: flex; align-items: baseline; gap: 6px; }
-#narde .nb-lay .nb-who b { font-size: 0.8rem; }
-#narde .nb-lay .nb-who small { font-size: 0.64rem; white-space: nowrap; }
-#narde .nb-lay .nb-mini {
-  order: 6;
-  flex: 0 0 auto;
-  min-height: 30px;
-  padding: 0 10px;
-  border-radius: 15px;
-  font-size: 0.7rem;
-}
-#narde .nb-lay #nbNew { order: 7; }
-#narde .nb-lay .nb-mini:disabled { opacity: 0.4; }
-#narde .nb-app.nb-lay.chat-open .nb-mini { padding: 0 8px; font-size: 0.64rem; }
-#narde .nb-app.nb-lay.chat-open .nb-who small { display: none; }
+#narde .nb-lay .nb-top::after { display: none; }
+#narde .nb-lay .nb-top > .nb-icon { flex: 0 0 auto; width: 40px; height: 40px; }
 
-/* وسط تخته: تاس سمت چپ لولا، دکمه سمت راست؛ خود لولا خالی می‌ماند برای مهره‌های خورده */
+/* ریل بازیکن‌ها: حریف بالا، خودت پایین، دکمه‌ها وسط */
+#narde .nb-lay .nb-side {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: space-between;
+  gap: 6px;
+  min-height: 0;
+}
+#narde .nb-lay .nb-side .nb-seat {
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 6px 2px;
+  border-radius: 14px;
+  background: rgba(0, 0, 0, 0.35);
+  text-align: center;
+}
+#narde .nb-lay .nb-side .nb-seat .avatar,
+#narde .nb-lay .nb-side .nb-seat > .nb-coin { width: 34px !important; height: 34px !important; font-size: 0.85rem; }
+#narde .nb-lay .nb-side .nb-who { display: grid; justify-items: center; gap: 1px; width: 100%; }
+#narde .nb-lay .nb-side .nb-who b { max-width: 100%; font-size: 0.68rem; }
+#narde .nb-lay .nb-side .nb-who small { font-size: 0.56rem; line-height: 1.3; justify-content: center; flex-wrap: wrap; }
+#narde .nb-lay .nb-side .nb-mini {
+  min-height: 34px;
+  padding: 0 2px;
+  border-radius: 12px;
+  font-size: 0.64rem;
+  white-space: normal;
+  line-height: 1.2;
+}
+#narde .nb-lay .nb-side .nb-mini:disabled { opacity: 0.4; }
+#narde .nb-lay #nbUndo { margin-top: auto; }
+#narde .nb-lay #nbNew { margin-bottom: auto; }
+
+/* تخته کشیده: هر چه افقی است با --ux، هر چه گرد است با --u */
+#narde .nb-lay .nb-pt { width: calc(var(--ux, var(--u)) * 11.85); }
+#narde .nb-lay .nb-bar { left: calc(var(--ux, var(--u)) * 73.7); width: calc(var(--ux, var(--u)) * 10); }
+#narde .nb-lay .nb-tray { left: calc(var(--ux, var(--u)) * 155.4); width: calc(var(--ux, var(--u)) * 11); }
+#narde .nb-lay .nb-off { left: calc(50% - var(--u) * 4.5); }
+
+/* وسط تخته: تاس سمت چپ لولا، دکمه سمت راست؛ خود لولا خالی برای مهره‌های خورده */
 #narde .nb-lay .nb-center {
   position: absolute;
   z-index: 7;
@@ -73,27 +93,24 @@
   position: absolute;
   top: 0;
   bottom: 0;
-  left: calc(var(--u) * 6);
-  width: calc(var(--u) * 66);
+  left: calc(var(--ux, var(--u)) * 6);
+  width: calc(var(--ux, var(--u)) * 66);
   min-height: 0;
   display: flex;
   align-items: center;
   justify-content: center;
   gap: calc(var(--u) * 2.5);
 }
-#narde .nb-lay .nb-center .nb-die {
-  width: calc(var(--u) * 10);
-  height: calc(var(--u) * 10);
-}
+#narde .nb-lay .nb-center .nb-die { width: calc(var(--u) * 10); height: calc(var(--u) * 10); }
 #narde .nb-lay .nb-center .nb-x { font-size: calc(var(--u) * 5.5); color: #f6e6c5; text-shadow: 0 1px 3px #000; }
 #narde .nb-lay .nb-center #nbRoll {
   position: absolute;
   top: 50%;
-  left: calc(var(--u) * 119.5);
+  left: calc(var(--ux, var(--u)) * 119.5);
   transform: translate(-50%, -50%);
   min-height: 0;
   height: calc(var(--u) * 10);
-  max-width: calc(var(--u) * 68);
+  max-width: calc(var(--ux, var(--u)) * 68);
   padding: 0 calc(var(--u) * 5);
   border-radius: calc(var(--u) * 5);
   font-size: max(0.7rem, calc(var(--u) * 4.2));
@@ -105,5 +122,4 @@
   color: rgba(246, 230, 197, 0.75);
   box-shadow: none;
 }
-/* پیام کوتاه روی تخته کمی بالاتر تا روی تاس نیفتد */
 #narde .nb-lay .nb-msg { top: 32%; }
