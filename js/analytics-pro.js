@@ -5,7 +5,13 @@
 (function () {
   "use strict";
 
-  var state = { period: "all", focus: "all", trend: "points", pair: 0 };
+  var state = { period: "all", focus: "all", trend: "points", pair: 0, tab: "overview", key: "", anim: "" };
+  var TABS = [
+    { k: "overview", label: "نمای کلی" },
+    { k: "players", label: "بازیکن‌ها" },
+    { k: "honors", label: "افتخارات" },
+    { k: "patterns", label: "الگوها" },
+  ];
   var DAY = 86400000;
   var WEEK = ["شنبه", "یک‌شنبه", "دوشنبه", "سه‌شنبه", "چهارشنبه", "پنج‌شنبه", "جمعه"];
   var TYPE_META = [
@@ -212,8 +218,42 @@
         var on = state.period === p.k;
         return '<button type="button" role="tab" data-ap-period="' + p.k + '" aria-selected="' + on + '" class="' + (on ? "on" : "") + '">' + p.label + "</button>";
       }).join("") +
-      "</div></header>"
+      "</div></header>" +
+      '<nav class="ap-tabs" role="tablist" aria-label="بخش‌های آمار">' +
+      TABS.map(function (t) {
+        var on = state.tab === t.k;
+        return '<button type="button" role="tab" aria-selected="' + on + '" class="' + (on ? "on" : "") + '" data-ap-tab="' + t.k + '">' + t.label + "</button>";
+      }).join("") +
+      "</nav>"
     );
+  }
+
+  /* عدد شمارشی: هنگام ورود از صفر تا مقدار واقعی بالا می‌ره */
+  function cnt(v, d, suf) {
+    return '<span data-cnt="' + v + '" data-d="' + (d || 0) + '" data-s="' + (suf || "") + '">' + N(v, d || 0) + (suf || "") + "</span>";
+  }
+  function countUp(root) {
+    var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduce || !window.requestAnimationFrame) return;
+    var els = root.querySelectorAll("[data-cnt]");
+    if (!els.length) return;
+    var t0 = 0, D = 750, DELAY = 180;
+    function put(el, e) {
+      var v = Number(el.getAttribute("data-cnt")) * e, d = Number(el.getAttribute("data-d"));
+      el.textContent = N(e < 1 ? (d ? v : Math.round(v)) : Number(el.getAttribute("data-cnt")), d) + el.getAttribute("data-s");
+    }
+    function frame(ts) {
+      if (!t0) t0 = ts;
+      var k = Math.min(1, Math.max(0, (ts - t0 - DELAY) / D));
+      var e = 1 - Math.pow(1 - k, 3);
+      for (var i = 0; i < els.length; i++) {
+        if (!els[i].isConnected) return;
+        put(els[i], e);
+      }
+      if (k < 1) requestAnimationFrame(frame);
+    }
+    for (var i = 0; i < els.length; i++) put(els[i], 0);
+    requestAnimationFrame(frame);
   }
 
   function kpis(list, ranked) {
@@ -234,12 +274,12 @@
         ? '<div class="ap-kpi ap-kpi-lead">' + S.avatarHTML(lead.name, 46) +
           '<div class="ap-lead-txt"><span class="ap-kpi-l">صدرنشین</span><strong>' + E(lead.name) + '</strong><small>' +
           pct(lead.rate) + " برد · " + N(lead.points) + " امتیاز" + (lead.games < 5 ? " · در حال ارزیابی" : "") +
-          "</small></div>" + '<div class="ap-lead-ring">' + ring(lead.rate, "#f4cf6a", 58) + "<b>" + N(lead.rate * 100, 0) + "٪</b></div></div>"
+          "</small></div>" + '<div class="ap-lead-ring">' + ring(lead.rate, "#f4cf6a", 58) + "<b>" + cnt(Math.round(lead.rate * 100), 0, "٪") + "</b></div></div>"
         : "") +
-      tile("بازی‌ها", N(list.length), nd ? N(nd) + " روز فعال" : "") +
-      tile("امتیاز توزیع‌شده", N(pts), list.length ? "میانگین " + N(pts / list.length, 2) + " در هر بازی" : "") +
-      tile("مارس و سیاه مارس", list.length ? pct(mars / list.length) : "—", N(mars) + " بازی") +
-      tile("میانگین روزانه", nd ? N(list.length / nd, 1) : "—", "بازی در هر روز فعال") +
+      tile("بازی‌ها", cnt(list.length), nd ? N(nd) + " روز فعال" : "") +
+      tile("امتیاز توزیع‌شده", cnt(pts), list.length ? "میانگین " + N(pts / list.length, 2) + " در هر بازی" : "") +
+      tile("مارس و سیاه مارس", list.length ? cnt(Math.round((mars / list.length) * 1000) / 10, (mars * 1000 / list.length) % 10 ? 1 : 0, "٪") : "—", N(mars) + " بازی") +
+      tile("میانگین روزانه", nd ? cnt(Math.round((list.length / nd) * 10) / 10, (list.length * 10 / nd) % 10 ? 1 : 0) : "—", "بازی در هر روز فعال") +
       "</section>"
     );
   }
@@ -393,53 +433,10 @@
           if (!h.total) return '<div class="ap-mx-c ap-mx-none">—</div>';
           var r = h.aw / h.total;
           var tone = r >= 0.5 ? "rgba(244,207,106," + (0.12 + 0.6 * (r - 0.5) * 2).toFixed(2) + ")" : "rgba(196,87,79," + (0.12 + 0.6 * (0.5 - r) * 2).toFixed(2) + ")";
-          return '<div class="ap-mx-c ap-mx-v" style="background:' + tone + '"><b>' + N(r * 100, 0) + "٪</b><small>" + N(h.aw) + "–" + N(h.bw) + "</small></div>";
+          return '<button type="button" class="ap-mx-c ap-mx-v" data-ap-vs="' + E(a) + "\u0001" + E(b) + '" aria-label="رودررو ' + E(a) + " و " + E(b) + '" style="background:' + tone + '"><b>' + N(r * 100, 0) + "٪</b><small>" + N(h.aw) + "–" + N(h.bw) + "</small></button>";
         }).join("");
     }).join("");
-    return card("ماتریس رودررو", "درصد برد بازیکن هر ردیف در برابر بازیکن هر ستون", '<div class="ap-mx-wrap"><div class="ap-mx" style="grid-template-columns:repeat(' + (P.length + 1) + ',minmax(54px,1fr))">' + head + body + "</div></div>");
-  }
-
-  function duel(list) {
-    var P = S.players;
-    if (P.length < 2) return "";
-    var pairs = [];
-    for (var i = 0; i < P.length; i++) for (var j = i + 1; j < P.length; j++) pairs.push([P[i], P[j]]);
-    if (state.pair >= pairs.length) state.pair = 0;
-    var pr = pairs[state.pair];
-    var h = pairStats(pr[0], pr[1], list);
-    var opts = pairs
-      .map(function (p, i) {
-        return '<option value="' + i + '"' + (i === state.pair ? " selected" : "") + ">" + E(p[0]) + " × " + E(p[1]) + "</option>";
-      })
-      .join("");
-    var body = '<label class="ap-select"><span>زوج</span><select data-ap-pair>' + opts + "</select></label>";
-    if (!h.total) {
-      body += '<div class="ap-empty">در این بازه بازی‌ای بین این دو ثبت نشده.</div>';
-    } else {
-      var ca = colorOf(pr[0]), cb = colorOf(pr[1]);
-      var ra = h.aw / h.total;
-      var va = [0], vb = [0];
-      h.games.forEach(function (g) {
-        va.push(va[va.length - 1] + (g.winner === pr[0] ? S.pts(g.type) : 0));
-        vb.push(vb[vb.length - 1] + (g.winner === pr[1] ? S.pts(g.type) : 0));
-      });
-      var lastFive = h.games.slice(-8).map(function (g) {
-        return '<i style="background:' + (g.winner === pr[0] ? ca : cb) + '" title="' + E(g.winner) + '"></i>';
-      }).join("");
-      body +=
-        '<div class="ap-duel">' +
-        '<div class="ap-duel-side">' + S.avatarHTML(pr[0], 44) + "<b>" + E(first(pr[0])) + "</b><strong>" + N(h.aw) + "</strong><small>" + N(h.ap) + " امتیاز</small></div>" +
-        '<div class="ap-duel-mid"><small>' + N(h.total) + " بازی</small><span class=\"ap-vs\">VS</span></div>" +
-        '<div class="ap-duel-side">' + S.avatarHTML(pr[1], 44) + "<b>" + E(first(pr[1])) + "</b><strong>" + N(h.bw) + "</strong><small>" + N(h.bp) + " امتیاز</small></div>" +
-        "</div>" +
-        '<div class="ap-tug"><i style="flex:' + Math.max(ra, 0.0001) + ";background:" + ca + '"></i><i style="flex:' + Math.max(1 - ra, 0.0001) + ";background:" + cb + '"></i></div>' +
-        '<div class="ap-tug-l"><span>' + pct(ra) + "</span><span>آخرین بازی‌ها <span class=\"ap-seq\">" + lastFive + "</span></span><span>" + pct(1 - ra) + "</span></div>" +
-        '<div class="ap-chart">' + lineChart([
-          { name: pr[0], color: ca, values: va },
-          { name: pr[1], color: cb, values: vb },
-        ], { id: "d" }) + "</div>";
-    }
-    return card("دوئل", "امتیاز تجمعی و توازن برد بین دو بازیکن", body);
+    return card("ماتریس رودررو", "درصد برد بازیکن هر ردیف در برابر بازیکن هر ستون؛ روی هر خانه بزن تا رودرروی کاملش باز بشه", '<div class="ap-mx-wrap"><div class="ap-mx" style="grid-template-columns:repeat(' + (P.length + 1) + ',minmax(54px,1fr))">' + head + body + "</div></div>");
   }
 
   function types(list, ranked) {
@@ -623,34 +620,46 @@
       html = head(list) + '<div class="ap-card ap-empty-big"><span>🎲</span><b>هنوز بازیکنی وجود ندارد</b><small>از تب ثبت، بازیکن‌ها و اولین بازی رو اضافه کن.</small></div>';
     } else {
       var ranked = sortedStats(list);
-      html =
-        head(list) +
-        kpis(list, ranked) +
-        chips() +
-        (list.length
-          ? (state.focus === "all" ? board(ranked) : spotlight(state.focus, list)) +
-            trend(list) +
-            records(list, ranked) +
-            duel(list) +
-            matrix(list) +
-            types(list, ranked)
-          : '<div class="ap-card ap-empty-big"><span>⏳</span><b>در این بازه بازی‌ای نیست</b><small>بازه‌ی «همه» رو امتحان کن.</small></div>') +
-        activity(list);
+      var body;
+      if (!list.length && state.tab !== "patterns")
+        body = '<div class="ap-card ap-empty-big"><span>⏳</span><b>در این بازه بازی‌ای نیست</b><small>بازه‌ی «همه» رو امتحان کن.</small></div>';
+      else if (state.tab === "players")
+        body = chips() + (state.focus === "all" ? board(ranked) : spotlight(state.focus, list) + board(ranked));
+      else if (state.tab === "honors")
+        body = records(list, ranked) || '<div class="ap-card ap-empty-big"><span>🏆</span><b>هنوز رکوردی ثبت نشده</b></div>';
+      else if (state.tab === "patterns")
+        body = (list.length ? matrix(list) + types(list, ranked) : "") + activity(list);
+      else body = kpis(list, ranked) + trend(list);
+      html = '<div class="ap-top">' + head(list) + "</div>" + '<div class="ap-panel ap-tab-' + state.tab + '">' + body + "</div>";
     }
+    var key = state.period + "|" + state.tab;
+    var intro = key !== state.key;
+    var fresh = intro || state.anim === "focus";
+    state.key = key;
+    state.anim = "";
     root.innerHTML = html;
+    root.classList.toggle("ap-calm", !fresh);
+    if (intro) countUp(root);
     var cards = root.querySelectorAll(".ap-reveal");
     for (var i = 0; i < cards.length; i++) cards[i].style.animationDelay = Math.min(i * 60, 480) + "ms";
     return true;
   }
 
   function onClick(e) {
-    var t = e.target.closest ? e.target.closest("[data-ap-period],[data-ap-focus],[data-ap-trend]") : null;
+    var t = e.target.closest ? e.target.closest("[data-ap-period],[data-ap-focus],[data-ap-trend],[data-ap-tab],[data-ap-vs]") : null;
     if (!t) return;
-    if (t.hasAttribute("data-ap-period")) state.period = t.getAttribute("data-ap-period");
+    if (t.hasAttribute("data-ap-vs")) { openVersus(t.getAttribute("data-ap-vs").split("\u0001")); return; }
+    if (t.hasAttribute("data-ap-tab")) {
+      if (state.tab === t.getAttribute("data-ap-tab")) return;
+      state.tab = t.getAttribute("data-ap-tab");
+      var sc = document.getElementById("analytics");
+      if (sc && sc.scrollTop > 0) sc.scrollTop = 0;
+    } else if (t.hasAttribute("data-ap-period")) state.period = t.getAttribute("data-ap-period");
     else if (t.hasAttribute("data-ap-trend")) state.trend = t.getAttribute("data-ap-trend");
     else if (t.hasAttribute("data-ap-focus")) {
       var f = t.getAttribute("data-ap-focus");
       state.focus = state.focus === f && f !== "all" ? "all" : f;
+      state.anim = "focus";
       if (t.classList.contains("ap-row")) {
         var root = document.getElementById("anPro");
         if (root && root.scrollIntoView) setTimeout(function () { root.scrollIntoView({ block: "start", behavior: "smooth" }); }, 0);
@@ -658,6 +667,19 @@
     }
     render();
   }
+  /* از خانهٔ ماتریس مستقیم به تب رودررو با همان دو بازیکن */
+  function openVersus(p) {
+    try { sessionStorage.setItem("patogh_versus", JSON.stringify({ a: p[0], b: p[1] })); } catch (err) {}
+    if (window.VersusPro && window.VersusPro._state) {
+      window.VersusPro._state.a = p[0];
+      window.VersusPro._state.b = p[1];
+      window.VersusPro._state.loaded = true;
+      window.VersusPro._state.tab = "cmp";
+    }
+    var nav = document.querySelector('.nav-item[data-page="versus"]') || document.getElementById("tab-versus");
+    if (nav) nav.click();
+  }
+
   function onChange(e) {
     if (e.target && e.target.hasAttribute && e.target.hasAttribute("data-ap-pair")) {
       state.pair = Number(e.target.value) || 0;
