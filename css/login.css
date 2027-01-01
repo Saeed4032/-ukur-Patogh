@@ -1,28 +1,407 @@
-/* صفحه ورود — پاتوق تخته‌نرد */
-.login-overlay{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px;direction:rtl;font-family:Vazirmatn,sans-serif;background:var(--bgimg,var(--bg));background-color:var(--bg)}
-.login-card{width:100%;max-width:400px;padding:30px 26px 24px;background:linear-gradient(145deg,var(--card2),var(--card));border:1px solid var(--border);border-radius:24px;box-shadow:0 24px 70px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.04);animation:loginIn .45s ease-out}
-.login-logo{width:96px;height:96px;margin:0 auto 10px;color:var(--accent);filter:drop-shadow(0 0 14px var(--hover))}
-.login-logo img{width:100%;height:100%;object-fit:cover;border-radius:14px;display:block}
-.login-title{text-align:center;color:var(--accent);font-family:IranNastaliq,Vazirmatn,sans-serif;font-size:2.15rem;font-weight:400;line-height:1.85;letter-spacing:0;margin:0 0 8px}
-.login-sub{text-align:center;color:var(--muted);font-size:.85rem;margin:0 0 24px}
-.login-field{display:block;margin-bottom:14px}
-.login-field>span{display:block;color:var(--muted);font-size:.8rem;font-weight:700;margin-bottom:6px}
-.login-field input{width:100%;padding:12px 14px;background:var(--input);color:var(--text);border:1.5px solid var(--soft);border-radius:12px;font-size:1rem;transition:border-color .2s,box-shadow .2s}
-.login-field input:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px var(--hover)}
-.login-pass{position:relative}
-.login-pass input{padding-left:46px}
-.login-pass button{position:absolute;left:6px;top:50%;transform:translateY(-50%);width:36px;height:36px;background:none;border:0;color:var(--muted);font-size:1.1rem;cursor:pointer}
-.login-forgot{display:block;margin:-4px 0 14px auto;background:none;border:0;color:var(--muted);font-size:.78rem;cursor:pointer;text-decoration:underline dotted;font-family:inherit}
-.login-forgot:hover{color:var(--accent)}
-.login-msg{padding:10px 14px;border-radius:12px;font-size:.85rem;margin-bottom:14px;background:rgba(170,80,75,.15);border:1px solid var(--danger);color:#f8d8d6}
-.login-msg.info{background:var(--hover);border-color:var(--border);color:var(--text)}
-.login-btn{width:100%;padding:12px;border-radius:14px;font-weight:700;font-size:.92rem;cursor:pointer;font-family:inherit;transition:transform .12s,opacity .2s}
-.login-btn:active{transform:scale(.98)}
-.login-btn:disabled{opacity:.6;cursor:wait}
-.login-btn.primary{padding:14px;background:linear-gradient(145deg,var(--primary),var(--dark));color:var(--contrast);border:0;font-weight:900;font-size:1rem}
-.login-btn.outline{background:transparent;color:var(--accent);border:1px solid var(--border);margin-bottom:8px}
-.login-btn.ghost{background:transparent;color:var(--muted);border:1px dashed var(--soft);font-size:.85rem}
-.login-divider{display:flex;align-items:center;gap:10px;margin:14px 0;color:var(--muted);font-size:.75rem}
-.login-divider::before,.login-divider::after{content:"";flex:1;height:1px;background:var(--soft)}
-@keyframes loginIn{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:none}}
-@media (prefers-reduced-motion:reduce){.login-card{animation:none}}
+/* صفحه ورود و ثبت‌نام — پاتوق تخته‌نرد
+   طرح: میز خالی پاتوق در پس‌زمینه، کارت شیشه‌ای با لبهٔ طلایی،
+   گوشی عمودی یک ستون، گوشی افقی دو ستون (نام سمت راست، فرم سمت چپ) بدون اسکرول. */
+
+.login-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: max(20px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right))
+    max(20px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+  direction: rtl;
+  font-family: Vazirmatn, sans-serif;
+  color: var(--text);
+  background-color: #07070c;
+  background-image:
+    radial-gradient(120% 80% at 50% 45%, rgba(7, 7, 12, 0.25) 0%, rgba(7, 7, 12, 0.78) 62%, rgba(7, 7, 12, 0.96) 100%),
+    url("../img/narde-room.jpg");
+  background-size: cover, cover;
+  background-position: center, center 40%;
+}
+
+.login-card {
+  position: relative;
+  width: 100%;
+  max-width: 380px;
+  margin: auto;
+  padding: 26px 22px 20px;
+  background: linear-gradient(160deg, rgba(28, 24, 18, 0.72), rgba(12, 11, 16, 0.82));
+  -webkit-backdrop-filter: blur(14px) saturate(1.2);
+  backdrop-filter: blur(14px) saturate(1.2);
+  border: 1px solid rgba(212, 175, 55, 0.28);
+  border-radius: 26px;
+  box-shadow:
+    0 30px 80px rgba(0, 0, 0, 0.6),
+    inset 0 1px 0 rgba(255, 236, 180, 0.08);
+  animation: loginIn 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+/* خط نور طلایی بالای کارت */
+.login-card::before {
+  content: "";
+  position: absolute;
+  top: -1px;
+  left: 18%;
+  right: 18%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(244, 207, 106, 0.85), transparent);
+}
+
+/* ---------- نام و نشان ---------- */
+.login-brand {
+  text-align: center;
+}
+.login-logo {
+  width: 76px;
+  height: 76px;
+  margin: 0 auto 6px;
+  border-radius: 50%;
+  padding: 3px;
+  background: conic-gradient(from 200deg, #7a5f1a, #f4cf6a, #7a5f1a, #d4af37, #7a5f1a);
+  box-shadow: 0 0 26px rgba(212, 175, 55, 0.28);
+}
+.login-logo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
+  display: block;
+  border: 2px solid #0c0b10;
+}
+.login-title {
+  margin: 0;
+  color: var(--accent, #f4cf6a);
+  font-family: IranNastaliq, Vazirmatn, sans-serif;
+  font-size: 2.2rem;
+  font-weight: 400;
+  line-height: 1.8;
+  letter-spacing: 0;
+  text-shadow: 0 2px 18px rgba(212, 175, 55, 0.25);
+}
+.login-sub {
+  margin: -4px 0 20px;
+  color: rgba(236, 228, 210, 0.68);
+  font-size: 0.86rem;
+}
+
+/* ---------- خانه‌ها ---------- */
+.login-field {
+  display: block;
+  margin-bottom: 12px;
+}
+.login-label {
+  display: block;
+  margin: 0 4px 6px;
+  color: rgba(236, 228, 210, 0.72);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+.login-input {
+  position: relative;
+  display: block;
+}
+.login-ico {
+  position: absolute;
+  right: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 20px;
+  height: 20px;
+  color: rgba(212, 175, 55, 0.7);
+  pointer-events: none;
+  transition: color 0.2s;
+}
+.login-ico svg {
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.login-field input,
+#supaSignupOverlay input {
+  width: 100%;
+  height: 50px;
+  padding: 0 44px 0 14px;
+  background: rgba(8, 8, 12, 0.6);
+  color: #f3ecdc;
+  border: 1px solid rgba(236, 228, 210, 0.14);
+  border-radius: 14px;
+  font-family: inherit;
+  font-size: 1rem; /* کمتر از ۱۶px در iOS باعث زوم خودکار می‌شود */
+  transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+}
+.login-field input::placeholder {
+  color: rgba(236, 228, 210, 0.32);
+}
+.login-field input:focus {
+  outline: none;
+  background: rgba(8, 8, 12, 0.8);
+  border-color: var(--primary, #d4af37);
+  box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.18);
+}
+.login-input:focus-within .login-ico {
+  color: var(--accent, #f4cf6a);
+}
+.login-pass input {
+  padding-left: 50px;
+}
+.login-pass button {
+  position: absolute;
+  left: 5px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 42px;
+  height: 42px;
+  border: 0;
+  border-radius: 11px;
+  background: none;
+  color: rgba(236, 228, 210, 0.6);
+  font-size: 1.05rem;
+  cursor: pointer;
+}
+.login-pass button:focus-visible {
+  outline: 2px solid var(--primary, #d4af37);
+}
+.login-caps {
+  display: block;
+  margin: 6px 4px 0;
+  color: #e9b86a;
+  font-size: 0.74rem;
+  font-weight: 700;
+}
+.login-caps[hidden] {
+  display: none;
+}
+
+.login-forgot {
+  display: block;
+  margin: -2px 4px 12px auto;
+  padding: 4px 0;
+  background: none;
+  border: 0;
+  color: rgba(236, 228, 210, 0.6);
+  font-family: inherit;
+  font-size: 0.78rem;
+  text-align: right;
+  cursor: pointer;
+}
+.login-forgot:hover,
+.login-forgot:focus-visible {
+  color: var(--accent, #f4cf6a);
+}
+
+/* ---------- پیام ---------- */
+.login-msg {
+  margin-bottom: 12px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  border: 1px solid rgba(214, 104, 96, 0.55);
+  background: rgba(170, 80, 75, 0.16);
+  color: #f8d8d6;
+  font-size: 0.84rem;
+  line-height: 1.7;
+  animation: loginShake 0.35s;
+}
+.login-msg.info {
+  border-color: rgba(212, 175, 55, 0.4);
+  background: rgba(212, 175, 55, 0.1);
+  color: #f3ecdc;
+  animation: none;
+}
+
+/* ---------- دکمه‌ها ---------- */
+.login-btn {
+  display: block;
+  width: 100%;
+  min-height: 48px;
+  padding: 12px;
+  border-radius: 14px;
+  font-family: inherit;
+  font-weight: 700;
+  font-size: 0.93rem;
+  cursor: pointer;
+  transition: transform 0.12s, opacity 0.2s, background 0.2s, border-color 0.2s;
+}
+.login-btn:active {
+  transform: scale(0.98);
+}
+.login-btn:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+.login-btn:focus-visible {
+  outline: 2px solid var(--accent, #f4cf6a);
+  outline-offset: 2px;
+}
+.login-btn.primary {
+  min-height: 52px;
+  border: 0;
+  background: linear-gradient(180deg, #f1cf6c 0%, #d4af37 48%, #a9852a 100%);
+  color: #1a1408;
+  font-size: 1.02rem;
+  font-weight: 900;
+  box-shadow: 0 10px 26px rgba(212, 175, 55, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+}
+.login-btn.outline {
+  margin-bottom: 6px;
+  background: rgba(212, 175, 55, 0.06);
+  color: var(--accent, #f4cf6a);
+  border: 1px solid rgba(212, 175, 55, 0.4);
+}
+.login-btn.ghost {
+  min-height: 40px;
+  padding: 8px;
+  background: none;
+  border: 0;
+  color: rgba(236, 228, 210, 0.58);
+  font-size: 0.84rem;
+  font-weight: 600;
+}
+.login-btn.ghost:hover {
+  color: #f3ecdc;
+}
+.login-divider {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 12px 0;
+  color: rgba(236, 228, 210, 0.45);
+  font-size: 0.74rem;
+}
+.login-divider::before,
+.login-divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(236, 228, 210, 0.18), transparent);
+}
+
+/* ---------- گوشی افقی: دو ستون، بدون اسکرول ---------- */
+@media (orientation: landscape) and (max-height: 540px) {
+  .login-overlay {
+    padding-top: max(10px, env(safe-area-inset-top));
+    padding-bottom: max(10px, env(safe-area-inset-bottom));
+  }
+  .login-card {
+    max-width: 640px;
+    display: grid;
+    grid-template-columns: 0.9fr 1.1fr;
+    align-items: center;
+    gap: 22px;
+    padding: 16px 20px 14px;
+  }
+  .login-brand {
+    border-left: 1px solid rgba(212, 175, 55, 0.16);
+    padding-left: 18px;
+  }
+  .login-logo {
+    width: 68px;
+    height: 68px;
+  }
+  .login-title {
+    font-size: 2rem;
+  }
+  .login-sub {
+    margin-bottom: 0;
+  }
+  .login-field {
+    margin-bottom: 8px;
+  }
+  .login-label {
+    margin-bottom: 4px;
+    font-size: 0.72rem;
+  }
+  .login-field input,
+  #supaSignupOverlay input {
+    height: 42px;
+  }
+  .login-forgot {
+    margin-bottom: 6px;
+  }
+  .login-btn {
+    min-height: 40px;
+    padding: 8px;
+  }
+  .login-btn.primary {
+    min-height: 44px;
+  }
+  .login-divider {
+    display: none;
+  }
+  /* ساخت حساب و تماشا کنار هم */
+  .login-form {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 8px;
+  }
+  .login-form > * {
+    flex: 1 1 100%;
+  }
+  .login-form > .login-btn.primary {
+    margin-bottom: 8px;
+  }
+  .login-form > .login-btn.outline,
+  .login-form > .login-btn.ghost {
+    flex: 1 1 0;
+    margin: 0;
+  }
+  /* فرم ثبت‌نام: خانه‌ها دوتادوتا */
+  #supaSignupOverlay .login-card {
+    max-width: 700px;
+  }
+  #supaSignupOverlay .login-form {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0 10px;
+  }
+  #supaSignupOverlay .login-form > .login-msg,
+  #supaSignupOverlay .login-form > .login-btn {
+    grid-column: 1 / -1;
+  }
+  #supaSignupOverlay .login-form > .login-btn.primary {
+    margin-bottom: 4px;
+  }
+}
+
+/* صفحه‌های خیلی کوتاه عمودی */
+@media (orientation: portrait) and (max-height: 640px) {
+  .login-logo {
+    width: 60px;
+    height: 60px;
+  }
+  .login-title {
+    font-size: 1.9rem;
+  }
+  .login-sub {
+    margin-bottom: 12px;
+  }
+}
+
+@keyframes loginIn {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes loginShake {
+  0%, 100% { transform: none; }
+  25% { transform: translateX(-5px); }
+  75% { transform: translateX(5px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .login-card,
+  .login-msg {
+    animation: none;
+  }
+}

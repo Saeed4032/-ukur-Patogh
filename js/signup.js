@@ -6,33 +6,28 @@
 
     var overlay = document.createElement("div");
     overlay.id = "supaSignupOverlay";
-    overlay.style.cssText =
-      "position:fixed;inset:0;z-index:9999;background:var(--bg);display:none;align-items:center;justify-content:center;padding:20px;direction:rtl;font-family:Vazirmatn,sans-serif";
+    overlay.className = "login-overlay";
+    overlay.style.display = "none";
     overlay.innerHTML =
-      '<div style="width:100%;max-width:400px;background:linear-gradient(145deg,var(--card2),var(--card));border:1px solid var(--soft);border-radius:24px;padding:28px;box-shadow:0 20px 60px rgba(0,0,0,.4)">' +
+      '<div class="login-card" role="dialog" aria-labelledby="signupTitle">' +
+      '<div class="login-brand">' +
       '<div class="login-logo"><img src="img/logo-crane.jpg" alt="" aria-hidden="true"></div>' +
-      '<h1 class="login-title">پاتوق تخته‌نرد</h1>' +
-      '<p style="text-align:center;color:var(--muted);font-size:.85rem;margin-bottom:22px">ساخت حساب جدید</p>' +
-      '<div style="margin-bottom:14px">' +
-      '<label style="display:block;color:var(--muted);font-size:.82rem;font-weight:600;margin-bottom:6px">📱 شماره موبایل</label>' +
-      '<input id="signupPhone" type="tel" placeholder="مثلاً: 09123456789" style="width:100%;padding:11px 14px;background:var(--input);color:var(--text);border:1.5px solid var(--soft);border-radius:12px;font-size:1rem">' +
+      '<h1 class="login-title" id="signupTitle">پاتوق تخته‌نرد</h1>' +
+      '<p class="login-sub">ساخت حساب جدید</p>' +
       "</div>" +
-      '<div style="margin-bottom:14px">' +
-      '<label style="display:block;color:var(--muted);font-size:.82rem;font-weight:600;margin-bottom:6px">🎭 نام نمایشی</label>' +
-      '<input id="signupName" type="text" placeholder="مثلاً: علی جان" maxlength="30" style="width:100%;padding:11px 14px;background:var(--input);color:var(--text);border:1.5px solid var(--soft);border-radius:12px;font-size:1rem">' +
-      "</div>" +
-      '<div style="margin-bottom:14px">' +
-      '<label style="display:block;color:var(--muted);font-size:.82rem;font-weight:600;margin-bottom:6px">🔒 رمز عبور</label>' +
-      '<input id="signupPass" type="password" placeholder="حداقل ۶ کاراکتر" style="width:100%;padding:11px 14px;background:var(--input);color:var(--text);border:1.5px solid var(--soft);border-radius:12px;font-size:1rem">' +
-      "</div>" +
-      '<div style="margin-bottom:18px">' +
-      '<label style="display:block;color:var(--muted);font-size:.82rem;font-weight:600;margin-bottom:6px">🔒 تکرار رمز عبور</label>' +
-      '<input id="signupPass2" type="password" placeholder="دوباره رمز رو وارد کن" style="width:100%;padding:11px 14px;background:var(--input);color:var(--text);border:1.5px solid var(--soft);border-radius:12px;font-size:1rem">' +
-      "</div>" +
-      '<div id="signupErr" style="display:none;padding:10px 14px;background:rgba(170,80,75,.15);border:1px solid var(--danger);color:#f8d8d6;border-radius:12px;font-size:.85rem;margin-bottom:14px"></div>' +
-      '<button id="signupSubmit" style="width:100%;padding:13px;background:linear-gradient(145deg,var(--primary),var(--dark));color:var(--contrast);border:0;border-radius:14px;font-weight:800;font-size:1rem;cursor:pointer;margin-bottom:10px">✅ ساختن حساب</button>' +
-      '<button id="signupCancel" style="width:100%;padding:11px;background:transparent;color:var(--muted);border:1px dashed var(--soft);border-radius:14px;font-weight:600;font-size:.85rem;cursor:pointer">← بازگشت به ورود</button>' +
-      "</div>";
+      '<div class="login-form">' +
+      '<label class="login-field"><span class="login-label">شماره موبایل</span>' +
+      '<span class="login-input"><span class="login-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M10.5 18h3"/></svg></span><input id="signupPhone" type="tel" inputmode="numeric" placeholder="۰۹۱۲۳۴۵۶۷۸۹" autocomplete="tel" enterkeyhint="next" dir="auto"></span></label>' +
+      '<label class="login-field"><span class="login-label">نام نمایشی</span>' +
+      '<span class="login-input"><span class="login-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20c1-4 3.2-6 8-6s7 2 8 6"/><circle cx="12" cy="8" r="4"/><path d="M15.5 4.5l2-2M17.5 6.5l2.5-.5"/></svg></span><input id="signupName" type="text" placeholder="مثلاً علی جان" maxlength="30" autocomplete="nickname" enterkeyhint="next" dir="auto"></span></label>' +
+      '<label class="login-field"><span class="login-label">رمز عبور</span>' +
+      '<span class="login-input"><span class="login-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg></span><input id="signupPass" type="password" placeholder="حداقل ۶ کاراکتر" autocomplete="new-password" enterkeyhint="next" dir="auto"></span></label>' +
+      '<label class="login-field"><span class="login-label">تکرار رمز عبور</span>' +
+      '<span class="login-input"><span class="login-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg></span><input id="signupPass2" type="password" placeholder="همون رمز، دوباره" autocomplete="new-password" enterkeyhint="go" dir="auto"></span></label>' +
+      '<div id="signupErr" class="login-msg" role="alert" style="display:none"></div>' +
+      '<button id="signupSubmit" class="login-btn primary">ساختن حساب</button>' +
+      '<button id="signupCancel" class="login-btn ghost">بازگشت به ورود</button>' +
+      "</div></div>";
     document.body.appendChild(overlay);
 
     var signupBtn = document.getElementById("supaSignup");
@@ -47,6 +42,20 @@
         errBox.style.display = "none";
       };
     }
+
+    /* Enter: خانهٔ بعدی، و در آخری ساختن حساب */
+    var order = ["signupPhone", "signupName", "signupPass", "signupPass2"];
+    order.forEach(function (id, i) {
+      var f = document.getElementById(id);
+      if (f && f.addEventListener)
+        f.addEventListener("keydown", function (ev) {
+          if (ev.key !== "Enter") return;
+          ev.preventDefault();
+          var nx = order[i + 1] && document.getElementById(order[i + 1]);
+          if (nx && nx.focus) nx.focus();
+          else submitBtn.click();
+        });
+    });
 
     cancelBtn.onclick = function () {
       overlay.style.display = "none";
@@ -97,7 +106,7 @@
       if (!window.__sb) return showErr("اتصال به سرور برقرار نیست");
 
       submitBtn.disabled = true;
-      submitBtn.textContent = "⏳ در حال ساخت...";
+      submitBtn.textContent = "در حال ساخت...";
 
       try {
         var r = await window.withTimeout(
@@ -111,7 +120,7 @@
         );
 
         submitBtn.disabled = false;
-        submitBtn.textContent = "✅ ساختن حساب";
+        submitBtn.textContent = "ساختن حساب";
 
         if (r.error) {
           if (r.error.message && r.error.message.indexOf("already") > -1) {
@@ -123,7 +132,7 @@
         showOk("✅ حساب ساخته شد! حالا می‌تونی وارد بشی");
       } catch (e) {
         submitBtn.disabled = false;
-        submitBtn.textContent = "✅ ساختن حساب";
+        submitBtn.textContent = "ساختن حساب";
         showErr("خطای غیرمنتظره: " + (e.message || "ناشناخته"));
       }
     };

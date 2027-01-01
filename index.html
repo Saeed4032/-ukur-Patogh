@@ -17,7 +17,7 @@
 <link rel="preload" href="fonts/Vazirmatn-arabic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/IranNastaliq.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/style.css?v=251">
-<link rel="stylesheet" href="css/login.css?v=2">
+<link rel="stylesheet" href="css/login.css?v=3">
 <style id="rankPodiumFix"></style>
 <link rel="stylesheet" href="css/register-center.css?v=19">
 <link rel="stylesheet" href="css/fs-board.css?v=6">
@@ -37,34 +37,41 @@
   </div>
 </div>
 <div id="supaAuthOverlay" class="login-overlay">
-  <div class="login-card">
-    <div class="login-logo">
-      <img src="img/logo-crane.jpg" alt="" aria-hidden="true">
+  <div class="login-card" role="dialog" aria-labelledby="loginTitle">
+    <div class="login-brand">
+      <div class="login-logo"><img src="img/logo-crane.jpg" alt="" aria-hidden="true"></div>
+      <h1 class="login-title" id="loginTitle">پاتوق تخته‌نرد</h1>
+      <p class="login-sub">خوش اومدی، بشین سر میز</p>
     </div>
-    <h1 class="login-title">پاتوق تخته‌نرد</h1>
-    <p class="login-sub">خوش اومدی، بشین سر میز 🎲</p>
 
-    <label class="login-field">
-      <span>📱 شماره موبایل یا نام کاربری</span>
-      <input id="supaUser" type="text" placeholder="مثلاً ۰۹۱۲۳۴۵۶۷۸۹" autocomplete="username" autocapitalize="off" spellcheck="false">
-    </label>
+    <div class="login-form">
+      <label class="login-field">
+        <span class="login-label">شماره موبایل یا نام کاربری</span>
+        <span class="login-input">
+          <span class="login-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg></span>
+          <input id="supaUser" type="text" placeholder="مثلاً ۰۹۱۲۳۴۵۶۷۸۹" autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="next" dir="auto">
+        </span>
+      </label>
 
-    <label class="login-field">
-      <span>🔒 رمز عبور</span>
-      <div class="login-pass">
-        <input id="supaPass" type="password" placeholder="حداقل ۶ کاراکتر" autocomplete="current-password">
-        <button type="button" id="supaPassToggle" aria-label="نمایش رمز">👁</button>
-      </div>
-    </label>
+      <label class="login-field">
+        <span class="login-label">رمز عبور</span>
+        <span class="login-input login-pass">
+          <span class="login-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg></span>
+          <input id="supaPass" type="password" placeholder="حداقل ۶ کاراکتر" autocomplete="current-password" enterkeyhint="go" dir="auto">
+          <button type="button" id="supaPassToggle" aria-label="نمایش رمز">👁</button>
+        </span>
+        <span id="supaCaps" class="login-caps" hidden>Caps Lock روشنه</span>
+      </label>
 
-    <button type="button" id="supaForgot" class="login-forgot">رمزت یادت رفته؟</button>
+      <button type="button" id="supaForgot" class="login-forgot">رمزت یادت رفته؟</button>
 
-    <div id="supaErr" class="login-msg" role="alert" style="display:none"></div>
+      <div id="supaErr" class="login-msg" role="alert" style="display:none"></div>
 
-    <button id="supaLogin" class="login-btn primary">ورود</button>
-    <div class="login-divider"><span>یا</span></div>
-    <button id="supaSignup" class="login-btn outline">+ ساخت حساب جدید</button>
-    <button id="supaGuest" class="login-btn ghost">📺 فقط تماشا می‌کنم</button>
+      <button id="supaLogin" class="login-btn primary">ورود</button>
+      <div class="login-divider"><span>یا</span></div>
+      <button id="supaSignup" class="login-btn outline">ساخت حساب جدید</button>
+      <button id="supaGuest" class="login-btn ghost">فقط تماشا می‌کنم</button>
+    </div>
   </div>
 </div>
 
